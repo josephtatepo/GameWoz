@@ -10,6 +10,7 @@ const THEMES = [
   { id: "cyber", name: "Cyberpunk 2077", type: "free", cost: 0, colors: ["bg-[#FCEE0A]", "bg-[#000000]"] },
   { id: "dracula", name: "Dracula", type: "free", cost: 0, colors: ["bg-[#282a36]", "bg-[#bd93f9]"] },
   { id: "nord", name: "Nord Frost", type: "free", cost: 0, colors: ["bg-[#2e3440]", "bg-[#88c0d0]"] },
+  { id: "afro", name: "AfroKaviar", type: "free", cost: 0, colors: ["bg-[#050505]", "bg-[#D4AF37]"] },
 ];
 
 export function ThemeStore() {

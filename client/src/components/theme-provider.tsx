@@ -34,7 +34,7 @@ export function ThemeProvider({
     const root = window.document.documentElement
 
     // Remove all possible theme classes
-    root.classList.remove("light", "dark", "cyber", "dracula", "nord")
+    root.classList.remove("light", "dark", "cyber", "dracula", "nord", "afro")
 
     if (theme === "system") {
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
