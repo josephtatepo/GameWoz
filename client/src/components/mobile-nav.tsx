@@ -1,7 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { Home, Compass, User, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ModeToggle } from "@/components/mode-toggle";
+import { ThemeStore } from "@/components/theme-store";
+import { CreatePostModal } from "@/components/create-post-modal";
 
 export function MobileNav() {
   const [location] = useLocation();
@@ -16,18 +17,20 @@ export function MobileNav() {
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-background/80 backdrop-blur-xl border-t border-border flex items-center justify-around px-4 z-50 pb-safe">
       <div className="absolute -top-16 right-4">
-        <ModeToggle className="bg-background/80 backdrop-blur-md shadow-sm border border-border/50" />
+        <div className="bg-background/80 backdrop-blur-md shadow-sm border border-border/50 rounded-xl">
+           <ThemeStore />
+        </div>
       </div>
       {navItems.map((item) => {
         const isActive = location === item.href;
         
         if (item.primary) {
           return (
-            <Link key={item.href} href={item.href}>
-              <a className="bg-primary text-primary-foreground p-3 rounded-full shadow-lg shadow-primary/30 transform -translate-y-4 hover:scale-105 active:scale-95 transition-all">
+            <CreatePostModal key={item.href}>
+              <button className="bg-primary text-primary-foreground p-3 rounded-full shadow-lg shadow-primary/30 transform -translate-y-4 hover:scale-105 active:scale-95 transition-all">
                 <item.icon className="w-6 h-6 stroke-[2.5px]" />
-              </a>
-            </Link>
+              </button>
+            </CreatePostModal>
           );
         }
 

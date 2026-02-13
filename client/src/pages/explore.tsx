@@ -1,6 +1,7 @@
 import { Layout } from "@/components/layout";
 import { Search, Compass, Users, Hash, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Link } from "wouter";
 
 const FEATURED = [
   {
@@ -62,29 +63,30 @@ export default function Explore() {
           
           <div className="grid gap-4">
             {FEATURED.map((hood) => (
-              <div 
-                key={hood.id} 
-                className="group relative h-48 rounded-2xl overflow-hidden border border-border/50 cursor-pointer shadow-sm hover:shadow-md transition-all"
-              >
-                <img 
-                  src={hood.image} 
-                  alt={hood.name}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-2xl font-display font-bold text-white mb-1 group-hover:text-primary transition-colors">{hood.name}</h3>
-                      <p className="text-white/80 text-sm max-w-[80%]">{hood.desc}</p>
-                    </div>
-                    {hood.trending && (
-                      <div className="bg-primary/20 backdrop-blur-md border border-primary/30 text-primary-foreground px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" /> Trending
+              <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
+                <div 
+                  className="group relative h-48 rounded-2xl overflow-hidden border border-border/50 cursor-pointer shadow-sm hover:shadow-md transition-all"
+                >
+                  <img 
+                    src={hood.image} 
+                    alt={hood.name}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-2xl font-display font-bold text-white mb-1 group-hover:text-primary transition-colors">{hood.name}</h3>
+                        <p className="text-white/80 text-sm max-w-[80%]">{hood.desc}</p>
                       </div>
-                    )}
+                      {hood.trending && (
+                        <div className="bg-primary/20 backdrop-blur-md border border-primary/30 text-primary-foreground px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+                          <TrendingUp className="w-3 h-3" /> Trending
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>

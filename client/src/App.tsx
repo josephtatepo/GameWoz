@@ -10,6 +10,7 @@ import Landing from "@/pages/landing";
 import Onboarding from "@/pages/onboarding";
 import Explore from "@/pages/explore";
 import Profile from "@/pages/profile";
+import Neighborhood from "@/pages/neighborhood";
 
 function Router() {
   return (
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/explore" component={Explore} />
       <Route path="/profile" component={Profile} />
+      <Route path="/neighborhood/:id" component={Neighborhood} />
       <Route component={NotFound} />
     </Switch>
   );

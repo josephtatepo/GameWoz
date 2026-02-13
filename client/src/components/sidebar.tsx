@@ -1,7 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { Home, Compass, User, Zap, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ModeToggle } from "@/components/mode-toggle";
+import { ThemeStore } from "@/components/theme-store";
+import { CreatePostModal } from "@/components/create-post-modal";
 
 export function Sidebar() {
   const [location] = useLocation();
@@ -20,7 +21,7 @@ export function Sidebar() {
             Game<span className="text-primary mx-0.5">•</span>Woz
           </h1>
         </div>
-        <ModeToggle />
+        <ThemeStore />
       </div>
 
       <nav className="space-y-2 flex-1">
@@ -45,10 +46,12 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto">
-        <button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2">
-          <Plus className="w-5 h-5" />
-          <span>New Post</span>
-        </button>
+        <CreatePostModal>
+          <button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2">
+            <Plus className="w-5 h-5" />
+            <span>New Post</span>
+          </button>
+        </CreatePostModal>
       </div>
     </aside>
   );
