@@ -10,7 +10,7 @@ const BADGES = [
 ];
 
 const STATS = [
-  { label: "Woz Credits", value: "1,420", icon: Zap },
+  { label: "WozBucks", value: "1,420", icon: Zap },
   { label: "Neighborhoods", value: "4", icon: Hexagon },
   { label: "Days Active", value: "12", icon: Calendar },
 ];

@@ -106,7 +106,7 @@ export default function Landing() {
             </div>
             <h3 className="text-xl font-display font-bold">Woz-Economy</h3>
             <p className="text-muted-foreground">
-              Earn credits by contributing value. Spend them to mint new spaces. Quality over quantity.
+              Earn WozBucks by contributing value. Spend them to mint new spaces. Quality over quantity.
             </p>
           </div>
         </div>

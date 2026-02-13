@@ -7,10 +7,10 @@ export function RightPanel() {
       <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-5 shadow-sm">
         <div className="flex items-center gap-2 text-primary font-bold mb-1">
           <Zap className="w-4 h-4 fill-primary" />
-          <span className="text-xs uppercase tracking-wider">Woz Credits</span>
+          <span className="text-xs uppercase tracking-wider">WozBucks</span>
         </div>
         <div className="text-3xl font-display font-bold text-foreground">1,420</div>
-        <div className="text-xs text-muted-foreground mt-1">+75 daily bonus active</div>
+        <div className="text-xs text-muted-foreground mt-1">+50 daily bonus active</div>
         
         <button className="mt-4 w-full bg-background/50 hover:bg-background/80 border border-primary/20 text-primary text-xs font-bold py-2 rounded-lg transition-colors">
           Wallet Details

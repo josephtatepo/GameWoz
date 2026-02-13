@@ -42,13 +42,13 @@ export function SurveyCard() {
                 Founder Quest
               </span>
               <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                Reward: <span className="text-primary font-bold">+50 Credits</span>
+                Reward: <span className="text-primary font-bold">+50 WozBucks</span>
               </span>
             </div>
 
             <h3 className="text-xl font-display font-bold mb-2">Shape the Economy</h3>
             <p className="text-muted-foreground text-sm mb-6">
-              We're expanding the Woz-Economy. What premium feature would you actually spend your credits on?
+              We're expanding the Woz-Economy. What premium feature would you actually spend your WozBucks on?
             </p>
 
             <div className="space-y-3 mb-6">
@@ -105,7 +105,7 @@ export function SurveyCard() {
             
             <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full font-bold border border-primary/20 animate-pulse">
               <Zap className="w-5 h-5 fill-current" />
-              <span>+50 Credits Added</span>
+              <span>+50 WozBucks Added</span>
             </div>
           </motion.div>
         )}

@@ -193,7 +193,7 @@ export default function Onboarding() {
                    <Zap className="w-4 h-4 text-primary fill-primary" />
                  </div>
                  <div className="text-4xl font-display font-bold text-foreground">+500</div>
-                 <div className="text-sm text-primary font-bold mt-1">Credits Added to Wallet</div>
+                 <div className="text-sm text-primary font-bold mt-1">WozBucks Added to Wallet</div>
               </div>
 
               <button
