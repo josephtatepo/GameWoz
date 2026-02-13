@@ -11,6 +11,7 @@ import Onboarding from "@/pages/onboarding";
 import Explore from "@/pages/explore";
 import Profile from "@/pages/profile";
 import Neighborhood from "@/pages/neighborhood";
+import Notifications from "@/pages/notifications";
 
 function Router() {
   return (
@@ -21,6 +22,7 @@ function Router() {
       <Route path="/explore" component={Explore} />
       <Route path="/profile" component={Profile} />
       <Route path="/neighborhood/:id" component={Neighborhood} />
+      <Route path="/notifications" component={Notifications} />
       <Route component={NotFound} />
     </Switch>
   );

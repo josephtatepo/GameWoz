@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Compass, User, Zap, Plus } from "lucide-react";
+import { Home, Compass, User, Zap, Plus, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
@@ -10,6 +10,7 @@ export function Sidebar() {
   const navItems = [
     { icon: Home, label: "Home", href: "/" },
     { icon: Compass, label: "Explore", href: "/explore" },
+    { icon: Bell, label: "Pulse", href: "/notifications" },
     { icon: User, label: "Profile", href: "/profile" },
   ];
 

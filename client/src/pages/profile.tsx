@@ -1,7 +1,9 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Zap, MapPin, Calendar, Edit2, Hexagon } from "lucide-react";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Zap, MapPin, Calendar, Edit2, Hexagon, Heart, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 const BADGES = [
   { icon: "🏰", label: "Founder" },
@@ -15,7 +17,27 @@ const STATS = [
   { label: "Days Active", value: "12", icon: Calendar },
 ];
 
+// Mock User Posts
+const MY_POSTS = [
+  {
+    id: 101,
+    content: "Working on a new isometric engine in Rust. The memory management is tricky but rewarding. 🦀",
+    likes: 45,
+    replies: 3,
+    time: "1d ago"
+  },
+  {
+    id: 102,
+    content: "Just minted my first neighborhood! Come hang out in #PixelArt.",
+    likes: 120,
+    replies: 15,
+    time: "3d ago"
+  }
+];
+
 export default function Profile() {
+  const [isEditing, setIsEditing] = useState(false);
+
   return (
     <Layout>
       <div className="relative mb-20">
@@ -41,7 +63,32 @@ export default function Profile() {
             </div>
           </div>
           <div className="mb-2">
-            <h1 className="text-3xl font-display font-bold text-foreground">Pixel Wizard</h1>
+            <div className="flex items-center gap-3">
+               <h1 className="text-3xl font-display font-bold text-foreground">Pixel Wizard</h1>
+               <Dialog open={isEditing} onOpenChange={setIsEditing}>
+                 <DialogTrigger asChild>
+                   <button className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
+                     <Edit2 className="w-4 h-4" />
+                   </button>
+                 </DialogTrigger>
+                 <DialogContent className="sm:max-w-[425px]">
+                   <div className="space-y-4">
+                     <h2 className="text-lg font-bold">Edit Profile</h2>
+                     <div className="space-y-2">
+                       <label className="text-sm font-medium">Display Name</label>
+                       <input className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2" defaultValue="Pixel Wizard" />
+                     </div>
+                     <div className="space-y-2">
+                       <label className="text-sm font-medium">Bio</label>
+                       <textarea className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 min-h-[100px]" defaultValue="Building isometric worlds one pixel at a time..." />
+                     </div>
+                     <button onClick={() => setIsEditing(false)} className="w-full bg-primary text-primary-foreground py-2 rounded-lg font-bold">
+                       Save Changes
+                     </button>
+                   </div>
+                 </DialogContent>
+               </Dialog>
+            </div>
             <div className="flex items-center gap-2 text-muted-foreground">
               <span className="font-mono text-sm">@pixel_wizard</span>
               <span className="text-xs px-1.5 py-0.5 bg-muted rounded-md border border-border">ID #10492</span>
@@ -104,12 +151,18 @@ export default function Profile() {
           ))}
         </div>
 
-        {/* Content Placeholder */}
-        <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground border-2 border-dashed border-border/50 rounded-2xl bg-muted/20">
-          <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center mb-3">
-            <Edit2 className="w-5 h-5 opacity-50" />
-          </div>
-          <p>No recent activity in this timeline.</p>
+        {/* Content Feed */}
+        <div className="space-y-4">
+          {MY_POSTS.map(post => (
+            <div key={post.id} className="p-4 rounded-2xl border border-border/50 bg-card/30">
+              <p className="mb-3 text-sm leading-relaxed">{post.content}</p>
+              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1"><Heart className="w-3 h-3" /> {post.likes}</span>
+                <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" /> {post.replies}</span>
+                <span>{post.time}</span>
+              </div>
+            </div>
+          ))}
         </div>
 
       </div>
