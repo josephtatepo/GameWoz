@@ -166,6 +166,145 @@
   --sidebar-ring: 111 100% 51%;
 }
 
+/*
+  Mode C: Cyberpunk 2077
+  Base: #000000 -> 0 0% 0%
+  Accent: #FCEE0A -> 56 96% 51%
+  Text: White/Yellow
+*/
+.cyber {
+  --background: 0 0% 5%;
+  --foreground: 56 96% 51%;
+
+  --card: 0 0% 8%;
+  --card-foreground: 56 96% 51%;
+
+  --popover: 0 0% 8%;
+  --popover-foreground: 56 96% 51%;
+
+  --primary: 56 96% 51%;
+  --primary-foreground: 0 0% 0%;
+
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 56 96% 51%;
+
+  --muted: 0 0% 15%;
+  --muted-foreground: 56 96% 40%;
+
+  --accent: 56 96% 51%;
+  --accent-foreground: 0 0% 0%;
+
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 56 96% 20%;
+  --input: 56 96% 20%;
+  --ring: 56 96% 51%;
+
+  --radius: 0rem; /* Sharp corners */
+
+  --sidebar: 0 0% 5%;
+  --sidebar-foreground: 56 96% 51%;
+  --sidebar-primary: 56 96% 51%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 15%;
+  --sidebar-accent-foreground: 56 96% 51%;
+  --sidebar-border: 56 96% 20%;
+  --sidebar-ring: 56 96% 51%;
+}
+
+/*
+  Mode D: Dracula
+  Base: #282a36 -> 231 15% 18%
+  Accent: #bd93f9 -> 265 89% 78%
+*/
+.dracula {
+  --background: 231 15% 18%;
+  --foreground: 60 30% 96%;
+
+  --card: 231 15% 20%;
+  --card-foreground: 60 30% 96%;
+
+  --popover: 231 15% 20%;
+  --popover-foreground: 60 30% 96%;
+
+  --primary: 265 89% 78%;
+  --primary-foreground: 231 15% 18%;
+
+  --secondary: 231 15% 25%;
+  --secondary-foreground: 60 30% 96%;
+
+  --muted: 231 15% 25%;
+  --muted-foreground: 231 15% 70%;
+
+  --accent: 326 100% 74%; /* Pink */
+  --accent-foreground: 60 30% 96%;
+
+  --destructive: 0 100% 67%;
+  --destructive-foreground: 60 30% 96%;
+
+  --border: 231 15% 30%;
+  --input: 231 15% 30%;
+  --ring: 265 89% 78%;
+
+  --radius: 0.5rem;
+
+  --sidebar: 231 15% 18%;
+  --sidebar-foreground: 60 30% 96%;
+  --sidebar-primary: 265 89% 78%;
+  --sidebar-primary-foreground: 231 15% 18%;
+  --sidebar-accent: 231 15% 25%;
+  --sidebar-accent-foreground: 60 30% 96%;
+  --sidebar-border: 231 15% 30%;
+  --sidebar-ring: 265 89% 78%;
+}
+
+/*
+  Mode E: Nord
+  Base: #2e3440 -> 220 16% 22%
+  Accent: #88c0d0 -> 193 43% 67%
+*/
+.nord {
+  --background: 220 16% 22%;
+  --foreground: 218 27% 92%;
+
+  --card: 220 16% 24%;
+  --card-foreground: 218 27% 92%;
+
+  --popover: 220 16% 24%;
+  --popover-foreground: 218 27% 92%;
+
+  --primary: 193 43% 67%;
+  --primary-foreground: 220 16% 22%;
+
+  --secondary: 220 16% 30%;
+  --secondary-foreground: 218 27% 92%;
+
+  --muted: 220 16% 30%;
+  --muted-foreground: 218 27% 70%;
+
+  --accent: 193 43% 67%;
+  --accent-foreground: 220 16% 22%;
+
+  --destructive: 354 42% 56%;
+  --destructive-foreground: 218 27% 92%;
+
+  --border: 220 16% 35%;
+  --input: 220 16% 35%;
+  --ring: 193 43% 67%;
+
+  --radius: 0.25rem;
+
+  --sidebar: 220 16% 22%;
+  --sidebar-foreground: 218 27% 92%;
+  --sidebar-primary: 193 43% 67%;
+  --sidebar-primary-foreground: 220 16% 22%;
+  --sidebar-accent: 220 16% 30%;
+  --sidebar-accent-foreground: 218 27% 92%;
+  --sidebar-border: 220 16% 35%;
+  --sidebar-ring: 193 43% 67%;
+}
+
 @layer base {
   * {
     @apply border-border;
