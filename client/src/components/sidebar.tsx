@@ -16,7 +16,6 @@ export function Sidebar() {
     <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/50 bg-sidebar/50 backdrop-blur-sm">
       <div className="flex items-center justify-between mb-10">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
           <h1 className="text-2xl font-bold tracking-tight font-display text-sidebar-foreground">
             Game<span className="text-primary mx-0.5">•</span>Woz
           </h1>

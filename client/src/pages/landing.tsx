@@ -14,7 +14,6 @@ export default function Landing() {
 
       <nav className="relative z-10 flex items-center justify-between px-6 py-6 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
           <h1 className="text-xl font-bold tracking-tight font-display">
             Game<span className="text-primary mx-0.5">•</span>Woz
           </h1>
