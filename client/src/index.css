@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Nunito", "Outfit", sans-serif; /* Simulating the requested SN Pro vibe */
+  --font-sans: "SN Pro", "Nunito", "Outfit", sans-serif;
   --font-display: "Space Grotesk", sans-serif;
   
   --radius-sm: calc(var(--radius) - 4px);
@@ -48,6 +48,30 @@
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
+}
+
+@font-face {
+  font-family: 'SN Pro';
+  src: url('https://supernotes.app/fonts/SNPro-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SN Pro';
+  src: url('https://supernotes.app/fonts/SNPro-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SN Pro';
+  src: url('https://supernotes.app/fonts/SNPro-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
 /* 
@@ -148,6 +172,9 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground transition-colors duration-300;
+  }
+  button:not(.no-outline) {
+    @apply border border-border/50 hover:border-primary/50 transition-colors;
   }
 }
 
