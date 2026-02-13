@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Home, Compass, User, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export function MobileNav() {
   const [location] = useLocation();
@@ -14,6 +15,9 @@ export function MobileNav() {
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-background/80 backdrop-blur-xl border-t border-border flex items-center justify-around px-4 z-50 pb-safe">
+      <div className="absolute -top-16 right-4">
+        <ModeToggle className="bg-background/80 backdrop-blur-md shadow-sm border border-border/50" />
+      </div>
       {navItems.map((item) => {
         const isActive = location === item.href;
         
