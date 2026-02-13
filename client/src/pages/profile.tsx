@@ -63,14 +63,14 @@ export default function Profile() {
             <div key={stat.label} className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
               <stat.icon className="w-5 h-5 text-primary mb-1" />
               <div className="text-2xl font-bold font-display">{stat.value}</div>
-              <div className="text-xs text-muted-foreground uppercase tracking-wider">{stat.label}</div>
+              <div className="text-xs text-muted-foreground tracking-wider">{stat.label}</div>
             </div>
           ))}
         </div>
 
         {/* Badges */}
         <div className="mb-8">
-           <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-4 flex items-center gap-2">
+           <h3 className="text-sm font-bold tracking-wider text-muted-foreground mb-4 flex items-center gap-2">
              <div className="w-1 h-4 bg-primary rounded-full" />
              Citizenship Badges
            </h3>

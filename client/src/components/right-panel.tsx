@@ -7,7 +7,7 @@ export function RightPanel() {
       <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-5 shadow-sm">
         <div className="flex items-center gap-2 text-primary font-bold mb-1">
           <Zap className="w-4 h-4 fill-primary" />
-          <span className="text-xs uppercase tracking-wider">WozBucks</span>
+          <span className="text-xs tracking-wider">WozBucks</span>
         </div>
         <div className="text-3xl font-display font-bold text-foreground">1,420</div>
         <div className="text-xs text-muted-foreground mt-1">+50 daily bonus active</div>
@@ -19,7 +19,7 @@ export function RightPanel() {
 
       {/* Trending Neighborhoods */}
       <div className="space-y-4">
-        <h3 className="font-display font-bold text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+        <h3 className="font-display font-bold text-sm text-muted-foreground tracking-wider flex items-center gap-2">
           <TrendingUp className="w-4 h-4" /> Trending Hoods
         </h3>
         
@@ -40,7 +40,7 @@ export function RightPanel() {
 
       {/* Suggested People */}
       <div className="space-y-4">
-        <h3 className="font-display font-bold text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+        <h3 className="font-display font-bold text-sm text-muted-foreground tracking-wider flex items-center gap-2">
           <Users className="w-4 h-4" /> Who to follow
         </h3>
         {/* Placeholder for suggestions */}

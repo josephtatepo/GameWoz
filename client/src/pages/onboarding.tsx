@@ -53,7 +53,7 @@ export default function Onboarding() {
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 mb-2">
             <div className="w-2 h-2 rounded-full bg-primary" />
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">System Handshake</span>
+            <span className="text-xs font-bold tracking-widest text-muted-foreground">System Handshake</span>
           </div>
           <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
             <motion.div 
@@ -125,7 +125,7 @@ export default function Onboarding() {
               </div>
 
               <div className="bg-card border border-border/50 rounded-2xl p-6 shadow-sm">
-                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 block">
+                <label className="text-xs font-bold tracking-wider text-muted-foreground mb-2 block">
                   Desired Handle
                 </label>
                 <div className="relative">
@@ -189,7 +189,7 @@ export default function Onboarding() {
 
               <div className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-6">
                  <div className="flex items-center justify-between mb-2">
-                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Genesis Grant</span>
+                   <span className="text-xs font-bold tracking-wider text-muted-foreground">Genesis Grant</span>
                    <Zap className="w-4 h-4 text-primary fill-primary" />
                  </div>
                  <div className="text-4xl font-display font-bold text-foreground">+500</div>

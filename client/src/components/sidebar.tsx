@@ -18,7 +18,7 @@ export function Sidebar() {
         <div className="flex items-center gap-2">
           <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
           <h1 className="text-2xl font-bold tracking-tight font-display text-sidebar-foreground">
-            GAME<span className="text-primary mx-0.5">•</span>WOZ
+            Game<span className="text-primary mx-0.5">•</span>Woz
           </h1>
         </div>
         <ModeToggle />

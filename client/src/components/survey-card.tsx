@@ -38,7 +38,7 @@ export function SurveyCard() {
             className="relative z-10"
           >
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-full uppercase tracking-wider">
+              <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-full tracking-wider">
                 Founder Quest
               </span>
               <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
