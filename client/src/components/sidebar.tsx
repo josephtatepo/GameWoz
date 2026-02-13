@@ -1,0 +1,52 @@
+import { Link, useLocation } from "wouter";
+import { Home, Compass, User, Zap, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function Sidebar() {
+  const [location] = useLocation();
+
+  const navItems = [
+    { icon: Home, label: "Home", href: "/" },
+    { icon: Compass, label: "Explore", href: "/explore" },
+    { icon: User, label: "Profile", href: "/profile" },
+  ];
+
+  return (
+    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/50 bg-sidebar/50 backdrop-blur-sm">
+      <div className="flex items-center gap-2 mb-10">
+        <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
+        <h1 className="text-2xl font-bold tracking-tight font-display text-sidebar-foreground">
+          GAME<span className="text-primary mx-0.5">•</span>WOZ
+        </h1>
+      </div>
+
+      <nav className="space-y-2 flex-1">
+        {navItems.map((item) => {
+          const isActive = location === item.href;
+          return (
+            <Link key={item.href} href={item.href}>
+              <a
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
+                  isActive
+                    ? "bg-primary text-primary-foreground shadow-md"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:translate-x-1"
+                )}
+              >
+                <item.icon className={cn("w-5 h-5", isActive ? "stroke-[2.5px]" : "stroke-2")} />
+                <span className="font-medium">{item.label}</span>
+              </a>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="mt-auto">
+        <button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2">
+          <Plus className="w-5 h-5" />
+          <span>New Post</span>
+        </button>
+      </div>
+    </aside>
+  );
+}

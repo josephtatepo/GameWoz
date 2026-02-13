@@ -1,0 +1,43 @@
+import { Link, useLocation } from "wouter";
+import { Home, Compass, User, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function MobileNav() {
+  const [location] = useLocation();
+
+  const navItems = [
+    { icon: Home, label: "Home", href: "/" },
+    { icon: Compass, label: "Explore", href: "/explore" },
+    { icon: Plus, label: "Create", href: "/create", primary: true },
+    { icon: User, label: "Profile", href: "/profile" },
+  ];
+
+  return (
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-background/80 backdrop-blur-xl border-t border-border flex items-center justify-around px-4 z-50 pb-safe">
+      {navItems.map((item) => {
+        const isActive = location === item.href;
+        
+        if (item.primary) {
+          return (
+            <Link key={item.href} href={item.href}>
+              <a className="bg-primary text-primary-foreground p-3 rounded-full shadow-lg shadow-primary/30 transform -translate-y-4 hover:scale-105 active:scale-95 transition-all">
+                <item.icon className="w-6 h-6 stroke-[2.5px]" />
+              </a>
+            </Link>
+          );
+        }
+
+        return (
+          <Link key={item.href} href={item.href}>
+            <a className={cn(
+              "flex flex-col items-center justify-center w-12 h-12 rounded-full transition-colors",
+              isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+            )}>
+              <item.icon className={cn("w-6 h-6", isActive && "fill-current/10")} />
+            </a>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
