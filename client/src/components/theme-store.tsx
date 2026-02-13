@@ -7,9 +7,9 @@ import { useTheme } from "@/components/theme-provider";
 const THEMES = [
   { id: "light", name: "Creamy Continuum", type: "free", colors: ["bg-[#F7F2E8]", "bg-[#C08457]"] },
   { id: "dark", name: "Neon Tech", type: "free", colors: ["bg-[#121212]", "bg-[#2CFF05]"] },
-  { id: "cyber", name: "Cyberpunk 2077", type: "premium", cost: 500, colors: ["bg-[#FCEE0A]", "bg-[#000000]"] },
-  { id: "dracula", name: "Dracula", type: "premium", cost: 300, colors: ["bg-[#282a36]", "bg-[#bd93f9]"] },
-  { id: "nord", name: "Nord Frost", type: "premium", cost: 300, colors: ["bg-[#2e3440]", "bg-[#88c0d0]"] },
+  { id: "cyber", name: "Cyberpunk 2077", type: "free", cost: 0, colors: ["bg-[#FCEE0A]", "bg-[#000000]"] },
+  { id: "dracula", name: "Dracula", type: "free", cost: 0, colors: ["bg-[#282a36]", "bg-[#bd93f9]"] },
+  { id: "nord", name: "Nord Frost", type: "free", cost: 0, colors: ["bg-[#2e3440]", "bg-[#88c0d0]"] },
 ];
 
 export function ThemeStore() {

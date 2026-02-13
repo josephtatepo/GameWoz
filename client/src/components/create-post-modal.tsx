@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const NEIGHBORHOODS = [
-  { id: "pixel", name: "Pixel Art", icon: "👾", cost: 10 },
-  { id: "cozy", name: "Cozy UI", icon: "☕", cost: 5 },
-  { id: "shader", name: "Shader Dev", icon: "💻", cost: 15 },
+  { id: "pixel", name: "Pixel Art", icon: "👾", cost: 0 },
+  { id: "cozy", name: "Cozy UI", icon: "☕", cost: 0 },
+  { id: "shader", name: "Shader Dev", icon: "💻", cost: 0 },
 ];
 
 export function CreatePostModal({ children }: { children: React.ReactNode }) {
