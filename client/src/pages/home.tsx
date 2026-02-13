@@ -1,4 +1,5 @@
 import { Layout } from "@/components/layout";
+import { SurveyCard } from "@/components/survey-card";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Heart, MessageSquare, Repeat, Share, MoreHorizontal } from "lucide-react";
@@ -122,6 +123,8 @@ export default function Home() {
       </header>
       
       <div className="sm:p-4 space-y-0 sm:space-y-4 pb-20">
+        <SurveyCard />
+
         {POSTS.map(post => (
           <PostCard key={post.id} post={post} />
         ))}

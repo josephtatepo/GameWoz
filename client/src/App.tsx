@@ -5,15 +5,26 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import Landing from "@/pages/landing";
+import Onboarding from "@/pages/onboarding";
+import Explore from "@/pages/explore";
+import Profile from "@/pages/profile";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/welcome" component={Landing} />
+      <Route path="/onboarding" component={Onboarding} />
+      <Route path="/explore" component={Explore} />
+      <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
     </Switch>
   );
 }
+
+
+
 
 function App() {
   return (
