@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react"
 
 // Base themes that users can select
-export type BaseTheme = "creamy" | "neon" | "dracula" | "nord" | "afro" | "cyber"
+export type BaseTheme = "default" | "creamy" | "neon" | "dracula" | "nord" | "afro" | "cyber"
 
 type ThemeProviderProps = {
   children: React.ReactNode
@@ -17,9 +17,9 @@ type ThemeProviderState = {
 }
 
 const initialState: ThemeProviderState = {
-  theme: "creamy",
+  theme: "default",
   setTheme: () => null,
-  isDarkMode: false,
+  isDarkMode: true, // Default to dark mode for the "Default" theme experience
   toggleDarkMode: () => null,
 }
 
@@ -27,7 +27,7 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
 
 export function ThemeProvider({
   children,
-  defaultTheme = "creamy",
+  defaultTheme = "default",
   storageKey = "gamewoz-ui-theme",
   ...props
 }: ThemeProviderProps) {
@@ -57,6 +57,9 @@ export function ThemeProvider({
     let className = ""
 
     switch (theme) {
+      case "default":
+        className = isDarkMode ? "dark" : "light"
+        break
       case "creamy":
         className = isDarkMode ? "creamy-dark" : "light"
         break

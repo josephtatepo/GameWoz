@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/theme-provider";
 
 const THEMES = [
+  { id: "default", name: "System Default", type: "free", colors: ["bg-[#000000]", "bg-[#FFFFFF]"] },
   { id: "creamy", name: "Creamy Continuum", type: "free", colors: ["bg-[#F7F2E8]", "bg-[#C08457]"] },
   { id: "neon", name: "Neon Tech", type: "free", colors: ["bg-[#121212]", "bg-[#2CFF05]"] },
   { id: "cyber", name: "Cyberpunk 2077", type: "free", cost: 0, colors: ["bg-[#FCEE0A]", "bg-[#000000]"] },
