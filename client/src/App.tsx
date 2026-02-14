@@ -13,6 +13,9 @@ import Explore from "@/pages/explore";
 import Profile from "@/pages/profile";
 import Neighborhood from "@/pages/neighborhood";
 import Notifications from "@/pages/notifications";
+import Wallet from "@/pages/wallet";
+import VibeTuner from "@/pages/vibe-tuner";
+import WorldMap from "@/pages/map";
 
 import Settings from "@/pages/settings";
 import Videos from "@/pages/videos";
@@ -23,7 +26,10 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/welcome" component={Landing} />
       <Route path="/onboarding" component={Onboarding} />
-      <Route path="/explore" component={Explore} />
+      <Route path="/explore" component={WorldMap} />
+      <Route path="/map" component={WorldMap} />
+      <Route path="/wallet" component={Wallet} />
+      <Route path="/tuner" component={VibeTuner} />
       <Route path="/profile" component={Profile} />
       <Route path="/neighborhood/:id" component={Neighborhood} />
       <Route path="/notifications" component={Notifications} />
