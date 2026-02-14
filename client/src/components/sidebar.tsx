@@ -21,7 +21,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
       <div className="flex items-center justify-between mb-10">
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight font-display text-sidebar-foreground">
-            Game<span className="text-primary mx-0.5">•</span>Woz
+            Game<span className="text-primary">Woz</span>
           </h1>
         </div>
         <ThemeStore />
