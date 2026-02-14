@@ -28,12 +28,12 @@ export function Layout({ children, currentHoodId }: LayoutProps) {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/20">
-      <div className="flex max-w-7xl mx-auto">
+    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-white/20">
+      <div className="flex max-w-[1600px] mx-auto border-x border-border">
         <Sidebar currentHoodId={currentHoodId} />
         
-        <main className="flex-1 min-w-0 border-x border-border/0 md:border-border/50 min-h-screen relative pb-20 md:pb-0">
-          <div className="max-w-[600px] mx-auto w-full">
+        <main className="flex-1 min-w-0 border-r border-border min-h-screen relative pb-20 md:pb-0">
+          <div className="max-w-[700px] mx-auto w-full">
             {children}
           </div>
         </main>

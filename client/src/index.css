@@ -84,10 +84,54 @@
 }
 
 /* 
-  Mode A: The Creamy Continuum (Day) - DEFAULT LIGHT
-  Base: #F7F2E8 (Warm Cream) -> 38 44% 94%
+  Mode A: The Cultural OS (Default) - Brutalist Dark
+  Base: #000000 (Void Black)
 */
-:root, .light {
+:root, .dark {
+  --background: 0 0% 0%; 
+  --foreground: 0 0% 100%;
+
+  --card: 0 0% 0%;
+  --card-foreground: 0 0% 100%;
+
+  --popover: 0 0% 5%;
+  --popover-foreground: 0 0% 100%;
+
+  --primary: 0 0% 100%; /* Pure White */
+  --primary-foreground: 0 0% 0%;
+
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 100%;
+
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 60%;
+
+  --accent: 0 0% 100%;
+  --accent-foreground: 0 0% 0%;
+
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 0 0% 20%;
+  --input: 0 0% 20%;
+  --ring: 0 0% 100%;
+
+  --radius: 0rem; /* Sharp edges */
+
+  --sidebar: 0 0% 0%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 15%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 20%;
+  --sidebar-ring: 0 0% 100%;
+}
+
+/*
+  Mode B: The Creamy Continuum (Legacy Light)
+*/
+.light {
   --background: 38 44% 94%; 
   --foreground: 0 9% 15%;
 
@@ -97,7 +141,7 @@
   --popover: 38 44% 94%;
   --popover-foreground: 0 9% 15%;
 
-  --primary: 26 46% 55%; /* Terracotta */
+  --primary: 26 46% 55%; 
   --primary-foreground: 38 44% 94%;
 
   --secondary: 38 30% 90%;
@@ -126,49 +170,6 @@
   --sidebar-accent-foreground: 0 9% 15%;
   --sidebar-border: 26 30% 85%;
   --sidebar-ring: 26 46% 55%;
-}
-
-/*
-  Mode B: The Neon Tech Continuum (Night) - DEFAULT DARK
-  Base: #121212 (Ink Black) -> 0 0% 7%
-*/
-.dark {
-  --background: 0 0% 7%;
-  --foreground: 0 0% 95%;
-
-  --card: 0 0% 9%;
-  --card-foreground: 0 0% 95%;
-
-  --popover: 0 0% 9%;
-  --popover-foreground: 0 0% 95%;
-
-  --primary: 111 100% 51%; /* Radioactive Green */
-  --primary-foreground: 0 0% 0%;
-
-  --secondary: 0 0% 15%;
-  --secondary-foreground: 0 0% 98%;
-
-  --muted: 0 0% 15%;
-  --muted-foreground: 0 0% 65%;
-
-  --accent: 111 100% 51%;
-  --accent-foreground: 0 0% 0%;
-
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 0 0% 98%;
-
-  --border: 0 0% 20%;
-  --input: 0 0% 20%;
-  --ring: 111 100% 51%;
-
-  --sidebar: 0 0% 7%;
-  --sidebar-foreground: 0 0% 95%;
-  --sidebar-primary: 111 100% 51%;
-  --sidebar-primary-foreground: 0 0% 0%;
-  --sidebar-accent: 0 0% 15%;
-  --sidebar-accent-foreground: 0 0% 95%;
-  --sidebar-border: 0 0% 20%;
-  --sidebar-ring: 111 100% 51%;
 }
 
 /*

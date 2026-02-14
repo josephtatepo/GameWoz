@@ -19,12 +19,12 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
   ];
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/50 bg-background/30 backdrop-blur-[30px] shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] z-50">
+    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border bg-background z-50">
       <div className="flex items-center justify-between mb-10">
         <div className="flex items-center gap-2">
+          <span className="w-3 h-3 bg-primary rounded-none animate-pulse" />
           <h1 
-            className="text-3xl font-bold tracking-tight font-logo text-sidebar-foreground glass-text"
-            data-text="GameWoz"
+            className="text-2xl font-bold tracking-tighter font-display uppercase"
           >
             GameWoz
           </h1>
@@ -32,21 +32,21 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         <ThemeStore />
       </div>
 
-      <nav className="space-y-2 flex-1">
+      <nav className="space-y-1 flex-1">
         {navItems.map((item) => {
           const isActive = location === item.href;
           return (
             <Link key={item.href} href={item.href}>
               <div
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group cursor-pointer",
+                  "flex items-center gap-3 px-4 py-3 transition-all duration-200 group cursor-pointer border border-transparent",
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-md"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:translate-x-1"
+                    ? "bg-primary text-primary-foreground font-bold"
+                    : "text-muted-foreground hover:text-foreground hover:border-border"
                 )}
               >
                 <item.icon className={cn("w-5 h-5", isActive ? "stroke-[2.5px]" : "stroke-2")} />
-                <span className="font-medium">{item.label}</span>
+                <span className="font-medium uppercase tracking-wide text-sm">{item.label}</span>
               </div>
             </Link>
           );
@@ -55,7 +55,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
 
       <div className="mt-auto">
         <CreatePostModal defaultHoodId={currentHoodId}>
-          <button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-2">
+          <button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground py-4 font-bold transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm border border-transparent hover:border-white">
             <Plus className="w-5 h-5" />
             <span>New Post</span>
           </button>

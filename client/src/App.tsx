@@ -42,7 +42,7 @@ function Router() {
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="creamy" storageKey="gamewoz-theme">
+    <ThemeProvider defaultTheme="dark" storageKey="gamewoz-theme">
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TooltipProvider>

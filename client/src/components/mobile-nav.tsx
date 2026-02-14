@@ -39,9 +39,9 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-background/80 backdrop-blur-xl border-t border-border flex items-center justify-around px-4 z-50 pb-safe">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-black border-t border-border flex items-center justify-around px-4 z-50 pb-safe">
       <div className="absolute -top-16 right-4">
-        <div className="bg-background/80 backdrop-blur-md shadow-sm border border-border/50 rounded-xl">
+        <div className="bg-black shadow-sm border border-border">
            <ThemeStore />
         </div>
       </div>
@@ -52,7 +52,7 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
         if (item.primary) {
           return (
             <CreatePostModal key={item.href} defaultHoodId={currentHoodId}>
-              <button className="bg-primary text-primary-foreground p-3 rounded-full shadow-lg shadow-primary/30 transform -translate-y-4 hover:scale-105 active:scale-95 transition-all">
+              <button className="bg-white text-black p-3 shadow-lg transform -translate-y-4 active:scale-95 transition-all border border-black">
                 <item.icon className="w-6 h-6 stroke-[2.5px]" />
               </button>
             </CreatePostModal>
@@ -62,7 +62,7 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
         return (
           <Link key={item.href} href={item.href}>
             <div className={cn(
-              "flex flex-col items-center justify-center w-12 h-12 rounded-full transition-colors cursor-pointer",
+              "flex flex-col items-center justify-center w-12 h-12 transition-colors cursor-pointer",
               isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}>
               <item.icon className={cn("w-6 h-6", isActive && "fill-current/10")} />
@@ -74,18 +74,18 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerTrigger asChild>
           <div className={cn(
-            "flex flex-col items-center justify-center w-12 h-12 rounded-full transition-colors cursor-pointer",
+            "flex flex-col items-center justify-center w-12 h-12 transition-colors cursor-pointer",
             open ? "text-primary" : "text-muted-foreground hover:text-foreground"
           )}>
             <Grid className="w-6 h-6" />
           </div>
         </DrawerTrigger>
-        <DrawerContent className="bg-background/90 backdrop-blur-3xl border-t border-border/50 max-h-[85vh]">
-          <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-muted mb-6 mt-4" />
+        <DrawerContent className="bg-black border-t border-border max-h-[85vh]">
+          <div className="mx-auto w-12 h-1.5 flex-shrink-0 bg-muted mb-6 mt-4" />
           <div className="px-6 pb-8 overflow-y-auto">
              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold font-display">App Grid</h2>
-                <DrawerClose className="p-2 bg-muted/50 rounded-full">
+                <h2 className="text-2xl font-bold font-display uppercase">App Grid</h2>
+                <DrawerClose className="p-2 bg-muted/50">
                   <X className="w-5 h-5" />
                 </DrawerClose>
              </div>
@@ -98,14 +98,14 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
                     className="flex flex-col items-center gap-2 cursor-pointer"
                    >
                      <div className={cn(
-                       "w-14 h-14 rounded-2xl flex items-center justify-center border shadow-sm transition-all active:scale-95",
+                       "w-14 h-14 flex items-center justify-center border shadow-sm transition-all active:scale-95",
                        location === app.href 
-                         ? "bg-primary text-primary-foreground border-primary" 
-                         : "bg-card/50 border-border/50 text-foreground hover:bg-muted"
+                         ? "bg-white text-black border-white" 
+                         : "bg-black border-border text-foreground hover:bg-muted"
                      )}>
                        <app.icon className="w-6 h-6" />
                      </div>
-                     <span className="text-[10px] font-medium text-center leading-tight max-w-[60px] truncate w-full">
+                     <span className="text-[10px] font-medium text-center leading-tight max-w-[60px] truncate w-full uppercase tracking-wide">
                        {app.label}
                      </span>
                    </div>

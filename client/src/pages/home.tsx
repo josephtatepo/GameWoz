@@ -1,19 +1,17 @@
 import { Layout } from "@/components/layout";
 import { SurveyCard } from "@/components/survey-card";
-import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Heart, MessageSquare, Repeat, Share, MoreHorizontal, ChevronDown, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { GuestGuard } from "@/components/guest-guard";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CreatePostModal } from "@/components/create-post-modal"; // Import to pass context if needed
 
 // Mock Neighborhoods Map
 const NEIGHBORHOODS_MAP: Record<string, string> = {
@@ -25,7 +23,6 @@ const NEIGHBORHOODS_MAP: Record<string, string> = {
 
 // Mock Data
 const POSTS = [
-// ... (POSTS data remains same, but maybe filterable later)
   {
     id: 1,
     author: "pixel_wizard",
@@ -74,6 +71,7 @@ function PostCard({ post }: { post: any }) {
   const { user } = useAuth();
   const [showGuard, setShowGuard] = useState(false);
   const [guardAction, setGuardAction] = useState("");
+  const [liked, setLiked] = useState(false);
 
   const handleInteraction = (action: string) => {
     if (user?.isGuest) {
@@ -81,7 +79,10 @@ function PostCard({ post }: { post: any }) {
       setShowGuard(true);
       return;
     }
-    // Handle real interaction
+    
+    if (action === "like this post") {
+      setLiked(!liked);
+    }
   };
 
   return (
@@ -91,93 +92,87 @@ function PostCard({ post }: { post: any }) {
         onClose={() => setShowGuard(false)} 
         action={guardAction}
       />
-      <Card className="border-b border-border/50 bg-card/50 backdrop-blur-sm p-4 hover:bg-card/80 transition-colors rounded-none sm:rounded-2xl sm:my-4 sm:border sm:shadow-sm overflow-hidden">
+      <div className="border-b border-border p-6 hover:bg-white/5 transition-colors group cursor-pointer">
         <div className="flex gap-4">
-          <Avatar className="w-10 h-10 border border-border">
+          <Avatar className="w-12 h-12 border border-border rounded-none">
             <AvatarImage src={post.avatar} />
-            <AvatarFallback>{post.author[0].toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="rounded-none">{post.author[0].toUpperCase()}</AvatarFallback>
           </Avatar>
           
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-foreground hover:underline cursor-pointer">{post.author}</span>
-                <span className="text-muted-foreground text-sm">{post.handle}</span>
-                <span className="text-muted-foreground text-xs">• {post.time}</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="font-bold text-foreground hover:underline cursor-pointer text-base">{post.author}</span>
+                <span className="text-muted-foreground text-sm font-mono">{post.handle}</span>
+                <span className="text-muted-foreground text-xs font-mono uppercase tracking-wide">[{post.time}]</span>
               </div>
               <button 
-                className="text-muted-foreground hover:text-foreground"
-                onClick={() => handleInteraction("access post options")}
+                className="text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={(e) => { e.stopPropagation(); handleInteraction("access post options"); }}
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             </div>
             
-            <div className="mb-2">
-               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary mb-2">
+            <div className="mb-3">
+               <span className="inline-flex items-center px-2 py-0.5 border border-primary/20 text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
                  {post.hood}
                </span>
-               <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{post.content}</p>
+               <p className="text-base leading-relaxed whitespace-pre-wrap">{post.content}</p>
             </div>
             
             {post.image && (
-              <div className="mb-3 rounded-xl overflow-hidden border border-border/50 shadow-sm relative group">
-                <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[400px] transition-transform duration-500 group-hover:scale-[1.02]" />
+              <div className="mb-4 overflow-hidden border border-border shadow-sm relative group/image">
+                <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[500px]" />
               </div>
             )}
             
-            <div className="flex items-center justify-between mt-3 text-muted-foreground">
+            <div className="flex items-center justify-between mt-4 text-muted-foreground pr-4">
               <button 
-                className="flex items-center gap-2 group hover:text-primary transition-colors text-sm"
-                onClick={() => handleInteraction("like this post")}
+                className={cn(
+                  "flex items-center gap-2 hover:text-primary transition-colors text-xs font-mono uppercase tracking-wide",
+                  liked && "text-primary font-bold"
+                )}
+                onClick={(e) => { e.stopPropagation(); handleInteraction("like this post"); }}
               >
-                <div className="p-2 rounded-full group-hover:bg-primary/10 transition-colors">
-                  <Heart className="w-4 h-4" />
-                </div>
-                <span>{post.likes}</span>
+                <Heart className={cn("w-4 h-4", liked && "fill-current")} />
+                <span>{post.likes + (liked ? 1 : 0)} LIKES</span>
               </button>
               
               <button 
-                className="flex items-center gap-2 group hover:text-blue-500 transition-colors text-sm"
-                onClick={() => handleInteraction("reply to this post")}
+                className="flex items-center gap-2 hover:text-white transition-colors text-xs font-mono uppercase tracking-wide"
+                onClick={(e) => { e.stopPropagation(); handleInteraction("reply to this post"); }}
               >
-                <div className="p-2 rounded-full group-hover:bg-blue-500/10 transition-colors">
-                  <MessageSquare className="w-4 h-4" />
-                </div>
-                <span>{post.replies}</span>
+                <MessageSquare className="w-4 h-4" />
+                <span>{post.replies} REPLIES</span>
               </button>
               
               <button 
-                className="flex items-center gap-2 group hover:text-green-500 transition-colors text-sm"
-                onClick={() => handleInteraction("repost this")}
+                className="flex items-center gap-2 hover:text-white transition-colors text-xs font-mono uppercase tracking-wide"
+                onClick={(e) => { e.stopPropagation(); handleInteraction("repost this"); }}
               >
-                <div className="p-2 rounded-full group-hover:bg-green-500/10 transition-colors">
-                  <Repeat className="w-4 h-4" />
-                </div>
+                <Repeat className="w-4 h-4" />
+                <span>REPOST</span>
               </button>
               
               <button 
-                className="flex items-center gap-2 group hover:text-yellow-500 transition-colors text-sm"
-                onClick={() => handleInteraction("tip this post")}
+                className="flex items-center gap-2 hover:text-white transition-colors text-xs font-mono uppercase tracking-wide"
+                onClick={(e) => { e.stopPropagation(); handleInteraction("tip this post"); }}
               >
-                <div className="p-2 rounded-full group-hover:bg-yellow-500/10 transition-colors">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <span className="font-bold text-xs">Tip</span>
+                <Zap className="w-4 h-4" />
+                <span>TIP</span>
               </button>
 
               <button 
-                className="flex items-center gap-2 group hover:text-foreground transition-colors text-sm"
-                onClick={() => handleInteraction("share this")}
+                className="flex items-center gap-2 hover:text-white transition-colors text-xs font-mono uppercase tracking-wide"
+                onClick={(e) => { e.stopPropagation(); handleInteraction("share this"); }}
               >
-                <div className="p-2 rounded-full group-hover:bg-foreground/10 transition-colors">
-                  <Share className="w-4 h-4" />
-                </div>
+                <Share className="w-4 h-4" />
               </button>
             </div>
           </div>
         </div>
-      </Card>
+      </div>
     </>
   );
 }
@@ -195,23 +190,23 @@ export default function Home() {
 
   return (
     <Layout currentHoodId={selectedHood}>
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50 p-4 flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-background border-b border-border p-6 flex items-center justify-between">
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 text-xl font-bold font-display hover:text-primary transition-colors focus:outline-none">
+          <DropdownMenuTrigger className="flex items-center gap-2 text-3xl font-black font-display uppercase tracking-tight hover:text-neutral-400 transition-colors focus:outline-none">
             {currentHoodName}
-            <ChevronDown className="w-5 h-5 text-muted-foreground" />
+            <ChevronDown className="w-6 h-6 text-muted-foreground" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-[200px]">
-            <DropdownMenuItem onClick={() => setSelectedHood("all")} className="font-bold">
+          <DropdownMenuContent align="start" className="w-[200px] border-border bg-black rounded-none">
+            <DropdownMenuItem onClick={() => setSelectedHood("all")} className="font-bold uppercase tracking-wider focus:bg-white focus:text-black cursor-pointer rounded-none py-3">
               All Feeds
             </DropdownMenuItem>
             {user?.joinedHoods.map(hoodId => (
-              <DropdownMenuItem key={hoodId} onClick={() => setSelectedHood(hoodId)}>
+              <DropdownMenuItem key={hoodId} onClick={() => setSelectedHood(hoodId)} className="uppercase tracking-wider focus:bg-white focus:text-black cursor-pointer rounded-none py-3">
                 {NEIGHBORHOODS_MAP[hoodId] || hoodId}
               </DropdownMenuItem>
             ))}
             {!user?.joinedHoods.length && (
-              <div className="p-2 text-xs text-muted-foreground text-center">
+              <div className="p-3 text-xs text-muted-foreground text-center font-mono uppercase">
                 Join hoods to see them here
               </div>
             )}
@@ -219,21 +214,23 @@ export default function Home() {
         </DropdownMenu>
       </header>
       
-      <div className="sm:p-4 space-y-0 sm:space-y-4 pb-20">
+      <div className="pb-20">
         {!user?.isGuest && <SurveyCard />}
 
-        {filteredPosts.map(post => (
-          <PostCard key={post.id} post={post} />
-        ))}
+        <div className="divide-y divide-border border-b border-border">
+          {filteredPosts.map(post => (
+            <PostCard key={post.id} post={post} />
+          ))}
+        </div>
         
         {filteredPosts.length === 0 && (
-           <div className="p-12 text-center text-muted-foreground">
-             <p>No transmissions in this frequency yet.</p>
+           <div className="p-20 text-center text-muted-foreground border-b border-border">
+             <p className="font-mono text-sm">[NO TRANSMISSIONS DETECTED]</p>
            </div>
         )}
         
-        <div className="p-8 text-center text-muted-foreground">
-          <p>You've reached the end of the block.</p>
+        <div className="p-12 text-center text-muted-foreground">
+          <p className="font-mono text-xs uppercase tracking-widest">End of Feed</p>
         </div>
       </div>
     </Layout>
