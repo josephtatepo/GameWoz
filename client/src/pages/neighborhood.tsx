@@ -10,85 +10,72 @@ import { GuestGuard } from "@/components/guest-guard";
 
 // Mock Data for Neighborhoods
 const HOODS: Record<string, any> = {
-  pixel: {
-    id: "pixel",
-    name: "Pixel Art",
-    desc: "Low-res masterpieces and sprite work.",
-    cover: "/assets/pixel-cover.png",
+  systems: {
+    id: "systems",
+    name: "Systems Engineering",
+    desc: "Infrastructure, backend architecture, and distributed systems. The backbone of the new web.",
+    cover: "/assets/server-room.jpg",
     members: "12.4k",
-    icon: "👾",
+    icon: "🔌",
     posts: [
       {
         id: 1,
-        author: "pixel_wizard",
-        handle: "@pixel_wizard",
-        avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
-        hood: "Pixel Art",
-        content: "Just finished this isometric cozy room. Spent way too long on the lighting details but I think it captures the vibe perfectly. 🕯️✨",
-        image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&q=80",
-        likes: 124,
-        replies: 12,
-        credits: 450,
-        time: "2h ago"
-      },
-      {
-         id: 10,
-         author: "8bit_hero",
-         handle: "@8bit_hero",
-         avatar: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop",
-         hood: "Pixel Art",
-         content: "Anyone participating in the upcoming jam? Thinking of going with a limited palette constraint.",
-         image: null,
-         likes: 42,
-         replies: 8,
-         credits: 200,
-         time: "5h ago"
+        author: "sys_admin_01",
+        handle: "@root_access",
+        avatar: "/assets/circuit-board.jpg",
+        hood: "Systems Engineering",
+        content: "Deployed the new mesh network protocol. Latency dropped by 40%. The swarm intelligence is finally synchronizing correctly. [LOG_ID: 8472]",
+        image: "/assets/server-room.jpg",
+        likes: 420,
+        replies: 23,
+        credits: 840,
+        time: "02:14:59"
       }
     ]
   },
-  shader: {
-    id: "shader",
-    name: "Shader Dev",
-    desc: "GLSL wizardry, raymarching, and procedural beauty. If it runs at 60fps, we love it.",
-    cover: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&q=80",
+  voxel: {
+    id: "voxel",
+    name: "Voxel Architects",
+    desc: "Building the metaverse one cube at a time. Structure, form, and digital concrete.",
+    cover: "/assets/brutalist-arch.jpg",
     members: "8.2k",
-    icon: "💻",
+    icon: "🏗️",
     posts: [
       {
-        id: 20,
-        author: "glsl_god",
-        handle: "@shader_guru",
-        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop",
-        hood: "Shader Dev",
-        content: "Finally optimized my raymarching loop. The SDF calculations were killing the frame rate on mobile. Look at this smooth transition! 🌊",
-        image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=800&q=80",
-        likes: 230,
+        id: 2,
+        author: "voxel_builder",
+        handle: "@construct_v2",
+        avatar: "/assets/brutalist-arch.jpg",
+        hood: "Voxel Architects",
+        content: "Optimizing the rendering pipeline for the new mega-structure. We're hitting polygon limits on the legacy clusters. Need advice on culling strategies.",
+        image: null,
+        likes: 128,
         replies: 45,
-        credits: 890,
-        time: "1h ago"
+        credits: 300,
+        time: "04:20:00"
       }
     ]
   },
-  cozy: {
-    id: "cozy",
-    name: "Cozy UI",
-    desc: "Soft interfaces, warm gradients, and non-stressful computing. Digital hygge.",
-    cover: "https://images.unsplash.com/photo-1519750783826-e2420f4d687f?w=1200&q=80",
+  logic: {
+    id: "logic",
+    name: "Logic Gates",
+    desc: "Algorithms, competitive programming, and pure logic. If it compiles, it is truth.",
+    cover: "/assets/code-matrix.jpg",
     members: "15.1k",
-    icon: "☕",
+    icon: "💾",
     posts: [
       {
-        id: 30,
-        author: "ui_softy",
-        handle: "@soft_pixels",
-        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop",
-        hood: "Cozy UI",
-        content: "Working on a new color palette inspired by latte art. What do you think of these warm neutrals? 🍂",
-        image: "https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?w=800&q=80",
-        likes: 892,
-        replies: 120,
-        credits: 1500,
-        time: "30m ago"
+        id: 3,
+        author: "logic_gate_keeper",
+        handle: "@bool_true",
+        avatar: "/assets/code-matrix.jpg",
+        hood: "Logic Gates",
+        content: "Just refactored the entire state machine. The new truth tables are cleaner than my apartment. 01101001 01100110.",
+        image: "/assets/circuit-board.jpg",
+        likes: 1024,
+        replies: 64,
+        credits: 2048,
+        time: "06:00:00"
       }
     ]
   }
@@ -134,71 +121,75 @@ function PostCard({ post }: { post: any }) {
         action={guardAction}
       />
       <div className="border-b border-border p-6 hover:bg-white/5 transition-colors group cursor-pointer bg-background">
-        <div className="flex gap-4">
-          <Avatar className="w-12 h-12 border border-border rounded-none">
-            <AvatarImage src={post.avatar} />
-            <AvatarFallback className="rounded-none">{post.author[0].toUpperCase()}</AvatarFallback>
+        <div className="flex gap-6">
+          <Avatar className="w-14 h-14 border border-white/20 rounded-none bg-black">
+            <AvatarImage src={post.avatar} className="grayscale group-hover:grayscale-0 transition-all duration-500" />
+            <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono">{post.author[0].toUpperCase()}</AvatarFallback>
           </Avatar>
           
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="font-bold text-foreground hover:underline cursor-pointer text-base">{post.author}</span>
-                <span className="text-muted-foreground text-sm font-mono">{post.handle}</span>
-                <span className="text-muted-foreground text-xs font-mono uppercase tracking-wide">[{post.time}]</span>
+              <div className="flex items-center gap-4 flex-wrap">
+                <span className="font-bold text-white hover:underline cursor-pointer text-lg font-display uppercase tracking-wide">{post.author}</span>
+                <span className="text-neutral-500 text-xs font-mono">{post.handle}</span>
+                <span className="text-neutral-600 text-[10px] font-mono uppercase tracking-widest border border-neutral-800 px-2 py-0.5">T-{post.time}</span>
               </div>
               <button 
                 onClick={(e) => { e.stopPropagation(); handleInteraction("access options"); }}
-                className="text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                className="text-neutral-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             </div>
             
-            <div className="mb-3">
-               <span className="inline-flex items-center px-2 py-0.5 border border-primary/20 text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
-                 {post.hood}
+            <div className="mb-4">
+               <span className="inline-flex items-center px-2 py-1 border border-primary/40 text-[9px] font-bold uppercase tracking-widest text-primary mb-3 bg-primary/5">
+                 /{post.hood}
                </span>
-               <p className="text-base leading-relaxed whitespace-pre-wrap">{post.content}</p>
+               <p className="text-lg leading-relaxed whitespace-pre-wrap font-light text-neutral-300">{post.content}</p>
             </div>
             
             {post.image && (
-              <div className="mb-4 overflow-hidden border border-border shadow-sm relative group/image">
-                <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[500px]" />
+              <div className="mb-6 overflow-hidden border border-white/10 relative group/image">
+                <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[500px] grayscale hover:grayscale-0 transition-all duration-700" />
+                <div className="absolute bottom-0 left-0 right-0 h-px bg-white/20" />
+                <div className="absolute top-0 left-0 bottom-0 w-px bg-white/20" />
+                <div className="absolute top-0 right-0 w-2 h-2 border-r border-t border-white" />
+                <div className="absolute bottom-0 left-0 w-2 h-2 border-l border-b border-white" />
               </div>
             )}
             
-            <div className="flex items-center justify-between mt-4 text-muted-foreground pr-4">
+            <div className="flex items-center justify-between mt-6 text-neutral-500 pr-4 font-mono text-xs">
               <button 
                 onClick={(e) => { e.stopPropagation(); handleInteraction("like"); }}
                 className={cn(
-                  "flex items-center gap-2 hover:text-primary transition-colors text-xs font-mono uppercase tracking-wide",
+                  "flex items-center gap-3 hover:text-primary transition-colors uppercase tracking-widest",
                   liked && "text-primary font-bold"
                 )}
               >
                 <Heart className={cn("w-4 h-4", liked && "fill-current")} />
-                <span>{post.likes + (liked ? 1 : 0)} LIKES</span>
+                <span>{post.likes + (liked ? 1 : 0)} ACKS</span>
               </button>
               
               <button 
                 onClick={(e) => { e.stopPropagation(); handleInteraction("reply"); }}
-                className="flex items-center gap-2 hover:text-white transition-colors text-xs font-mono uppercase tracking-wide"
+                className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>{post.replies} REPLIES</span>
+                <span>{post.replies} RESP</span>
               </button>
               
               <button 
                 onClick={(e) => { e.stopPropagation(); handleInteraction("repost"); }}
-                className="flex items-center gap-2 hover:text-white transition-colors text-xs font-mono uppercase tracking-wide"
+                className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest"
               >
                 <Repeat className="w-4 h-4" />
-                <span>REPOST</span>
+                <span>ECHO</span>
               </button>
               
               <button 
                 onClick={(e) => { e.stopPropagation(); handleInteraction("share"); }}
-                className="flex items-center gap-2 hover:text-white transition-colors text-xs font-mono uppercase tracking-wide"
+                className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest"
               >
                 <Share className="w-4 h-4" />
               </button>
@@ -212,8 +203,8 @@ function PostCard({ post }: { post: any }) {
 
 export default function Neighborhood() {
   const [match, params] = useRoute("/neighborhood/:id");
-  const id = params?.id || "pixel";
-  const data = HOODS[id] || HOODS["pixel"]; // Fallback to pixel if not found
+  const id = params?.id || "systems";
+  const data = HOODS[id] || HOODS["systems"]; // Fallback to systems if not found
 
   const [joined, setJoined] = useState(false);
   const { toast } = useToast();

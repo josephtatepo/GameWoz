@@ -24,14 +24,14 @@ export function RightPanel() {
         </h3>
         
         <div className="space-y-0 border-t border-border">
-          {["Pixel Art", "Cozy UI", "Shader Dev"].map((hood, i) => (
+          {["Systems Engineering", "Voxel Architects", "Logic Gates"].map((hood, i) => (
             <div key={hood} className="group flex items-center gap-4 py-4 border-b border-border hover:bg-white/5 cursor-pointer transition-colors">
-              <div className="w-8 h-8 flex items-center justify-center text-lg bg-white/10 text-white">
-                {["👾", "☕", "💻"][i]}
+              <div className="w-8 h-8 flex items-center justify-center text-lg bg-white/10 text-white font-mono">
+                {["01", "02", "03"][i]}
               </div>
               <div className="flex-1">
-                <div className="font-bold text-sm uppercase tracking-wide">{hood}</div>
-                <div className="text-xs text-muted-foreground font-mono">1.2k CITIZENS</div>
+                <div className="font-bold text-xs uppercase tracking-widest font-display">{hood}</div>
+                <div className="text-[10px] text-muted-foreground font-mono">1.2k NODES</div>
               </div>
             </div>
           ))}
