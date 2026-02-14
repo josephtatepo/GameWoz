@@ -43,7 +43,9 @@ export default function Onboarding() {
     setLoading(true);
     // Simulate API call
     setTimeout(() => {
-      login(false, selectedInterests);
+      // Ensure we have at least one interest, fallback to 'pixel' if somehow empty
+      const finalInterests = selectedInterests.length > 0 ? selectedInterests : ["pixel"];
+      login(false, finalInterests);
       setLocation("/");
     }, 1500);
   };

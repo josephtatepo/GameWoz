@@ -67,7 +67,7 @@ export default function Landing() {
             </motion.h1>
           </div>
 
-          <div className="grid md:grid-cols-12 gap-8 items-end">
+          <div className="grid md:grid-cols-12 gap-8 items-end pointer-events-auto">
             <div className="md:col-span-5">
               <p className="text-xl md:text-2xl leading-relaxed text-neutral-400 font-light">
                 Escape the algorithmic noise. Inhabit curated Digital Neighborhoods governed by creativity, reputation, and good vibes.
@@ -75,13 +75,13 @@ export default function Landing() {
             </div>
             <div className="md:col-span-7 flex justify-end gap-4">
                <Link href="/onboarding">
-                 <button className="bg-white text-black px-8 py-4 rounded-none font-bold text-lg hover:bg-neutral-200 transition-colors flex items-center gap-2">
+                 <button className="bg-white text-black px-8 py-4 rounded-none font-bold text-lg hover:bg-neutral-200 transition-colors flex items-center gap-2 cursor-pointer">
                    ENTER SYSTEM <ArrowRight className="w-5 h-5" />
                  </button>
                </Link>
                <button 
                  onClick={handleExplore}
-                 className="border border-white/20 px-8 py-4 rounded-none font-bold text-lg hover:bg-white/10 transition-colors"
+                 className="border border-white/20 px-8 py-4 rounded-none font-bold text-lg hover:bg-white/10 transition-colors cursor-pointer"
                >
                  EXPLORE GUEST
                </button>
