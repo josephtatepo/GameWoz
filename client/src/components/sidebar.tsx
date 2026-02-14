@@ -17,7 +17,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
   ];
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/50 bg-sidebar/50 backdrop-blur-sm">
+    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/50 bg-background/30 backdrop-blur-[30px] shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] z-50">
       <div className="flex items-center justify-between mb-10">
         <div className="flex items-center gap-2">
           <h1 
