@@ -1,6 +1,6 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Float, PerspectiveCamera } from '@react-three/drei';
+import { Environment, Float, PerspectiveCamera, PresentationControls } from '@react-three/drei';
 import * as THREE from 'three';
 
 function VoxelG({ position, scale = 1 }: { position: [number, number, number], scale?: number }) {
@@ -37,8 +37,13 @@ function VoxelG({ position, scale = 1 }: { position: [number, number, number], s
 
   useFrame((state) => {
     if (group.current) {
+      // Gentle auto-rotation that can be overridden by controls ideally, 
+      // but with PresentationControls we just rotate the content inside.
+      // Actually PresentationControls wraps the content. 
+      // If we want auto-rotation + drag, it's tricky.
+      // Let's keep auto-rotation minimal on y axis only if not interacting? 
+      // For now just constant slow rotation to show it's 3D
       group.current.rotation.y += 0.005;
-      group.current.rotation.x = Math.sin(state.clock.getElapsedTime() * 0.5) * 0.1;
     }
   });
 
@@ -65,16 +70,28 @@ function VoxelG({ position, scale = 1 }: { position: [number, number, number], s
 
 export function Hero3D() {
   return (
-    <div className="w-full h-full absolute inset-0 pointer-events-none z-0">
+    <div className="w-full h-[600px] absolute inset-0 z-20 pointer-events-auto">
       <Canvas>
         <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={50} />
         <ambientLight intensity={0.5} />
         <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
         <pointLight position={[-10, -10, -10]} intensity={1} />
         
-        <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
-          <VoxelG position={[3.5, 1.5, 0]} scale={0.4} />
-        </Float>
+        <PresentationControls
+          global={false} // dragging anywhere does not work, only on object
+          cursor={true}
+          snap={true} // snap back to original position
+          speed={1.5}
+          zoom={1}
+          rotation={[0, 0, 0]}
+          polar={[-Math.PI / 4, Math.PI / 4]} // Vertical limits
+          azimuth={[-Math.PI / 4, Math.PI / 4]} // Horizontal limits
+        >
+          <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
+             {/* Position adjusted to be next to text */}
+            <VoxelG position={[2.5, 1.8, 0]} scale={0.25} />
+          </Float>
+        </PresentationControls>
         
         <Environment preset="city" />
       </Canvas>

@@ -42,8 +42,8 @@ export default function Landing() {
         <Hero3D />
         
         {/* Hero Section */}
-        <section className="min-h-[85vh] flex flex-col justify-between mb-24 relative z-10">
-          <div className="space-y-2">
+        <section className="min-h-[85vh] flex flex-col justify-between mb-24 relative z-10 pointer-events-none">
+          <div className="space-y-2 pointer-events-auto">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -59,7 +59,7 @@ export default function Landing() {
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-7xl md:text-[8vw] leading-[0.85] font-display font-black tracking-tighter uppercase"
+              className="text-7xl md:text-[8vw] leading-[0.85] font-display font-black tracking-tighter uppercase relative z-30"
             >
               FINALLY,<br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-400 to-white">SOCIAL</span> <br />
