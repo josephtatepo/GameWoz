@@ -40,8 +40,8 @@ export default function WorldMap() {
         />
         
         {/* Interactive Map Area */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="relative w-full max-w-2xl aspect-square p-8">
+        <div className="absolute inset-0 flex items-center justify-center overflow-auto">
+          <div className="relative w-[150%] md:w-full max-w-2xl aspect-square p-8 transform scale-75 md:scale-100 origin-center">
             {/* Connecting Lines (Decor) */}
             <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-20">
               <line x1="20%" y1="20%" x2="60%" y2="30%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />

@@ -49,7 +49,7 @@ export default function Wallet() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card className="glass-panel p-4 border-none">
             <div className="flex items-center gap-2 text-green-500 mb-1">
               <TrendingUp className="w-4 h-4" />
@@ -97,7 +97,7 @@ export default function Wallet() {
             <span>Marketplace</span>
             <span className="text-primary text-xs cursor-pointer hover:underline">View All</span>
           </h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {SHOP_ITEMS.map(item => (
               <div key={item.id} className="p-4 rounded-xl border border-border/50 bg-card/30 flex flex-col gap-3 group hover:border-primary/30 transition-all">
                 <div className="flex-1">

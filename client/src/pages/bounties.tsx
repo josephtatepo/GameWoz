@@ -102,26 +102,39 @@ export default function Bounties() {
           
           {BOUNTIES.filter(b => b.status !== 'active').map((bounty) => (
             <div key={bounty.id} className={cn(
-              "group p-4 rounded-xl border flex items-center gap-4 transition-all hover:-translate-y-1 cursor-pointer relative overflow-hidden",
+              "group p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center gap-4 transition-all hover:-translate-y-1 cursor-pointer relative overflow-hidden",
               bounty.status === 'completed' 
                 ? "bg-primary/5 border-primary/20 opacity-70" 
                 : "bg-card/30 border-border/50 hover:bg-card/50 hover:border-primary/30"
             )}>
               {/* Difficulty Stripe */}
               <div className={cn(
-                "absolute left-0 top-0 bottom-0 w-1",
+                "absolute left-0 top-0 bottom-0 w-1 sm:w-1 h-full",
                 bounty.difficulty === 'Easy' ? "bg-green-500" :
                 bounty.difficulty === 'Hard' ? "bg-orange-500" : "bg-red-500"
               )} />
 
-              <div className={cn(
-                "w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border border-border/50",
-                bounty.status === 'completed' ? "bg-primary/20 text-primary" : "bg-muted/50 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors"
-              )}>
-                {bounty.status === 'completed' ? <CheckCircle2 className="w-6 h-6" /> : <bounty.icon className="w-6 h-6" />}
+              <div className="flex items-center gap-4 w-full sm:w-auto">
+                <div className={cn(
+                  "w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border border-border/50",
+                  bounty.status === 'completed' ? "bg-primary/20 text-primary" : "bg-muted/50 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors"
+                )}>
+                  {bounty.status === 'completed' ? <CheckCircle2 className="w-6 h-6" /> : <bounty.icon className="w-6 h-6" />}
+                </div>
+
+                <div className="flex-1 min-w-0 sm:hidden">
+                  <div className="flex items-center gap-2 mb-1">
+                    <h4 className={cn("font-bold text-sm truncate", bounty.status === 'completed' && "line-through text-muted-foreground")}>
+                      {bounty.title}
+                    </h4>
+                  </div>
+                  <div className={cn("font-bold font-display text-sm", bounty.status === 'completed' ? "text-muted-foreground" : "text-foreground")}>
+                    {bounty.reward} WB
+                  </div>
+                </div>
               </div>
 
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-0 hidden sm:block">
                 <div className="flex items-center gap-2 mb-1">
                   <h4 className={cn("font-bold text-sm", bounty.status === 'completed' && "line-through text-muted-foreground")}>
                     {bounty.title}
@@ -139,7 +152,12 @@ export default function Bounties() {
                 <p className="text-xs text-muted-foreground truncate">{bounty.description}</p>
               </div>
 
-              <div className="text-right shrink-0">
+              {/* Mobile Description */}
+              <div className="sm:hidden text-xs text-muted-foreground line-clamp-2 pl-1">
+                {bounty.description}
+              </div>
+
+              <div className="text-right shrink-0 hidden sm:block">
                 <div className={cn("font-bold font-display", bounty.status === 'completed' ? "text-muted-foreground" : "text-foreground")}>
                   {bounty.reward} WB
                 </div>
@@ -148,8 +166,22 @@ export default function Bounties() {
                 </div>
               </div>
               
+              {/* Mobile Footer */}
+              <div className="flex items-center justify-between sm:hidden pt-2 border-t border-border/30 mt-1">
+                 <span className={cn(
+                    "text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase",
+                    bounty.difficulty === 'Easy' ? "border-green-500/30 text-green-500" :
+                    bounty.difficulty === 'Hard' ? "border-orange-500/30 text-orange-500" : "border-red-500/30 text-red-500"
+                  )}>
+                    {bounty.difficulty}
+                  </span>
+                  <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> {bounty.expires}
+                  </div>
+              </div>
+              
               {bounty.status === 'available' && (
-                <ArrowRight className="w-5 h-5 text-muted-foreground opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                <ArrowRight className="hidden sm:block w-5 h-5 text-muted-foreground opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
               )}
             </div>
           ))}

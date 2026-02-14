@@ -24,8 +24,8 @@ export default function VibeTuner() {
         <div className="glass-panel p-6 rounded-2xl relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
           
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
               <Cpu className="w-5 h-5 text-primary animate-pulse" />
             </div>
             <div>

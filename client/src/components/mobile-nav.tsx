@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Compass, User, Plus, Bell, Play } from "lucide-react";
+import { Home, Map, User, Plus, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
@@ -9,9 +9,9 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
 
   const navItems = [
     { icon: Home, label: "Home", href: "/" },
-    { icon: Compass, label: "Explore", href: "/explore" },
+    { icon: Map, label: "Map", href: "/map" },
     { icon: Plus, label: "Create", href: "/create", primary: true },
-    { icon: Play, label: "Watch", href: "/videos" },
+    { icon: MessageSquare, label: "Comms", href: "/messages" },
     { icon: User, label: "Profile", href: "/profile" },
   ];
 
