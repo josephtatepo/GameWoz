@@ -1,10 +1,10 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Zap, MapPin, Calendar, Edit2, Hexagon, Heart, MessageSquare, Crown, Palette } from "lucide-react";
+import { Zap, MapPin, Calendar, Edit2, Hexagon, Heart, MessageSquare, Crown, Palette, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { WozPlusModal } from "@/components/woz-plus-modal";
+import { WozOrbsModal } from "@/components/woz-orbs-modal";
 
 const BADGES = [
   { icon: "🏰", label: "Founder" },
@@ -38,7 +38,7 @@ const MY_POSTS = [
 
 export default function Profile() {
   const [isEditing, setIsEditing] = useState(false);
-  const [isPro, setIsPro] = useState(false); // Mock pro state
+  const [equippedFrame, setEquippedFrame] = useState<string | null>(null);
 
   return (
     <Layout>
@@ -46,16 +46,9 @@ export default function Profile() {
         {/* Cover Image */}
         <div className="h-48 bg-gradient-to-r from-primary/20 via-primary/10 to-background border-b border-border/50 relative overflow-hidden group">
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-40 mix-blend-overlay" />
-          {isPro && <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 to-transparent animate-pulse" />}
           
           <div className="absolute bottom-4 right-4 flex gap-2">
-            {isPro ? (
-               <button className="bg-black/20 backdrop-blur-md text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-black/30 transition-colors flex items-center gap-2">
-                <Palette className="w-3 h-3" /> Customize Theme
-              </button>
-            ) : (
-              <WozPlusModal />
-            )}
+            <WozOrbsModal />
             <button className="bg-black/20 backdrop-blur-md text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-black/30 transition-colors flex items-center gap-2">
               <Edit2 className="w-3 h-3" /> Edit Cover
             </button>
@@ -65,18 +58,22 @@ export default function Profile() {
         {/* Avatar & Info */}
         <div className="absolute -bottom-16 left-6 flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="relative group">
-            <Avatar className={cn(
-              "w-32 h-32 border-4 border-background shadow-xl relative overflow-hidden",
-              isPro && "ring-2 ring-offset-2 ring-yellow-500 ring-offset-background"
-            )}>
-              <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop" />
-              <AvatarFallback>PW</AvatarFallback>
-            </Avatar>
-            {isPro && (
-               <div className="absolute -top-2 -right-2 bg-yellow-500 text-white p-1.5 rounded-full shadow-lg border-2 border-background z-10">
-                 <Crown className="w-3 h-3 fill-current" />
-               </div>
-            )}
+            <div className="relative">
+              <Avatar className={cn(
+                "w-32 h-32 border-4 border-background shadow-xl relative overflow-hidden",
+                equippedFrame === "cyber" && "ring-4 ring-cyan-400 ring-offset-2 ring-offset-background",
+                equippedFrame === "neon" && "ring-4 ring-pink-500 ring-offset-2 ring-offset-background shadow-[0_0_20px_rgba(236,72,153,0.5)]"
+              )}>
+                <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop" />
+                <AvatarFallback>PW</AvatarFallback>
+              </Avatar>
+              
+              {/* Profile Decoration Example (if equipped) */}
+              {equippedFrame === "neon" && (
+                <div className="absolute -top-4 -right-4 text-2xl animate-bounce">✨</div>
+              )}
+            </div>
+            
             <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer text-white font-bold text-xs backdrop-blur-sm z-20">
               Change
             </div>
@@ -85,7 +82,6 @@ export default function Profile() {
             <div className="flex items-center gap-3">
                <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2">
                  Pixel Wizard
-                 {isPro && <Crown className="w-5 h-5 text-yellow-500 fill-current" />}
                </h1>
                <Dialog open={isEditing} onOpenChange={setIsEditing}>
                  <DialogTrigger asChild>
@@ -114,14 +110,6 @@ export default function Profile() {
             <div className="flex items-center gap-2 text-muted-foreground">
               <span className="font-mono text-sm">@pixel_wizard</span>
               <span className="text-xs px-1.5 py-0.5 bg-muted rounded-md border border-border">ID #10492</span>
-              {!isPro && (
-                <span 
-                  onClick={() => document.getElementById("woz-plus-trigger")?.click()}
-                  className="text-[10px] text-yellow-500 font-bold cursor-pointer hover:underline ml-2"
-                >
-                  Upgrade to Woz+
-                </span>
-              )}
             </div>
           </div>
         </div>

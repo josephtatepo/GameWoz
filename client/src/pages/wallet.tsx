@@ -11,7 +11,7 @@ const TRANSACTIONS = [
 
 const SHOP_ITEMS = [
   { id: 1, name: "Neon Tech Theme", cost: 500, type: "theme", owned: true },
-  { id: 2, name: "Woz+ Access", cost: 2000, type: "premium", owned: false },
+  { id: 2, name: "Cyber Frame", cost: 500, type: "decoration", owned: false },
   { id: 3, name: "Private Hood Slot", cost: 1000, type: "feature", owned: false },
   { id: 4, name: "Animated Avatar", cost: 750, type: "cosmetic", owned: false },
 ];
