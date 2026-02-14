@@ -23,8 +23,11 @@ export default function Landing() {
 
       <nav className="relative z-10 flex items-center justify-between px-6 py-6 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
-          <h1 className="text-xl font-bold tracking-tight font-display">
-            Game<span className="text-primary">Woz</span>
+          <h1 
+            className="text-2xl font-bold tracking-tight font-logo glass-text"
+            data-text="GameWoz"
+          >
+            GameWoz
           </h1>
         </div>
         <Link href="/onboarding">

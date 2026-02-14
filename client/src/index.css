@@ -6,6 +6,7 @@
 @theme inline {
   --font-sans: "SN Pro", "Nunito", "Outfit", sans-serif;
   --font-display: "Space Grotesk", sans-serif;
+  --font-logo: "SN Pro Display", sans-serif;
   
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -70,6 +71,14 @@
   font-family: 'SN Pro';
   src: url('https://supernotes.app/fonts/SNPro-Bold.woff2') format('woff2');
   font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SN Pro Display';
+  src: url('/fonts/SNPro-Black.ttf') format('truetype');
+  font-weight: 900;
   font-style: normal;
   font-display: swap;
 }
@@ -606,11 +615,28 @@
 
 @layer utilities {
   .glass-panel {
-    @apply bg-background/70 backdrop-blur-lg border border-white/20 shadow-sm;
+    @apply bg-background/40 backdrop-blur-2xl border border-white/10 shadow-lg supports-[backdrop-filter]:bg-background/20;
   }
   
   .dark .glass-panel {
-    @apply bg-background/80 border-white/10;
+    @apply bg-background/30 border-white/5;
+  }
+  
+  .glass-text {
+    color: #FFAA00;
+    text-shadow: 0 0 10px rgba(255, 170, 0, 0.5), 0 0 20px rgba(255, 170, 0, 0.3);
+    position: relative;
+    z-index: 10;
+  }
+  
+  .glass-text::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    filter: blur(2px);
+    opacity: 0.7;
+    color: #FFAA00;
   }
 
   .hover-lift {

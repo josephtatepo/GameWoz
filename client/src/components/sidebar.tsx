@@ -20,8 +20,11 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
     <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/50 bg-sidebar/50 backdrop-blur-sm">
       <div className="flex items-center justify-between mb-10">
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight font-display text-sidebar-foreground">
-            Game<span className="text-primary">Woz</span>
+          <h1 
+            className="text-3xl font-bold tracking-tight font-logo text-sidebar-foreground glass-text"
+            data-text="GameWoz"
+          >
+            GameWoz
           </h1>
         </div>
         <ThemeStore />
