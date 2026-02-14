@@ -24,18 +24,16 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Home, label: "Home", href: "/" },
     { icon: Map, label: "Map", href: "/map" },
     { icon: Plus, label: "Create", href: "/create", primary: true },
-    { icon: MessageSquare, label: "Comms", href: "/messages" },
+    { icon: Zap, label: "Wallet", href: "/wallet" },
   ];
 
   const allApps = [
     { icon: Home, label: "Home", href: "/" },
     { icon: Map, label: "World Map", href: "/map" },
     { icon: Play, label: "Videos", href: "/videos" },
-    { icon: MessageSquare, label: "Comms", href: "/messages" },
     { icon: Crosshair, label: "Bounties", href: "/bounties" },
     { icon: Bell, label: "Pulse", href: "/notifications" },
     { icon: Zap, label: "Wallet", href: "/wallet" },
-    { icon: Sliders, label: "Tuner", href: "/tuner" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
   ];
