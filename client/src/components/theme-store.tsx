@@ -6,11 +6,15 @@ import { useTheme } from "@/components/theme-provider";
 
 const THEMES = [
   { id: "light", name: "Creamy Continuum", type: "free", colors: ["bg-[#F7F2E8]", "bg-[#C08457]"] },
+  { id: "creamy-dark", name: "Creamy Continuum (Dark)", type: "free", colors: ["bg-[#2B2424]", "bg-[#C08457]"] },
   { id: "dark", name: "Neon Tech", type: "free", colors: ["bg-[#121212]", "bg-[#2CFF05]"] },
+  { id: "neon-light", name: "Neon Tech (Light)", type: "free", colors: ["bg-[#FFFFFF]", "bg-[#2CFF05]"] },
   { id: "cyber", name: "Cyberpunk 2077", type: "free", cost: 0, colors: ["bg-[#FCEE0A]", "bg-[#000000]"] },
   { id: "dracula", name: "Dracula", type: "free", cost: 0, colors: ["bg-[#282a36]", "bg-[#bd93f9]"] },
+  { id: "dracula-light", name: "Dracula (Light)", type: "free", cost: 0, colors: ["bg-[#F8F8F2]", "bg-[#bd93f9]"] },
   { id: "nord", name: "Nord Frost", type: "free", cost: 0, colors: ["bg-[#2e3440]", "bg-[#88c0d0]"] },
   { id: "afro", name: "AfroKaviar", type: "free", cost: 0, colors: ["bg-[#050505]", "bg-[#D4AF37]"] },
+  { id: "afro-light", name: "AfroKaviar (Light)", type: "free", cost: 0, colors: ["bg-[#FFFFFF]", "bg-[#D4AF37]"] },
 ];
 
 export function ThemeStore() {

@@ -140,13 +140,16 @@ export default function Profile() {
             <button 
               key={tab}
               className={cn(
-                "pb-3 text-sm font-bold border-b-2 transition-colors",
+                "pb-3 text-sm font-bold transition-colors relative",
                 i === 0 
-                  ? "border-primary text-primary" 
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  ? "text-primary" 
+                  : "text-muted-foreground hover:text-foreground"
               )}
             >
               {tab}
+              {i === 0 && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
+              )}
             </button>
           ))}
         </div>

@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Zap, UserPlus, Star, Bell } from "lucide-react";
+import { Heart, Zap, UserPlus, Star, Bell, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NOTIFICATIONS = [
@@ -11,15 +11,6 @@ const NOTIFICATIONS = [
     avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
     content: "tipped you 5 WozBucks on your Shader post.",
     time: "2m ago",
-    read: false,
-  },
-  {
-    id: 2,
-    type: "like",
-    actor: "cozy_cat",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    content: "liked your comment in Cozy UI.",
-    time: "15m ago",
     read: false,
   },
   {
@@ -40,6 +31,15 @@ const NOTIFICATIONS = [
     time: "6h ago",
     read: true,
   },
+  {
+    id: 5,
+    type: "reply",
+    actor: "dev_sara",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
+    content: "replied to your comment: 'Absolutely!'",
+    time: "1h ago",
+    read: false,
+  }
 ];
 
 export default function Notifications() {
@@ -80,14 +80,14 @@ export default function Notifications() {
               <div className={cn(
                 "absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border border-background text-[10px]",
                 notif.type === "tip" && "bg-yellow-500 text-black",
-                notif.type === "like" && "bg-pink-500 text-white",
                 notif.type === "system" && "bg-primary text-primary-foreground",
                 notif.type === "follow" && "bg-blue-500 text-white",
+                notif.type === "reply" && "bg-green-500 text-white",
               )}>
                 {notif.type === "tip" && <Zap className="w-3 h-3 fill-current" />}
-                {notif.type === "like" && <Heart className="w-3 h-3 fill-current" />}
                 {notif.type === "system" && <Star className="w-3 h-3 fill-current" />}
                 {notif.type === "follow" && <UserPlus className="w-3 h-3" />}
+                {notif.type === "reply" && <MessageSquare className="w-3 h-3 fill-current" />}
               </div>
             </div>
 

@@ -352,6 +352,174 @@
   --sidebar-ring: 46 65% 52%;
 }
 
+/* 
+  Mode: Dracula Light
+*/
+.dracula-light {
+  --background: 60 30% 96%;
+  --foreground: 231 15% 18%;
+
+  --card: 60 30% 96%;
+  --card-foreground: 231 15% 18%;
+
+  --popover: 60 30% 96%;
+  --popover-foreground: 231 15% 18%;
+
+  --primary: 265 89% 78%;
+  --primary-foreground: 231 15% 18%;
+
+  --secondary: 231 15% 90%;
+  --secondary-foreground: 231 15% 18%;
+
+  --muted: 231 15% 90%;
+  --muted-foreground: 231 15% 40%;
+
+  --accent: 265 89% 78%;
+  --accent-foreground: 231 15% 18%;
+
+  --destructive: 0 100% 67%;
+  --destructive-foreground: 60 30% 96%;
+
+  --border: 231 15% 85%;
+  --input: 231 15% 85%;
+  --ring: 265 89% 78%;
+
+  --sidebar: 60 30% 96%;
+  --sidebar-foreground: 231 15% 18%;
+  --sidebar-primary: 265 89% 78%;
+  --sidebar-primary-foreground: 231 15% 18%;
+  --sidebar-accent: 231 15% 90%;
+  --sidebar-accent-foreground: 231 15% 18%;
+  --sidebar-border: 231 15% 85%;
+  --sidebar-ring: 265 89% 78%;
+}
+
+/* 
+  Mode: AfroKaviar Light
+*/
+.afro-light {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 5%;
+
+  --card: 0 0% 98%;
+  --card-foreground: 0 0% 5%;
+
+  --popover: 0 0% 98%;
+  --popover-foreground: 0 0% 5%;
+
+  --primary: 46 65% 52%;
+  --primary-foreground: 0 0% 0%;
+
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 5%;
+
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 40%;
+
+  --accent: 46 65% 52%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 46 65% 52%;
+
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 0 0% 5%;
+  --sidebar-primary: 46 65% 52%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 96%;
+  --sidebar-accent-foreground: 0 0% 5%;
+  --sidebar-border: 0 0% 90%;
+  --sidebar-ring: 46 65% 52%;
+}
+
+/* 
+  Mode: Creamy Continuum Dark
+*/
+.creamy-dark {
+  --background: 0 9% 15%; 
+  --foreground: 38 44% 94%;
+
+  --card: 0 9% 18%;
+  --card-foreground: 38 44% 94%;
+
+  --popover: 0 9% 18%;
+  --popover-foreground: 38 44% 94%;
+
+  --primary: 26 46% 55%; 
+  --primary-foreground: 38 44% 94%;
+
+  --secondary: 0 9% 25%;
+  --secondary-foreground: 38 44% 94%;
+
+  --muted: 0 9% 25%;
+  --muted-foreground: 38 20% 70%;
+
+  --accent: 26 46% 55%;
+  --accent-foreground: 38 44% 94%;
+
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 38 44% 94%;
+
+  --border: 0 9% 25%;
+  --input: 0 9% 25%;
+  --ring: 26 46% 55%;
+
+  --sidebar: 0 9% 15%;
+  --sidebar-foreground: 38 44% 94%;
+  --sidebar-primary: 26 46% 55%;
+  --sidebar-primary-foreground: 38 44% 94%;
+  --sidebar-accent: 0 9% 25%;
+  --sidebar-accent-foreground: 38 44% 94%;
+  --sidebar-border: 0 9% 25%;
+  --sidebar-ring: 26 46% 55%;
+}
+
+/* 
+  Mode: Neon Tech Light
+*/
+.neon-light {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 7%;
+
+  --card: 0 0% 98%;
+  --card-foreground: 0 0% 7%;
+
+  --popover: 0 0% 98%;
+  --popover-foreground: 0 0% 7%;
+
+  --primary: 111 100% 40%; /* Darker green for visibility on white */
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 7%;
+
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 40%;
+
+  --accent: 111 100% 40%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 111 100% 40%;
+
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 0 0% 7%;
+  --sidebar-primary: 111 100% 40%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 0% 96%;
+  --sidebar-accent-foreground: 0 0% 7%;
+  --sidebar-border: 0 0% 90%;
+  --sidebar-ring: 111 100% 40%;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -360,7 +528,7 @@
     @apply font-sans antialiased bg-background text-foreground transition-colors duration-300;
   }
   button:not(.no-outline) {
-    @apply border border-border/50 hover:border-primary/50 transition-colors;
+    @apply transition-colors;
   }
 }
 

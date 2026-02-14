@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout";
 import { SurveyCard } from "@/components/survey-card";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Repeat, Share, MoreHorizontal, ChevronDown } from "lucide-react";
+import { Heart, MessageSquare, Repeat, Share, MoreHorizontal, ChevronDown, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { GuestGuard } from "@/components/guest-guard";
@@ -156,6 +156,16 @@ function PostCard({ post }: { post: any }) {
                 </div>
               </button>
               
+              <button 
+                className="flex items-center gap-2 group hover:text-yellow-500 transition-colors text-sm"
+                onClick={() => handleInteraction("tip this post")}
+              >
+                <div className="p-2 rounded-full group-hover:bg-yellow-500/10 transition-colors">
+                  <Zap className="w-4 h-4" />
+                </div>
+                <span className="font-bold text-xs">Tip</span>
+              </button>
+
               <button 
                 className="flex items-center gap-2 group hover:text-foreground transition-colors text-sm"
                 onClick={() => handleInteraction("share this")}
