@@ -7,29 +7,40 @@ function VoxelG({ position, scale = 1 }: { position: [number, number, number], s
   const group = useRef<THREE.Group>(null);
   
   // Define the voxel grid for "G"
-  // 5x5 grid, 0,0 is center
+  // 4x5 grid (width 4, height 5)
   const voxels = useMemo(() => {
     const coords: [number, number, number][] = [];
-    const size = 5;
-    const offset = Math.floor(size / 2);
+    const width = 4;
+    const height = 5;
+    const offsetX = (width - 1) / 2;
+    const offsetY = (height - 1) / 2;
     
-    // Simple 5x5 G shape logic
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        // Top bar
-        if (y === 4 && x > 0) coords.push([x - offset, y - offset, 0]);
-        // Bottom bar
-        if (y === 0 && x > 0) coords.push([x - offset, y - offset, 0]);
-        // Left bar
-        if (x === 0 && y > 0 && y < 4) coords.push([x - offset, y - offset, 0]);
-        // Middle right bar
-        if (y === 2 && x >= 2) coords.push([x - offset, y - offset, 0]);
-        // Bottom right corner vertical
-        if (y === 1 && x === 4) coords.push([x - offset, y - offset, 0]);
-        // Top left corner
-        if (y === 4 && x === 0) coords.push([x - offset, y - offset, 0]);
-        // Bottom left corner
-        if (y === 0 && x === 0) coords.push([x - offset, y - offset, 0]);
+    // G shape logic for 4x5
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        // Top bar (y=4, all x except maybe first if rounded?) -> Let's do full top bar except x=0 if we want curve
+        // Standard blocky G:
+        
+        // Top bar: y=4, x>0
+        if (y === 4 && x > 0) coords.push([x - offsetX, y - offsetY, 0]);
+        
+        // Bottom bar: y=0, x>0
+        if (y === 0 && x > 0) coords.push([x - offsetX, y - offsetY, 0]);
+        
+        // Left bar: x=0, y>0, y<4
+        if (x === 0 && y > 0 && y < 4) coords.push([x - offsetX, y - offsetY, 0]);
+        
+        // Middle right bar (short): y=2, x>=2
+        if (y === 2 && x >= 2) coords.push([x - offsetX, y - offsetY, 0]);
+        
+        // Bottom right corner vertical: y=1, x=3 (last col)
+        if (y === 1 && x === 3) coords.push([x - offsetX, y - offsetY, 0]);
+        
+        // Top left corner (optional pixel)
+        if (y === 4 && x === 0) coords.push([x - offsetX, y - offsetY, 0]);
+        
+        // Bottom left corner (optional pixel)
+        if (y === 0 && x === 0) coords.push([x - offsetX, y - offsetY, 0]);
       }
     }
     return coords;
@@ -89,7 +100,7 @@ export function Hero3D() {
         >
           <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
              {/* Position adjusted to be next to text */}
-            <VoxelG position={[4.2, 1.5, 0]} scale={0.45} />
+            <VoxelG position={[4.2, 0.5, 0]} scale={0.45} />
           </Float>
         </PresentationControls>
         
