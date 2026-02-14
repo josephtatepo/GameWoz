@@ -267,7 +267,7 @@ export default function Neighborhood() {
            </Link>
         </div>
         
-        <div className="px-6 relative -mt-12 flex items-end justify-between mb-6">
+        <div className="px-6 relative -mt-12 flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-4">
           <div>
             <div className="w-24 h-24 rounded-2xl bg-card border-4 border-background shadow-xl flex items-center justify-center text-4xl mb-3">
               {data.icon}
@@ -282,7 +282,7 @@ export default function Neighborhood() {
           <button 
             onClick={handleJoin}
             className={cn(
-              "px-6 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 shadow-lg hover:-translate-y-0.5 active:translate-y-0",
+              "w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg hover:-translate-y-0.5 active:translate-y-0",
               joined 
                 ? "bg-muted text-foreground border border-border" 
                 : "bg-primary text-primary-foreground hover:shadow-primary/20"

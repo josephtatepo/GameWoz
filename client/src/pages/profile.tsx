@@ -52,7 +52,7 @@ export default function Profile() {
         </div>
 
         {/* Avatar & Info */}
-        <div className="absolute -bottom-16 left-6 flex items-end gap-4">
+        <div className="absolute -bottom-16 left-6 flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="relative group">
             <Avatar className="w-32 h-32 border-4 border-background shadow-xl">
               <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop" />
@@ -62,16 +62,16 @@ export default function Profile() {
               Change
             </div>
           </div>
-          <div className="mb-2">
+          <div className="mb-2 mt-2 sm:mt-0">
             <div className="flex items-center gap-3">
-               <h1 className="text-3xl font-display font-bold text-foreground">Pixel Wizard</h1>
+               <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground">Pixel Wizard</h1>
                <Dialog open={isEditing} onOpenChange={setIsEditing}>
                  <DialogTrigger asChild>
                    <button className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
                      <Edit2 className="w-4 h-4" />
                    </button>
                  </DialogTrigger>
-                 <DialogContent className="sm:max-w-[425px]">
+                 <DialogContent className="w-[95%] sm:max-w-[425px] rounded-xl">
                    <div className="space-y-4">
                      <h2 className="text-lg font-bold">Edit Profile</h2>
                      <div className="space-y-2">

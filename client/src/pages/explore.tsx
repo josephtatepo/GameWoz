@@ -61,7 +61,7 @@ export default function Explore() {
             <h2 className="text-lg font-display font-bold">Featured Neighborhoods</h2>
           </div>
           
-          <div className="grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURED.map((hood) => (
               <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
                 <div 
