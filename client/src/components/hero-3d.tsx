@@ -100,7 +100,7 @@ export function Hero3D() {
         >
           <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
              {/* Position adjusted to be next to text */}
-            <VoxelG position={[4.2, 0.5, 0]} scale={0.45} />
+            <VoxelG position={[4.2, -0.2, 0]} scale={0.6} />
           </Float>
         </PresentationControls>
         
