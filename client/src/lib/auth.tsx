@@ -7,8 +7,9 @@ type AuthState = {
     id: string;
     username: string;
     isGuest: boolean;
+    joinedHoods: string[];
   } | null;
-  login: (asGuest?: boolean) => void;
+  login: (asGuest?: boolean, joinedHoods?: string[]) => void;
   logout: () => void;
 };
 
@@ -38,11 +39,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const login = (asGuest = false) => {
+  const login = (asGuest = false, joinedHoods: string[] = ["pixel", "cozy"]) => {
     const newUser = {
       id: asGuest ? "guest_123" : "user_123",
       username: asGuest ? "Guest" : "Pixel Wizard",
       isGuest: asGuest,
+      joinedHoods: asGuest ? [] : joinedHoods,
     };
 
     // Set 14 day expiration

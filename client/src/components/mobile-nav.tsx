@@ -1,17 +1,17 @@
 import { Link, useLocation } from "wouter";
-import { Home, Compass, User, Plus, Bell } from "lucide-react";
+import { Home, Compass, User, Plus, Bell, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
 
-export function MobileNav() {
+export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
   const [location] = useLocation();
 
   const navItems = [
     { icon: Home, label: "Home", href: "/" },
     { icon: Compass, label: "Explore", href: "/explore" },
     { icon: Plus, label: "Create", href: "/create", primary: true },
-    { icon: Bell, label: "Pulse", href: "/notifications" },
+    { icon: Play, label: "Watch", href: "/videos" },
     { icon: User, label: "Profile", href: "/profile" },
   ];
 
@@ -27,7 +27,7 @@ export function MobileNav() {
         
         if (item.primary) {
           return (
-            <CreatePostModal key={item.href}>
+            <CreatePostModal key={item.href} defaultHoodId={currentHoodId}>
               <button className="bg-primary text-primary-foreground p-3 rounded-full shadow-lg shadow-primary/30 transform -translate-y-4 hover:scale-105 active:scale-95 transition-all">
                 <item.icon className="w-6 h-6 stroke-[2.5px]" />
               </button>

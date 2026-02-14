@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Image, MapPin, Loader2, Sparkles, Zap, Lock, Palette, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -11,12 +11,19 @@ const NEIGHBORHOODS = [
   { id: "shader", name: "Shader Dev", icon: "💻", cost: 0 },
 ];
 
-export function CreatePostModal({ children }: { children: React.ReactNode }) {
+export function CreatePostModal({ children, defaultHoodId }: { children: React.ReactNode, defaultHoodId?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [content, setContent] = useState("");
   const [selectedHood, setSelectedHood] = useState(NEIGHBORHOODS[0]);
   const [isPosting, setIsPosting] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (isOpen && defaultHoodId && defaultHoodId !== "all") {
+      const hood = NEIGHBORHOODS.find(h => h.id === defaultHoodId);
+      if (hood) setSelectedHood(hood);
+    }
+  }, [isOpen, defaultHoodId]);
 
   const handlePost = () => {
     if (!content) return;
@@ -66,7 +73,7 @@ export function CreatePostModal({ children }: { children: React.ReactNode }) {
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="What are you building?"
+              placeholder={`What are you building in ${selectedHood.name}?`}
               className="flex-1 min-h-[120px] bg-transparent resize-none focus:outline-none placeholder:text-muted-foreground/50 text-lg"
               autoFocus
             />

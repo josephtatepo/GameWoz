@@ -14,6 +14,9 @@ import Profile from "@/pages/profile";
 import Neighborhood from "@/pages/neighborhood";
 import Notifications from "@/pages/notifications";
 
+import Settings from "@/pages/settings";
+import Videos from "@/pages/videos";
+
 function Router() {
   return (
     <Switch>
@@ -24,6 +27,8 @@ function Router() {
       <Route path="/profile" component={Profile} />
       <Route path="/neighborhood/:id" component={Neighborhood} />
       <Route path="/notifications" component={Notifications} />
+      <Route path="/videos" component={Videos} />
+      <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>
   );

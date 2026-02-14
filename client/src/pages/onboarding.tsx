@@ -43,7 +43,7 @@ export default function Onboarding() {
     setLoading(true);
     // Simulate API call
     setTimeout(() => {
-      login(false);
+      login(false, selectedInterests);
       setLocation("/");
     }, 1500);
   };
