@@ -1,10 +1,31 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useState, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Float, PerspectiveCamera, PresentationControls } from '@react-three/drei';
 import * as THREE from 'three';
 
+const COLORS = [
+  "#ffffff", // White
+  "#ff3333", // Red
+  "#33ff33", // Green
+  "#3333ff", // Blue
+  "#ffff33", // Yellow
+  "#33ffff", // Cyan
+  "#ff33ff", // Magenta
+  "#ff8800", // Orange
+];
+
 function VoxelG({ position, scale = 1 }: { position: [number, number, number], scale?: number }) {
   const group = useRef<THREE.Group>(null);
+  const [activeColor, setActiveColor] = useState(COLORS[0]);
+  
+  // Change color every 2 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const randomColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+      setActiveColor(randomColor);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
   
   // Define the voxel grid for "G"
   // 4x5 grid (width 4, height 5)
@@ -64,7 +85,7 @@ function VoxelG({ position, scale = 1 }: { position: [number, number, number], s
         <mesh key={i} position={pos}>
           <boxGeometry args={[0.95, 0.95, 0.95]} />
           <meshPhysicalMaterial 
-            color="#ffffff" 
+            color={activeColor}
             roughness={0.2}
             metalness={0.1}
             transmission={0.6} // Glass-like
