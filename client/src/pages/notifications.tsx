@@ -1,54 +1,69 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Zap, UserPlus, Star, Bell, MessageSquare, Filter } from "lucide-react";
+import { Heart, Zap, UserPlus, Star, Bell, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-
-const NOTIFICATIONS = [
-  {
-    id: 1,
-    type: "tip",
-    actor: "pixel_wizard",
-    avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
-    content: "tipped you 5 WozBucks on your Shader post.",
-    time: "2m ago",
-    read: false,
-  },
-  {
-    id: 3,
-    type: "system",
-    actor: "System",
-    avatar: null, // System icon
-    content: "You earned your Daily Dividend: +50 WozBucks.",
-    time: "4h ago",
-    read: true,
-  },
-  {
-    id: 4,
-    type: "follow",
-    actor: "rust_crust",
-    avatar: "https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop",
-    content: "started following you.",
-    time: "6h ago",
-    read: true,
-  },
-  {
-    id: 5,
-    type: "reply",
-    actor: "dev_sara",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
-    content: "replied to your comment: 'Absolutely!'",
-    time: "1h ago",
-    read: false,
-  }
-];
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
+import { useAuth } from "@/lib/auth";
 
 export default function Notifications() {
+  const { user } = useAuth();
   const [filter, setFilter] = useState("all");
 
+  const { data: notifs, isLoading } = useQuery({
+    queryKey: ["/api/notifications"],
+    queryFn: async () => {
+      const res = await fetch("/api/notifications", { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!user && !user.isGuest,
+  });
+
+  const markReadMutation = useMutation({
+    mutationFn: async () => {
+      await fetch("/api/notifications/read", { method: "POST", credentials: "include" });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+    },
+  });
+
+  const allNotifs = notifs || [];
   const filteredNotifs = filter === "all" 
-    ? NOTIFICATIONS 
-    : NOTIFICATIONS.filter(n => n.type === filter);
+    ? allNotifs 
+    : allNotifs.filter((n: any) => n.type === filter);
+
+  const getIcon = (type: string) => {
+    switch (type) {
+      case "tip": return <Zap className="w-3 h-3 fill-current" />;
+      case "system": return <Star className="w-3 h-3 fill-current" />;
+      case "follow": return <UserPlus className="w-3 h-3" />;
+      case "reply": return <MessageSquare className="w-3 h-3 fill-current" />;
+      default: return <Bell className="w-3 h-3" />;
+    }
+  };
+
+  const getIconColor = (type: string) => {
+    switch (type) {
+      case "tip": return "bg-yellow-500 text-black";
+      case "system": return "bg-primary text-primary-foreground";
+      case "follow": return "bg-blue-500 text-white";
+      case "reply": return "bg-green-500 text-white";
+      default: return "bg-neutral-500 text-white";
+    }
+  };
+
+  const timeAgo = (date: string) => {
+    const now = new Date();
+    const then = new Date(date);
+    const diff = Math.floor((now.getTime() - then.getTime()) / 1000);
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  };
 
   return (
     <Layout>
@@ -56,14 +71,17 @@ export default function Notifications() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Bell className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-bold font-display">Pulse</h2>
+            <h2 data-testid="text-pulse-title" className="text-xl font-bold font-display">Pulse</h2>
           </div>
-          <button className="text-xs font-bold text-primary hover:text-primary/80 transition-colors">
+          <button 
+            data-testid="button-mark-read"
+            onClick={() => markReadMutation.mutate()}
+            className="text-xs font-bold text-primary hover:text-primary/80 transition-colors"
+          >
             Mark all read
           </button>
         </div>
 
-        {/* Filter Tabs */}
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           {["all", "reply", "tip", "system", "follow"].map((type) => (
             <button
@@ -83,8 +101,12 @@ export default function Notifications() {
       </header>
 
       <div className="divide-y divide-border/50 pb-20">
-        {filteredNotifs.length > 0 ? (
-          filteredNotifs.map((notif) => (
+        {isLoading ? (
+          <div className="p-12 text-center text-muted-foreground font-mono text-sm animate-pulse">
+            [SCANNING FREQUENCIES...]
+          </div>
+        ) : filteredNotifs.length > 0 ? (
+          filteredNotifs.map((notif: any) => (
             <div 
               key={notif.id} 
               className={cn(
@@ -94,45 +116,31 @@ export default function Notifications() {
             >
               <div className="relative shrink-0">
                 <Avatar className="w-10 h-10 border border-border">
-                  {notif.avatar ? (
-                    <AvatarImage src={notif.avatar} />
+                  {notif.actor?.avatar ? (
+                    <AvatarImage src={notif.actor.avatar} />
                   ) : (
                     <div className="w-full h-full bg-primary/10 flex items-center justify-center text-primary">
                       <Zap className="w-5 h-5 fill-current" />
                     </div>
                   )}
-                  <AvatarFallback>??</AvatarFallback>
+                  <AvatarFallback>{notif.actor?.username?.[0]?.toUpperCase() || "?"}</AvatarFallback>
                 </Avatar>
-                
-                {/* Type Icon Badge */}
-                <div className={cn(
-                  "absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border border-background text-[10px] shadow-sm",
-                  notif.type === "tip" && "bg-yellow-500 text-black",
-                  notif.type === "system" && "bg-primary text-primary-foreground",
-                  notif.type === "follow" && "bg-blue-500 text-white",
-                  notif.type === "reply" && "bg-green-500 text-white",
-                )}>
-                  {notif.type === "tip" && <Zap className="w-3 h-3 fill-current" />}
-                  {notif.type === "system" && <Star className="w-3 h-3 fill-current" />}
-                  {notif.type === "follow" && <UserPlus className="w-3 h-3" />}
-                  {notif.type === "reply" && <MessageSquare className="w-3 h-3 fill-current" />}
+                <div className={cn("absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border border-background text-[10px] shadow-sm", getIconColor(notif.type))}>
+                  {getIcon(notif.type)}
                 </div>
               </div>
 
               <div className="flex-1 min-w-0">
                 <div className="text-sm leading-snug">
-                  <span className="font-bold text-foreground mr-1 hover:underline">{notif.actor}</span>
+                  <span className="font-bold text-foreground mr-1 hover:underline">{notif.actor?.username || "System"}</span>
                   <span className="text-muted-foreground">{notif.content}</span>
                 </div>
-                <div className="text-xs text-muted-foreground mt-1.5 font-medium flex items-center gap-2">
-                  <span>{notif.time}</span>
-                  {notif.type === "tip" && <span className="text-yellow-500 font-bold">• 500 WB</span>}
+                <div className="text-xs text-muted-foreground mt-1.5 font-medium">
+                  {timeAgo(notif.createdAt)}
                 </div>
               </div>
 
-              {!notif.read && (
-                <div className="w-2 h-2 rounded-full bg-primary self-center shrink-0" />
-              )}
+              {!notif.read && <div className="w-2 h-2 rounded-full bg-primary self-center shrink-0" />}
             </div>
           ))
         ) : (

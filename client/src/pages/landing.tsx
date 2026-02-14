@@ -6,7 +6,7 @@ import { useRef } from "react";
 import { Hero3D } from "@/components/hero-3d";
 
 export default function Landing() {
-  const { login } = useAuth();
+  const { loginAsGuest } = useAuth();
   const [, setLocation] = useLocation();
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -15,8 +15,7 @@ export default function Landing() {
   });
 
   const handleExplore = () => {
-    login(true); // Login as guest
-    setLocation("/");
+    loginAsGuest();
   };
 
   const marqueeText = " // THE CULTURAL OPERATING SYSTEM // SIGNAL OVER NOISE // OWN YOUR DATA // CURATED COMMUNITIES // VIBE TUNER ENABLED";

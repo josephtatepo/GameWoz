@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, serial, real, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -10,8 +10,11 @@ export const users = pgTable("users", {
   displayName: text("display_name").notNull(),
   bio: text("bio").default(""),
   avatar: text("avatar").default(""),
+  role: text("role").default("citizen").notNull(),
   balance: integer("balance").default(500).notNull(),
+  interests: text("interests").array().default(sql`ARRAY[]::text[]`).notNull(),
   joinedHoods: text("joined_hoods").array().default(sql`ARRAY[]::text[]`).notNull(),
+  deleted: boolean("deleted").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -21,6 +24,9 @@ export const neighborhoods = pgTable("neighborhoods", {
   description: text("description").notNull(),
   icon: text("icon").notNull(),
   cover: text("cover").default(""),
+  founderId: integer("founder_id"),
+  vibeRules: text("vibe_rules").default(""),
+  status: text("status").default("active").notNull(),
   memberCount: integer("member_count").default(0).notNull(),
 });
 
@@ -30,8 +36,11 @@ export const posts = pgTable("posts", {
   neighborhoodId: text("neighborhood_id").notNull(),
   content: text("content").notNull(),
   image: text("image"),
+  mediaPayload: jsonb("media_payload"),
+  safetyScore: real("safety_score").default(1.0),
   likes: integer("likes").default(0).notNull(),
   replyCount: integer("reply_count").default(0).notNull(),
+  deleted: boolean("deleted").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -41,7 +50,7 @@ export const postLikes = pgTable("post_likes", {
   userId: integer("user_id").notNull(),
 });
 
-export const messages = pgTable("messages", {
+export const directMessages = pgTable("direct_messages", {
   id: serial("id").primaryKey(),
   senderId: integer("sender_id").notNull(),
   receiverId: integer("receiver_id").notNull(),
@@ -59,12 +68,11 @@ export const notifications = pgTable("notifications", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const transactions = pgTable("transactions", {
+export const ledger = pgTable("ledger", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
-  type: text("type").notNull(),
-  label: text("label").notNull(),
   amount: integer("amount").notNull(),
+  reason: text("reason").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -79,6 +87,20 @@ export const bounties = pgTable("bounties", {
   total: integer("total").notNull(),
   expiresAt: text("expires_at").notNull(),
   assignedUserId: integer("assigned_user_id"),
+});
+
+export const conversations = pgTable("conversations", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+});
+
+export const chatMessages = pgTable("chat_messages", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull(),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -98,7 +120,7 @@ export const insertPostSchema = createInsertSchema(posts).pick({
   image: true,
 });
 
-export const insertMessageSchema = createInsertSchema(messages).pick({
+export const insertDirectMessageSchema = createInsertSchema(directMessages).pick({
   receiverId: true,
   content: true,
 });
@@ -107,10 +129,9 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
-export type Message = typeof messages.$inferSelect;
-export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type DirectMessage = typeof directMessages.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
-export type Transaction = typeof transactions.$inferSelect;
+export type LedgerEntry = typeof ledger.$inferSelect;
 export type Bounty = typeof bounties.$inferSelect;
 export type Neighborhood = typeof neighborhoods.$inferSelect;
 export type PostLike = typeof postLikes.$inferSelect;

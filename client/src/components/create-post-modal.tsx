@@ -1,54 +1,75 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Image, MapPin, Loader2, Sparkles, Zap, Lock, Palette, Check } from "lucide-react";
+import { X, Image, Loader2, Sparkles, Zap, Lock, Palette, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-
-const NEIGHBORHOODS = [
-  { id: "systems", name: "Systems Eng", icon: "🔌", cost: 0 },
-  { id: "voxel", name: "Voxel Arch", icon: "🏗️", cost: 0 },
-  { id: "logic", name: "Logic Gates", icon: "💾", cost: 0 },
-];
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 
 export function CreatePostModal({ children, defaultHoodId }: { children: React.ReactNode, defaultHoodId?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [content, setContent] = useState("");
-  const [selectedHood, setSelectedHood] = useState(NEIGHBORHOODS[0]);
+  const [selectedHoodId, setSelectedHoodId] = useState(defaultHoodId || "systems");
   const [isPosting, setIsPosting] = useState(false);
   const { toast } = useToast();
 
+  const { data: neighborhoods } = useQuery({
+    queryKey: ["/api/neighborhoods"],
+    queryFn: async () => {
+      const res = await fetch("/api/neighborhoods");
+      return res.json();
+    },
+  });
+
+  const hoods = neighborhoods || [];
+
   useEffect(() => {
     if (isOpen && defaultHoodId && defaultHoodId !== "all") {
-      const hood = NEIGHBORHOODS.find(h => h.id === defaultHoodId);
-      if (hood) setSelectedHood(hood);
+      setSelectedHoodId(defaultHoodId);
     }
   }, [isOpen, defaultHoodId]);
 
-  const handlePost = () => {
-    if (!content) return;
-    
-    setIsPosting(true);
-    
-    // Simulate API delay
-    setTimeout(() => {
-      setIsPosting(false);
+  const postMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ content, neighborhoodId: selectedHoodId }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed to post");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
       setIsOpen(false);
       setContent("");
-      
+      const hoodName = hoods.find((h: any) => h.id === selectedHoodId)?.name || selectedHoodId;
       toast({
-        title: "TRANSMISSION SENT TO " + selectedHood.name.toUpperCase(),
-        description: `SIGNAL ESTABLISHED. -${selectedHood.cost} CREDITS`,
-        action: (
-          <div className="flex items-center gap-1 text-primary font-bold text-sm font-mono">
-            <Zap className="w-4 h-4 fill-current" />
-            <span>-{selectedHood.cost}</span>
-          </div>
-        ),
+        title: "TRANSMISSION SENT TO " + hoodName.toUpperCase(),
+        description: "SIGNAL ESTABLISHED.",
       });
-    }, 1500);
+    },
+    onError: (err: any) => {
+      toast({
+        title: "Transmission Failed",
+        description: err.message || "Content may have been flagged by the Vibe Tuner.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePost = () => {
+    if (!content) return;
+    postMutation.mutate();
   };
+
+  const selectedHood = hoods.find((h: any) => h.id === selectedHoodId);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -67,7 +88,7 @@ export function CreatePostModal({ children, defaultHoodId }: { children: React.R
           <div className="flex items-center gap-2 text-[10px] font-mono font-bold text-neutral-400 border border-white/10 px-3 py-1 uppercase tracking-widest">
             <span>Cost:</span>
             <span className="text-white flex items-center gap-1">
-              {selectedHood.cost} <Zap className="w-3 h-3 fill-current" />
+              0 <Zap className="w-3 h-3 fill-current" />
             </span>
           </div>
         </div>
@@ -75,28 +96,28 @@ export function CreatePostModal({ children, defaultHoodId }: { children: React.R
         <div className="p-6 space-y-6">
           <div className="flex gap-4">
             <div className="w-12 h-12 bg-neutral-900 border border-white/10 flex items-center justify-center text-xl shrink-0">
-              <span className="grayscale">🧙‍♂️</span>
+              <span className="grayscale">{selectedHood?.icon || "📡"}</span>
             </div>
             <textarea
+              data-testid="input-post-content"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder={`ENTER SIGNAL DATA FOR ${selectedHood.name.toUpperCase()}...`}
+              placeholder={`ENTER SIGNAL DATA FOR ${(selectedHood?.name || "NETWORK").toUpperCase()}...`}
               className="flex-1 min-h-[150px] bg-transparent resize-none focus:outline-none placeholder:text-neutral-600 text-lg font-mono text-white leading-relaxed p-0 border-none focus:ring-0"
               autoFocus
             />
           </div>
 
-          {/* Neighborhood Selector */}
           <div className="space-y-2">
             <label className="text-[10px] uppercase tracking-widest text-neutral-500 font-mono">Select Frequency</label>
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-              {NEIGHBORHOODS.map((hood) => (
+              {hoods.map((hood: any) => (
                 <button
                   key={hood.id}
-                  onClick={() => setSelectedHood(hood)}
+                  onClick={() => setSelectedHoodId(hood.id)}
                   className={cn(
                     "flex items-center gap-3 px-4 py-3 border text-xs font-bold transition-all whitespace-nowrap uppercase tracking-wider font-display",
-                    selectedHood.id === hood.id
+                    selectedHoodId === hood.id
                       ? "bg-white text-black border-white"
                       : "border-white/10 bg-black text-neutral-400 hover:border-white/50 hover:text-white"
                   )}
@@ -119,8 +140,9 @@ export function CreatePostModal({ children, defaultHoodId }: { children: React.R
             </div>
 
             <button
+              data-testid="button-transmit-post"
               onClick={handlePost}
-              disabled={!content || isPosting}
+              disabled={!content || postMutation.isPending}
               className={cn(
                 "px-8 py-3 font-black transition-all flex items-center gap-2 uppercase tracking-widest text-sm border",
                 content
@@ -128,7 +150,7 @@ export function CreatePostModal({ children, defaultHoodId }: { children: React.R
                   : "bg-neutral-900 text-neutral-600 border-neutral-800 cursor-not-allowed"
               )}
             >
-              {isPosting ? (
+              {postMutation.isPending ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
                   <span>UPLOADING...</span>

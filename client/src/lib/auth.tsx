@@ -1,88 +1,162 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "./queryClient";
+
+type UserData = {
+  id: number;
+  username: string;
+  displayName: string;
+  bio: string;
+  avatar: string;
+  role: string;
+  balance: number;
+  interests: string[];
+  joinedHoods: string[];
+  isGuest?: boolean;
+};
 
 type AuthState = {
-  user: {
-    id: string;
-    username: string;
-    isGuest: boolean;
-    joinedHoods: string[];
-  } | null;
-  login: (asGuest?: boolean, joinedHoods?: string[]) => void;
+  user: UserData | null;
+  loading: boolean;
+  login: (username: string, password: string) => Promise<void>;
+  register: (username: string, password: string, displayName: string, interests?: string[]) => Promise<void>;
+  loginAsGuest: () => void;
   logout: () => void;
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState>({
   user: null,
-  login: () => {},
+  loading: true,
+  login: async () => {},
+  register: async () => {},
+  loginAsGuest: () => {},
   logout: () => {},
+  refreshUser: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AuthState["user"]>(null);
+  const [user, setUser] = useState<UserData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
-  useEffect(() => {
-    // Check local storage for session
-    const session = localStorage.getItem("gamewoz_session");
-    if (session) {
-      const data = JSON.parse(session);
-      // Check expiration (14 days)
-      const now = new Date().getTime();
-      if (now < data.expiresAt) {
-        setUser(data.user);
+  const fetchUser = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data);
       } else {
-        localStorage.removeItem("gamewoz_session");
+        setUser(null);
       }
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  const login = (asGuest = false, joinedHoods: string[] = ["pixel", "cozy"]) => {
-    const newUser = {
-      id: asGuest ? "guest_123" : "user_123",
-      username: asGuest ? "Guest" : "Pixel Wizard",
-      isGuest: asGuest,
-      joinedHoods: asGuest ? [] : joinedHoods,
-    };
+  useEffect(() => {
+    fetchUser();
+  }, [fetchUser]);
 
-    // Set 14 day expiration
-    const expiresAt = new Date().getTime() + 14 * 24 * 60 * 60 * 1000;
-    
-    if (!asGuest) {
-      localStorage.setItem("gamewoz_session", JSON.stringify({
-        user: newUser,
-        expiresAt
-      }));
-      
-      toast({
-        title: "Welcome back!",
-        description: "You are now logged in for 14 days.",
-      });
-    } else {
-      toast({
-        title: "Exploring as Guest",
-        description: "You are in read-only mode.",
-      });
+  const login = async (username: string, password: string) => {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ username, password }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || "Login failed");
     }
 
-    setUser(newUser);
+    const data = await res.json();
+    setUser(data);
+    queryClient.clear();
+    toast({ title: "Welcome back!", description: `Logged in as @${data.username}` });
     setLocation("/");
   };
 
-  const logout = () => {
-    localStorage.removeItem("gamewoz_session");
-    setUser(null);
-    setLocation("/welcome");
-    toast({
-      title: "Logged out",
-      description: "See you next time!",
+  const register = async (username: string, password: string, displayName: string, interests: string[] = []) => {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ username, password, displayName }),
     });
+
+    if (!res.ok) {
+      const data = await res.json();
+      throw new Error(data.error || "Registration failed");
+    }
+
+    const data = await res.json();
+
+    if (interests.length > 0) {
+      await fetch("/api/users/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ interests }),
+      });
+    }
+
+    for (const hood of interests) {
+      await fetch(`/api/neighborhoods/${hood}/join`, {
+        method: "POST",
+        credentials: "include",
+      });
+    }
+
+    const freshRes = await fetch("/api/auth/me", { credentials: "include" });
+    if (freshRes.ok) {
+      const freshUser = await freshRes.json();
+      setUser(freshUser);
+    } else {
+      setUser(data);
+    }
+
+    queryClient.clear();
+    toast({ title: "Welcome!", description: "Your citizen ID has been minted." });
+    setLocation("/");
+  };
+
+  const loginAsGuest = () => {
+    setUser({
+      id: 0,
+      username: "guest",
+      displayName: "Guest",
+      bio: "",
+      avatar: "",
+      role: "guest",
+      balance: 0,
+      interests: [],
+      joinedHoods: [],
+      isGuest: true,
+    });
+    toast({ title: "Exploring as Guest", description: "You are in read-only mode." });
+    setLocation("/");
+  };
+
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+    setUser(null);
+    queryClient.clear();
+    setLocation("/welcome");
+    toast({ title: "Logged out", description: "See you next time!" });
+  };
+
+  const refreshUser = async () => {
+    await fetchUser();
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginAsGuest, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

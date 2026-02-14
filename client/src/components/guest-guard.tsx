@@ -9,7 +9,7 @@ interface GuestGuardProps {
 }
 
 export function GuestGuard({ action = "interact with this content", isOpen, onClose }: GuestGuardProps) {
-  const { login } = useAuth();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
 
   const handleLogin = () => {

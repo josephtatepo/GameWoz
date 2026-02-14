@@ -1,91 +1,85 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Zap, MapPin, Calendar, Edit2, Hexagon, Heart, MessageSquare, Crown, Palette, Sparkles } from "lucide-react";
+import { Zap, Calendar, Edit2, Hexagon, Heart, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
-import { WozOrbsModal } from "@/components/woz-orbs-modal";
-
-const BADGES = [
-  { icon: "🏰", label: "Founder" },
-  { icon: "🌱", label: "Gardener" },
-  { icon: "🎨", label: "Artist" },
-];
-
-const STATS = [
-  { label: "WozBucks", value: "1,420", icon: Zap },
-  { label: "Neighborhoods", value: "4", icon: Hexagon },
-  { label: "Days Active", value: "12", icon: Calendar },
-];
-
-// Mock User Posts
-const MY_POSTS = [
-  {
-    id: 101,
-    content: "Working on a new isometric engine in Rust. The memory management is tricky but rewarding. 🦀",
-    likes: 45,
-    replies: 3,
-    time: "1d ago"
-  },
-  {
-    id: 102,
-    content: "Just minted my first neighborhood! Come hang out in #PixelArt.",
-    likes: 120,
-    replies: 15,
-    time: "3d ago"
-  }
-];
+import { useAuth } from "@/lib/auth";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 
 export default function Profile() {
+  const { user, refreshUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
-  const [equippedFrame, setEquippedFrame] = useState<string | null>(null);
+  const [editName, setEditName] = useState(user?.displayName || "");
+  const [editBio, setEditBio] = useState(user?.bio || "");
+
+  const { data: myPosts } = useQuery({
+    queryKey: ["/api/posts/user", user?.id],
+    queryFn: async () => {
+      const res = await fetch(`/api/posts?userId=${user?.id}`, { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!user && !user.isGuest,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/users/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ displayName: editName, bio: editBio }),
+      });
+      return res.json();
+    },
+    onSuccess: async () => {
+      await refreshUser();
+      setIsEditing(false);
+    },
+  });
+
+  const posts = myPosts || [];
+
+  const timeAgo = (date: string) => {
+    const now = new Date();
+    const then = new Date(date);
+    const diff = Math.floor((now.getTime() - then.getTime()) / 1000);
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  };
 
   return (
     <Layout>
       <div className="relative mb-20">
-        {/* Cover Image */}
         <div className="h-48 bg-gradient-to-r from-primary/20 via-primary/10 to-background border-b border-border/50 relative overflow-hidden group">
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-40 mix-blend-overlay" />
-          
-          <div className="absolute bottom-4 right-4 flex gap-2">
-            <WozOrbsModal />
-            <button className="bg-black/20 backdrop-blur-md text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-black/30 transition-colors flex items-center gap-2">
-              <Edit2 className="w-3 h-3" /> Edit Cover
-            </button>
-          </div>
         </div>
 
-        {/* Avatar & Info */}
         <div className="absolute -bottom-16 left-6 flex flex-col sm:flex-row sm:items-end gap-4">
           <div className="relative group">
-            <div className="relative">
-              <Avatar className={cn(
-                "w-32 h-32 border-4 border-background shadow-xl relative overflow-hidden",
-                equippedFrame === "cyber" && "ring-4 ring-cyan-400 ring-offset-2 ring-offset-background",
-                equippedFrame === "neon" && "ring-4 ring-pink-500 ring-offset-2 ring-offset-background shadow-[0_0_20px_rgba(236,72,153,0.5)]"
-              )}>
-                <AvatarImage src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop" />
-                <AvatarFallback>PW</AvatarFallback>
-              </Avatar>
-              
-              {/* Profile Decoration Example (if equipped) */}
-              {equippedFrame === "neon" && (
-                <div className="absolute -top-4 -right-4 text-2xl animate-bounce">✨</div>
-              )}
-            </div>
-            
-            <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer text-white font-bold text-xs backdrop-blur-sm z-20">
-              Change
-            </div>
+            <Avatar className="w-32 h-32 border-4 border-background shadow-xl relative overflow-hidden">
+              <AvatarImage src={user?.avatar} />
+              <AvatarFallback className="text-2xl font-bold">{(user?.username || "?")[0].toUpperCase()}</AvatarFallback>
+            </Avatar>
           </div>
           <div className="mb-2 mt-2 sm:mt-0">
             <div className="flex items-center gap-3">
-               <h1 className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2">
-                 Pixel Wizard
+               <h1 data-testid="text-profile-name" className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2">
+                 {user?.displayName || user?.username}
                </h1>
-               <Dialog open={isEditing} onOpenChange={setIsEditing}>
+               <Dialog open={isEditing} onOpenChange={(open) => {
+                 setIsEditing(open);
+                 if (open) {
+                   setEditName(user?.displayName || "");
+                   setEditBio(user?.bio || "");
+                 }
+               }}>
                  <DialogTrigger asChild>
-                   <button className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
+                   <button data-testid="button-edit-profile" className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
                      <Edit2 className="w-4 h-4" />
                    </button>
                  </DialogTrigger>
@@ -94,98 +88,95 @@ export default function Profile() {
                      <h2 className="text-lg font-bold">Edit Profile</h2>
                      <div className="space-y-2">
                        <label className="text-sm font-medium">Display Name</label>
-                       <input className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2" defaultValue="Pixel Wizard" />
+                       <input
+                         data-testid="input-edit-name"
+                         className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2"
+                         value={editName}
+                         onChange={(e) => setEditName(e.target.value)}
+                       />
                      </div>
                      <div className="space-y-2">
                        <label className="text-sm font-medium">Bio</label>
-                       <textarea className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 min-h-[100px]" defaultValue="Building isometric worlds one pixel at a time..." />
+                       <textarea
+                         data-testid="input-edit-bio"
+                         className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 min-h-[100px]"
+                         value={editBio}
+                         onChange={(e) => setEditBio(e.target.value)}
+                       />
                      </div>
-                     <button onClick={() => setIsEditing(false)} className="w-full bg-primary text-primary-foreground py-2 rounded-lg font-bold">
-                       Save Changes
+                     <button
+                       data-testid="button-save-profile"
+                       onClick={() => updateMutation.mutate()}
+                       disabled={updateMutation.isPending}
+                       className="w-full bg-primary text-primary-foreground py-2 rounded-lg font-bold"
+                     >
+                       {updateMutation.isPending ? "Saving..." : "Save Changes"}
                      </button>
                    </div>
                  </DialogContent>
                </Dialog>
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
-              <span className="font-mono text-sm">@pixel_wizard</span>
-              <span className="text-xs px-1.5 py-0.5 bg-muted rounded-md border border-border">ID #10492</span>
+              <span className="font-mono text-sm">@{user?.username}</span>
+              <span className="text-xs px-1.5 py-0.5 bg-muted rounded-md border border-border">ID #{user?.id}</span>
             </div>
           </div>
         </div>
       </div>
 
       <div className="px-6 pb-20">
-        {/* Bio */}
         <p className="text-muted-foreground mb-8 max-w-lg leading-relaxed">
-          Building isometric worlds one pixel at a time. Founder of <span className="text-primary hover:underline cursor-pointer">#PixelArt</span>. 
-          Believer in cozy software. 👾✨
+          {user?.bio || "No bio yet. Edit your profile to add one."}
         </p>
 
-        {/* Stats Grid */}
         <div className="grid grid-cols-3 gap-4 mb-8">
-          {STATS.map((stat) => (
-            <div key={stat.label} className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
-              <stat.icon className="w-5 h-5 text-primary mb-1" />
-              <div className="text-2xl font-bold font-display">{stat.value}</div>
-              <div className="text-xs text-muted-foreground tracking-wider">{stat.label}</div>
-            </div>
-          ))}
+          <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+            <Zap className="w-5 h-5 text-primary mb-1" />
+            <div className="text-2xl font-bold font-display">{user?.balance?.toLocaleString() || 0}</div>
+            <div className="text-xs text-muted-foreground tracking-wider">WozBucks</div>
+          </div>
+          <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+            <Hexagon className="w-5 h-5 text-primary mb-1" />
+            <div className="text-2xl font-bold font-display">{user?.joinedHoods?.length || 0}</div>
+            <div className="text-xs text-muted-foreground tracking-wider">Neighborhoods</div>
+          </div>
+          <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+            <Calendar className="w-5 h-5 text-primary mb-1" />
+            <div className="text-2xl font-bold font-display">{posts.length}</div>
+            <div className="text-xs text-muted-foreground tracking-wider">Posts</div>
+          </div>
         </div>
 
-        {/* Badges */}
-        <div className="mb-8">
-           <h3 className="text-sm font-bold tracking-wider text-muted-foreground mb-4 flex items-center gap-2">
-             <div className="w-1 h-4 bg-primary rounded-full" />
-             Citizenship Badges
-           </h3>
-           <div className="flex gap-3">
-             {BADGES.map((badge) => (
-               <div key={badge.label} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/50 border border-border/50 text-sm font-medium">
-                 <span>{badge.icon}</span>
-                 <span>{badge.label}</span>
-               </div>
-             ))}
-             <button className="px-3 py-2 rounded-xl border border-dashed border-border text-sm text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors">
-               + Add Badge
-             </button>
-           </div>
-        </div>
-
-        {/* Tabs */}
         <div className="border-b border-border/50 flex gap-6 mb-6">
-          {["Posts", "Media", "Replies", "Likes"].map((tab, i) => (
-            <button 
+          {["Posts", "Likes"].map((tab, i) => (
+            <button
               key={tab}
               className={cn(
                 "pb-3 text-sm font-bold transition-colors relative",
-                i === 0 
-                  ? "text-primary" 
-                  : "text-muted-foreground hover:text-foreground"
+                i === 0 ? "text-primary" : "text-muted-foreground hover:text-foreground"
               )}
             >
               {tab}
-              {i === 0 && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />
-              )}
+              {i === 0 && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />}
             </button>
           ))}
         </div>
 
-        {/* Content Feed */}
         <div className="space-y-4">
-          {MY_POSTS.map(post => (
+          {posts.map((post: any) => (
             <div key={post.id} className="p-4 rounded-2xl border border-border/50 bg-card/30">
               <p className="mb-3 text-sm leading-relaxed">{post.content}</p>
               <div className="flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1"><Heart className="w-3 h-3" /> {post.likes}</span>
-                <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" /> {post.replies}</span>
-                <span>{post.time}</span>
+                <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" /> {post.replyCount}</span>
+                <span>{timeAgo(post.createdAt)}</span>
               </div>
             </div>
           ))}
+          {posts.length === 0 && (
+            <div className="p-8 text-center text-muted-foreground font-mono text-sm">[NO TRANSMISSIONS YET]</div>
+          )}
         </div>
-
       </div>
     </Layout>
   );
