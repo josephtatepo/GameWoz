@@ -28,7 +28,7 @@ export default function Landing() {
           </h1>
         </div>
         <Link href="/onboarding">
-          <a className="font-bold text-sm hover:text-primary transition-colors">Log In</a>
+          <span className="font-bold text-sm hover:text-primary transition-colors cursor-pointer">Log In</span>
         </Link>
       </nav>
 
@@ -74,10 +74,10 @@ export default function Landing() {
           className="flex flex-col sm:flex-row items-center gap-4"
         >
           <Link href="/onboarding">
-            <a className="px-8 py-4 bg-primary text-primary-foreground rounded-xl font-bold text-lg shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all flex items-center gap-2 group">
+            <span className="px-8 py-4 bg-primary text-primary-foreground rounded-xl font-bold text-lg shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all flex items-center gap-2 group cursor-pointer">
               Enter the System
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </a>
+            </span>
           </Link>
           <button 
             onClick={handleExplore}
