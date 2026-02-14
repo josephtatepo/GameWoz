@@ -20,9 +20,9 @@ export default function Landing() {
   };
 
   const marqueeText = " // THE CULTURAL OPERATING SYSTEM // SIGNAL OVER NOISE // OWN YOUR DATA // CURATED COMMUNITIES // VIBE TUNER ENABLED";
-
+  
   return (
-    <div ref={containerRef} className="min-h-screen bg-black text-white selection:bg-primary/30 font-sans">
+    <div ref={containerRef} className="relative min-h-screen bg-black text-white selection:bg-primary/30 font-sans">
       {/* Sticky Header */}
       <nav className="fixed top-0 left-0 right-0 z-50 mix-blend-difference px-6 py-6 flex items-center justify-between max-w-[1400px] mx-auto">
         <div className="flex items-center gap-2">
@@ -30,8 +30,8 @@ export default function Landing() {
           <span className="font-display font-bold text-xl tracking-tight">GAMEWOZ</span>
         </div>
         <div className="flex items-center gap-8">
-          <span className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">MANIFESTO</span>
-          <span className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">THE NEIGHBORHOODS</span>
+          <button onClick={() => document.getElementById('manifesto')?.scrollIntoView({ behavior: 'smooth' })} className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">MANIFESTO</button>
+          <button onClick={() => document.getElementById('neighborhoods')?.scrollIntoView({ behavior: 'smooth' })} className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">THE NEIGHBORHOODS</button>
           <Link href="/onboarding">
             <button className="text-sm font-bold tracking-wide hover:underline decoration-2 underline-offset-4">LOG IN</button>
           </Link>
@@ -101,7 +101,7 @@ export default function Landing() {
         </div>
 
         {/* The Method (01, 02, 03) */}
-        <section className="mb-40">
+        <section id="manifesto" className="mb-40 pt-20">
           <div className="flex items-end justify-between mb-16 border-b border-white/20 pb-4">
              <h2 className="text-4xl font-display font-bold uppercase">The Protocol</h2>
              <span className="font-mono text-sm opacity-60">CORE_MECHANICS</span>
@@ -125,7 +125,7 @@ export default function Landing() {
         </section>
 
         {/* Neighborhoods List */}
-        <section className="mb-40">
+        <section id="neighborhoods" className="mb-40 pt-20">
           <div className="flex items-end justify-between mb-16 border-b border-white/20 pb-4">
              <h2 className="text-4xl font-display font-bold uppercase">Neighborhoods</h2>
              <span className="font-mono text-sm opacity-60">ACTIVE_NODES</span>

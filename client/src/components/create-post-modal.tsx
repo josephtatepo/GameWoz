@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Image, MapPin, Loader2, Sparkles, Zap, Lock, Palette, Check } from "lucide-react";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
@@ -55,6 +56,9 @@ export function CreatePostModal({ children, defaultHoodId }: { children: React.R
         {children}
       </DialogTrigger>
       <DialogContent className="w-[95%] sm:max-w-[600px] rounded-none p-0 gap-0 overflow-hidden border border-white/20 bg-black shadow-2xl">
+        <VisuallyHidden>
+          <DialogTitle>Create New Post</DialogTitle>
+        </VisuallyHidden>
         <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/5">
           <div className="flex items-center gap-3">
              <div className="w-2 h-2 bg-primary animate-pulse" />

@@ -1,6 +1,9 @@
 import { Zap, TrendingUp, Users } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 export function RightPanel() {
+  const [, setLocation] = useLocation();
+
   return (
     <aside className="hidden lg:flex flex-col w-80 h-screen sticky top-0 p-6 border-l border-border bg-background gap-8">
       {/* Wallet Card */}
@@ -12,9 +15,11 @@ export function RightPanel() {
         <div className="text-4xl font-display font-black text-foreground mb-1">1,420</div>
         <div className="text-xs text-muted-foreground uppercase tracking-wide">+50 DAILY BONUS ACTIVE</div>
         
-        <button className="mt-6 w-full bg-white text-black hover:bg-neutral-200 text-xs font-bold py-3 uppercase tracking-widest transition-colors">
-          Wallet Details
-        </button>
+        <Link href="/wallet">
+          <button className="mt-6 w-full bg-white text-black hover:bg-neutral-200 text-xs font-bold py-3 uppercase tracking-widest transition-colors">
+            Wallet Details
+          </button>
+        </Link>
       </div>
 
       {/* Trending Neighborhoods */}
@@ -24,16 +29,22 @@ export function RightPanel() {
         </h3>
         
         <div className="space-y-0 border-t border-border">
-          {["Systems Engineering", "Voxel Architects", "Logic Gates"].map((hood, i) => (
-            <div key={hood} className="group flex items-center gap-4 py-4 border-b border-border hover:bg-white/5 cursor-pointer transition-colors">
-              <div className="w-8 h-8 flex items-center justify-center text-lg bg-white/10 text-white font-mono">
-                {["01", "02", "03"][i]}
+          {[
+            { name: "Systems Engineering", id: "systems" },
+            { name: "Voxel Architects", id: "voxel" },
+            { name: "Logic Gates", id: "logic" }
+          ].map((hood, i) => (
+            <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
+              <div className="group flex items-center gap-4 py-4 border-b border-border hover:bg-white/5 cursor-pointer transition-colors">
+                <div className="w-8 h-8 flex items-center justify-center text-lg bg-white/10 text-white font-mono">
+                  {["01", "02", "03"][i]}
+                </div>
+                <div className="flex-1">
+                  <div className="font-bold text-xs uppercase tracking-widest font-display">{hood.name}</div>
+                  <div className="text-[10px] text-muted-foreground font-mono">1.2k NODES</div>
+                </div>
               </div>
-              <div className="flex-1">
-                <div className="font-bold text-xs uppercase tracking-widest font-display">{hood}</div>
-                <div className="text-[10px] text-muted-foreground font-mono">1.2k NODES</div>
-              </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
