@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Zap, Globe2, LayoutTemplate, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useRef } from "react";
+import { Hero3D } from "@/components/hero-3d";
 
 export default function Landing() {
   const { login } = useAuth();
@@ -38,9 +39,10 @@ export default function Landing() {
       </nav>
 
       <main className="relative pt-32 pb-20 px-6 max-w-[1400px] mx-auto">
+        <Hero3D />
         
         {/* Hero Section */}
-        <section className="min-h-[85vh] flex flex-col justify-between mb-24">
+        <section className="min-h-[85vh] flex flex-col justify-between mb-24 relative z-10">
           <div className="space-y-2">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}

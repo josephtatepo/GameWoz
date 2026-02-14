@@ -116,7 +116,7 @@
   --input: 0 0% 20%;
   --ring: 0 0% 100%;
 
-  --radius: 0rem; /* Sharp edges */
+  --radius: 0.3rem; /* Little bit of UI corners */
 
   --sidebar: 0 0% 0%;
   --sidebar-foreground: 0 0% 100%;
