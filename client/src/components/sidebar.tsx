@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Compass, User, Zap, Plus, Bell, Play, Settings, Map, Sliders } from "lucide-react";
+import { Home, Compass, User, Zap, Plus, Bell, Play, Settings, Map, Sliders, MessageSquare, Crosshair } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
@@ -11,6 +11,8 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Home, label: "Home", href: "/" },
     { icon: Map, label: "Map", href: "/map" },
     { icon: Play, label: "Videos", href: "/videos" },
+    { icon: MessageSquare, label: "Comms", href: "/messages" },
+    { icon: Crosshair, label: "Bounties", href: "/bounties" },
     { icon: Bell, label: "Pulse", href: "/notifications" },
     { icon: Zap, label: "Wallet", href: "/wallet" },
     { icon: Sliders, label: "Tuner", href: "/tuner" },

@@ -16,6 +16,8 @@ import Notifications from "@/pages/notifications";
 import Wallet from "@/pages/wallet";
 import VibeTuner from "@/pages/vibe-tuner";
 import WorldMap from "@/pages/map";
+import Messages from "@/pages/messages";
+import Bounties from "@/pages/bounties";
 
 import Settings from "@/pages/settings";
 import Videos from "@/pages/videos";
@@ -30,6 +32,8 @@ function Router() {
       <Route path="/map" component={WorldMap} />
       <Route path="/wallet" component={Wallet} />
       <Route path="/tuner" component={VibeTuner} />
+      <Route path="/messages" component={Messages} />
+      <Route path="/bounties" component={Bounties} />
       <Route path="/profile" component={Profile} />
       <Route path="/neighborhood/:id" component={Neighborhood} />
       <Route path="/notifications" component={Notifications} />
@@ -42,7 +46,7 @@ function Router() {
 
 function App() {
   return (
-    <ThemeProvider defaultTheme="system" storageKey="gamewoz-theme">
+    <ThemeProvider defaultTheme="creamy" storageKey="gamewoz-theme">
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TooltipProvider>
