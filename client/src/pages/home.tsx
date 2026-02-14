@@ -4,6 +4,9 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Heart, MessageSquare, Repeat, Share, MoreHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { GuestGuard } from "@/components/guest-guard";
+import { useState } from "react";
 
 // Mock Data
 const POSTS = [
@@ -49,73 +52,110 @@ const POSTS = [
 ];
 
 function PostCard({ post }: { post: any }) {
+  const { user } = useAuth();
+  const [showGuard, setShowGuard] = useState(false);
+  const [guardAction, setGuardAction] = useState("");
+
+  const handleInteraction = (action: string) => {
+    if (user?.isGuest) {
+      setGuardAction(action);
+      setShowGuard(true);
+      return;
+    }
+    // Handle real interaction
+  };
+
   return (
-    <Card className="border-b border-border/50 bg-card/50 backdrop-blur-sm p-4 hover:bg-card/80 transition-colors rounded-none sm:rounded-2xl sm:my-4 sm:border sm:shadow-sm overflow-hidden">
-      <div className="flex gap-4">
-        <Avatar className="w-10 h-10 border border-border">
-          <AvatarImage src={post.avatar} />
-          <AvatarFallback>{post.author[0].toUpperCase()}</AvatarFallback>
-        </Avatar>
-        
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold text-foreground hover:underline cursor-pointer">{post.author}</span>
-              <span className="text-muted-foreground text-sm">{post.handle}</span>
-              <span className="text-muted-foreground text-xs">• {post.time}</span>
+    <>
+      <GuestGuard 
+        isOpen={showGuard} 
+        onClose={() => setShowGuard(false)} 
+        action={guardAction}
+      />
+      <Card className="border-b border-border/50 bg-card/50 backdrop-blur-sm p-4 hover:bg-card/80 transition-colors rounded-none sm:rounded-2xl sm:my-4 sm:border sm:shadow-sm overflow-hidden">
+        <div className="flex gap-4">
+          <Avatar className="w-10 h-10 border border-border">
+            <AvatarImage src={post.avatar} />
+            <AvatarFallback>{post.author[0].toUpperCase()}</AvatarFallback>
+          </Avatar>
+          
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-foreground hover:underline cursor-pointer">{post.author}</span>
+                <span className="text-muted-foreground text-sm">{post.handle}</span>
+                <span className="text-muted-foreground text-xs">• {post.time}</span>
+              </div>
+              <button 
+                className="text-muted-foreground hover:text-foreground"
+                onClick={() => handleInteraction("access post options")}
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
             </div>
-            <button className="text-muted-foreground hover:text-foreground">
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-          </div>
-          
-          <div className="mb-2">
-             <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary mb-2">
-               {post.hood}
-             </span>
-             <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{post.content}</p>
-          </div>
-          
-          {post.image && (
-            <div className="mb-3 rounded-xl overflow-hidden border border-border/50 shadow-sm relative group">
-              <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[400px] transition-transform duration-500 group-hover:scale-[1.02]" />
+            
+            <div className="mb-2">
+               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary mb-2">
+                 {post.hood}
+               </span>
+               <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{post.content}</p>
             </div>
-          )}
-          
-          <div className="flex items-center justify-between mt-3 text-muted-foreground">
-            <button className="flex items-center gap-2 group hover:text-primary transition-colors text-sm">
-              <div className="p-2 rounded-full group-hover:bg-primary/10 transition-colors">
-                <Heart className="w-4 h-4" />
-              </div>
-              <span>{post.likes}</span>
-            </button>
             
-            <button className="flex items-center gap-2 group hover:text-blue-500 transition-colors text-sm">
-              <div className="p-2 rounded-full group-hover:bg-blue-500/10 transition-colors">
-                <MessageSquare className="w-4 h-4" />
+            {post.image && (
+              <div className="mb-3 rounded-xl overflow-hidden border border-border/50 shadow-sm relative group">
+                <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[400px] transition-transform duration-500 group-hover:scale-[1.02]" />
               </div>
-              <span>{post.replies}</span>
-            </button>
+            )}
             
-            <button className="flex items-center gap-2 group hover:text-green-500 transition-colors text-sm">
-              <div className="p-2 rounded-full group-hover:bg-green-500/10 transition-colors">
-                <Repeat className="w-4 h-4" />
-              </div>
-            </button>
-            
-            <button className="flex items-center gap-2 group hover:text-foreground transition-colors text-sm">
-              <div className="p-2 rounded-full group-hover:bg-foreground/10 transition-colors">
-                <Share className="w-4 h-4" />
-              </div>
-            </button>
+            <div className="flex items-center justify-between mt-3 text-muted-foreground">
+              <button 
+                className="flex items-center gap-2 group hover:text-primary transition-colors text-sm"
+                onClick={() => handleInteraction("like this post")}
+              >
+                <div className="p-2 rounded-full group-hover:bg-primary/10 transition-colors">
+                  <Heart className="w-4 h-4" />
+                </div>
+                <span>{post.likes}</span>
+              </button>
+              
+              <button 
+                className="flex items-center gap-2 group hover:text-blue-500 transition-colors text-sm"
+                onClick={() => handleInteraction("reply to this post")}
+              >
+                <div className="p-2 rounded-full group-hover:bg-blue-500/10 transition-colors">
+                  <MessageSquare className="w-4 h-4" />
+                </div>
+                <span>{post.replies}</span>
+              </button>
+              
+              <button 
+                className="flex items-center gap-2 group hover:text-green-500 transition-colors text-sm"
+                onClick={() => handleInteraction("repost this")}
+              >
+                <div className="p-2 rounded-full group-hover:bg-green-500/10 transition-colors">
+                  <Repeat className="w-4 h-4" />
+                </div>
+              </button>
+              
+              <button 
+                className="flex items-center gap-2 group hover:text-foreground transition-colors text-sm"
+                onClick={() => handleInteraction("share this")}
+              >
+                <div className="p-2 rounded-full group-hover:bg-foreground/10 transition-colors">
+                  <Share className="w-4 h-4" />
+                </div>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+    </>
   );
 }
 
 export default function Home() {
+  const { user } = useAuth();
+  
   return (
     <Layout>
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50 p-4">
@@ -123,7 +163,7 @@ export default function Home() {
       </header>
       
       <div className="sm:p-4 space-y-0 sm:space-y-4 pb-20">
-        <SurveyCard />
+        {!user?.isGuest && <SurveyCard />}
 
         {POSTS.map(post => (
           <PostCard key={post.id} post={post} />

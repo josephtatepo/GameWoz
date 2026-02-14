@@ -1,8 +1,17 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, Zap, Shield, Users } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 
 export default function Landing() {
+  const { login } = useAuth();
+  const [, setLocation] = useLocation();
+
+  const handleExplore = () => {
+    login(true); // Login as guest
+    setLocation("/");
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground overflow-hidden relative selection:bg-primary/20">
       {/* Background Elements */}
@@ -70,11 +79,12 @@ export default function Landing() {
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
           </Link>
-          <Link href="/">
-            <a className="px-8 py-4 bg-background border border-border rounded-xl font-bold text-lg hover:bg-muted transition-colors">
-              Explore as Guest
-            </a>
-          </Link>
+          <button 
+            onClick={handleExplore}
+            className="px-8 py-4 bg-background border border-border rounded-xl font-bold text-lg hover:bg-muted transition-colors"
+          >
+            Explore as Guest
+          </button>
         </motion.div>
       </main>
 

@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Check, Sparkles, User, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
 
 // Step 1: Interest Matrix
 const INTERESTS = [
@@ -17,6 +18,7 @@ const INTERESTS = [
 ];
 
 export default function Onboarding() {
+  const { login } = useAuth();
   const [step, setStep] = useState(1);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [handle, setHandle] = useState("");
@@ -41,6 +43,7 @@ export default function Onboarding() {
     setLoading(true);
     // Simulate API call
     setTimeout(() => {
+      login(false);
       setLocation("/");
     }, 1500);
   };
