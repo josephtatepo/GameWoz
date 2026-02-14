@@ -261,9 +261,9 @@ export default function Neighborhood() {
            <img src={data.cover} className="w-full h-full object-cover" />
            <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
            <Link href="/explore">
-             <a className="absolute top-4 left-4 bg-background/50 backdrop-blur-md p-2 rounded-full hover:bg-background/80 transition-colors">
+             <div className="absolute top-4 left-4 bg-background/50 backdrop-blur-md p-2 rounded-full hover:bg-background/80 transition-colors cursor-pointer">
                <ArrowLeft className="w-5 h-5" />
-             </a>
+             </div>
            </Link>
         </div>
         

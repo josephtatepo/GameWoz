@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { Zap, Paintbrush, Sparkles, CheckCircle2, Box, Palette, Smile } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -49,6 +49,7 @@ export function WozOrbsModal({ children, defaultOpen = false }: { children?: Rea
         )}
       </DialogTrigger>
       <DialogContent className="max-w-2xl p-0 overflow-hidden border-border/50 bg-background/80 backdrop-blur-xl">
+        <DialogTitle className="sr-only">WozBucks Shop</DialogTitle>
         <div className="flex flex-col md:flex-row h-[600px]">
           {/* Sidebar */}
           <div className="w-full md:w-48 bg-muted/30 border-r border-border/50 p-4">
