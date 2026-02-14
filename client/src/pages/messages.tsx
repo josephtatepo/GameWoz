@@ -29,7 +29,7 @@ export default function Messages() {
         {/* Contact List */}
         <div className="w-full md:w-80 border-r border-border flex flex-col bg-background">
           <div className="p-4 border-b border-border">
-            <h1 className="text-2xl font-display font-black uppercase tracking-tighter mb-4">Comms</h1>
+            <h1 data-testid="text-comms-title" className="text-2xl font-display font-black uppercase tracking-tighter mb-4">Comms</h1>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input 
