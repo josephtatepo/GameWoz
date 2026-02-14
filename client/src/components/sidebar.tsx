@@ -32,9 +32,9 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
           const isActive = location === item.href;
           return (
             <Link key={item.href} href={item.href}>
-              <a
+              <div
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
+                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group cursor-pointer",
                   isActive
                     ? "bg-primary text-primary-foreground shadow-md"
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:translate-x-1"
@@ -42,7 +42,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
               >
                 <item.icon className={cn("w-5 h-5", isActive ? "stroke-[2.5px]" : "stroke-2")} />
                 <span className="font-medium">{item.label}</span>
-              </a>
+              </div>
             </Link>
           );
         })}

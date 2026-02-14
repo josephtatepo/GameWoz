@@ -37,12 +37,12 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
 
         return (
           <Link key={item.href} href={item.href}>
-            <a className={cn(
-              "flex flex-col items-center justify-center w-12 h-12 rounded-full transition-colors",
+            <div className={cn(
+              "flex flex-col items-center justify-center w-12 h-12 rounded-full transition-colors cursor-pointer",
               isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}>
               <item.icon className={cn("w-6 h-6", isActive && "fill-current/10")} />
-            </a>
+            </div>
           </Link>
         );
       })}
