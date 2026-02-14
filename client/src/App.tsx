@@ -16,6 +16,7 @@ import Notifications from "@/pages/notifications";
 import Wallet from "@/pages/wallet";
 import WorldMap from "@/pages/map";
 import Bounties from "@/pages/bounties";
+import Messages from "@/pages/messages";
 
 import Settings from "@/pages/settings";
 import Videos from "@/pages/videos";
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/explore" component={WorldMap} />
       <Route path="/map" component={WorldMap} />
+      <Route path="/messages" component={Messages} />
       <Route path="/wallet" component={Wallet} />
       <Route path="/bounties" component={Bounties} />
       <Route path="/profile" component={Profile} />

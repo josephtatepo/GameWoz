@@ -30,6 +30,7 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
   const allApps = [
     { icon: Home, label: "Home", href: "/" },
     { icon: Map, label: "World Map", href: "/map" },
+    { icon: MessageSquare, label: "Comms", href: "/messages" },
     { icon: Play, label: "Videos", href: "/videos" },
     { icon: Crosshair, label: "Bounties", href: "/bounties" },
     { icon: Bell, label: "Pulse", href: "/notifications" },
