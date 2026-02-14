@@ -49,7 +49,7 @@ export function CreatePostModal({ children }: { children: React.ReactNode }) {
       </DialogTrigger>
       <DialogContent className="w-[95%] sm:max-w-[500px] rounded-xl p-0 gap-0 overflow-hidden border-border/50 bg-background/95 backdrop-blur-xl shadow-2xl">
         <div className="p-4 border-b border-border/50 flex items-center justify-between">
-          <h2 className="text-lg font-display font-bold">New Transmission</h2>
+          <h2 className="text-lg font-display font-bold">New Post</h2>
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-muted/50 px-2 py-1 rounded-full border border-border/50">
             <span>Cost:</span>
             <span className="text-primary font-bold flex items-center gap-0.5">
