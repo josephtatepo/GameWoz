@@ -17,7 +17,9 @@ const COLORS = [
 function VoxelG({ position, scale = 1 }: { position: [number, number, number], scale?: number }) {
   const group = useRef<THREE.Group>(null);
   const [activeColor, setActiveColor] = useState(COLORS[0]);
-  
+  const [isAutoRotating, setIsAutoRotating] = useState(true);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
   // Change color every 2 seconds
   useEffect(() => {
     const interval = setInterval(() => {
@@ -68,19 +70,33 @@ function VoxelG({ position, scale = 1 }: { position: [number, number, number], s
   }, []);
 
   useFrame((state) => {
-    if (group.current) {
-      // Gentle auto-rotation that can be overridden by controls ideally, 
-      // but with PresentationControls we just rotate the content inside.
-      // Actually PresentationControls wraps the content. 
-      // If we want auto-rotation + drag, it's tricky.
-      // Let's keep auto-rotation minimal on y axis only if not interacting? 
-      // For now just constant slow rotation to show it's 3D
+    if (group.current && isAutoRotating) {
       group.current.rotation.y += 0.005;
+      group.current.rotation.x = Math.sin(state.clock.getElapsedTime() * 0.5) * 0.1;
     }
   });
 
+  const handlePointerDown = () => {
+    setIsAutoRotating(false);
+    if (timerRef.current) clearTimeout(timerRef.current);
+  };
+
+  const handlePointerUp = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setIsAutoRotating(true);
+    }, 3000);
+  };
+
   return (
-    <group ref={group} position={position} scale={[scale, scale, scale]}>
+    <group 
+      ref={group} 
+      position={position} 
+      scale={[scale, scale, scale]}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
+    >
       {voxels.map((pos, i) => (
         <mesh key={i} position={pos}>
           <boxGeometry args={[0.95, 0.95, 0.95]} />
@@ -112,7 +128,7 @@ export function Hero3D() {
         <PresentationControls
           global={false} // dragging anywhere does not work, only on object
           cursor={true}
-          snap={true} // snap back to original position
+          snap={false} // snap back to original position
           speed={1.5}
           zoom={1}
           rotation={[0, 0, 0]}
