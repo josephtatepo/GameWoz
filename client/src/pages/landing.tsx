@@ -1,151 +1,181 @@
 import { Link, useLocation } from "wouter";
-import { motion } from "framer-motion";
-import { ArrowRight, Hexagon, Zap, Shield, Globe2, LayoutTemplate } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, Zap, Globe2, LayoutTemplate, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useRef } from "react";
 
 export default function Landing() {
   const { login } = useAuth();
   const [, setLocation] = useLocation();
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"]
+  });
 
   const handleExplore = () => {
     login(true); // Login as guest
     setLocation("/");
   };
 
-  return (
-    <div className="min-h-screen bg-background text-foreground overflow-hidden relative selection:bg-primary/30">
-      {/* Dynamic Background */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-background to-background opacity-70" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay" />
-        
-        {/* Floating Shapes */}
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/30 rounded-full blur-[100px] animate-pulse delay-1000" />
-        <div className="absolute bottom-1/3 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[120px] animate-pulse delay-500" />
-      </div>
+  const marqueeText = " // THE CULTURAL OPERATING SYSTEM // SIGNAL OVER NOISE // OWN YOUR DATA // CURATED COMMUNITIES // VIBE TUNER ENABLED";
 
-      {/* Navigation */}
-      <nav className="relative z-50 flex items-center justify-between px-6 py-6 max-w-7xl mx-auto backdrop-blur-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center border border-primary/30 backdrop-blur-md">
-            <Hexagon className="w-6 h-6 text-primary fill-primary/20" />
-          </div>
-          <span className="text-2xl font-bold font-display tracking-tight">GameWoz</span>
+  return (
+    <div ref={containerRef} className="min-h-screen bg-black text-white selection:bg-primary/30 font-sans">
+      {/* Sticky Header */}
+      <nav className="fixed top-0 left-0 right-0 z-50 mix-blend-difference px-6 py-6 flex items-center justify-between max-w-[1400px] mx-auto">
+        <div className="flex items-center gap-2">
+          <span className="w-3 h-3 bg-white rounded-full animate-pulse" />
+          <span className="font-display font-bold text-xl tracking-tight">GAMEWOZ</span>
         </div>
-        <div className="flex items-center gap-6">
-          <Link href="/about">
-            <span className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:block cursor-pointer">Manifesto</span>
-          </Link>
+        <div className="flex items-center gap-8">
+          <span className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">MANIFESTO</span>
+          <span className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">THE NEIGHBORHOODS</span>
           <Link href="/onboarding">
-            <button className="px-5 py-2.5 bg-foreground text-background rounded-full font-bold text-sm hover:opacity-90 transition-opacity">
-              Log In
-            </button>
+            <button className="text-sm font-bold tracking-wide hover:underline decoration-2 underline-offset-4">LOG IN</button>
           </Link>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <main className="relative z-10 flex flex-col items-center justify-center min-h-[85vh] px-4 text-center max-w-5xl mx-auto">
+      <main className="relative pt-32 pb-20 px-6 max-w-[1400px] mx-auto">
         
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-8 relative"
-        >
-          <div className="absolute -inset-4 bg-gradient-to-r from-primary to-purple-500 opacity-30 blur-2xl rounded-full" />
-          <span className="relative px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-sm font-medium text-primary-foreground/80 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            System Online v2.0
-          </span>
-        </motion.div>
+        {/* Hero Section */}
+        <section className="min-h-[85vh] flex flex-col justify-between mb-24">
+          <div className="space-y-2">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              className="flex items-center gap-3 text-sm font-mono opacity-60 mb-8"
+            >
+              <span>[ SYSTEM STATUS: ONLINE ]</span>
+              <span className="h-px flex-1 bg-white/20" />
+              <span>v2.0.4</span>
+            </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-6xl sm:text-8xl md:text-9xl font-display font-bold tracking-tighter leading-[0.9] mb-8"
-        >
-          The Cultural <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-white/80 to-white/40 drop-shadow-2xl">
-            Operating System
-          </span>
-        </motion.h1>
+            <motion.h1 
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="text-7xl md:text-[8vw] leading-[0.85] font-display font-black tracking-tighter uppercase"
+            >
+              FINALLY,<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-400 to-white">SOCIAL</span> <br />
+              FOR <span className="text-primary italic">BUILDERS</span>.
+            </motion.h1>
+          </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="text-xl md:text-2xl text-muted-foreground max-w-2xl mb-12 leading-relaxed"
-        >
-          Escape the algorithmic noise. Inhabit curated Digital Neighborhoods governed by creativity, reputation, and good vibes.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
-        >
-          <Link href="/onboarding">
-            <button className="w-full sm:w-auto px-8 py-4 bg-primary text-primary-foreground rounded-2xl font-bold text-lg shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] hover:shadow-[0_0_60px_-10px_rgba(var(--primary),0.6)] hover:scale-105 transition-all flex items-center justify-center gap-2 group">
-              Enter System
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </Link>
-          <button 
-            onClick={handleExplore}
-            className="w-full sm:w-auto px-8 py-4 bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl font-bold text-lg hover:bg-white/10 transition-colors"
-          >
-            Explore Guest Mode
-          </button>
-        </motion.div>
-
-        {/* Floating UI Cards Preview */}
-        <motion.div
-          initial={{ opacity: 0, y: 100, rotateX: 20 }}
-          animate={{ opacity: 1, y: 0, rotateX: 0 }}
-          transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-          className="mt-24 w-full max-w-4xl relative perspective-1000 hidden md:block"
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent z-20 h-full bottom-0" />
-          
-          <div className="grid grid-cols-3 gap-4 transform rotate-x-12 scale-90 opacity-80 hover:opacity-100 hover:scale-100 hover:rotate-x-0 transition-all duration-700">
-            {/* Card 1 */}
-            <div className="bg-card/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl h-64 flex flex-col justify-between shadow-2xl">
-              <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
-                <Globe2 className="w-6 h-6 text-blue-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold mb-1">Spatial Navigation</h3>
-                <p className="text-xs text-muted-foreground">Explore neighborhoods on an interactive world map.</p>
-              </div>
+          <div className="grid md:grid-cols-12 gap-8 items-end">
+            <div className="md:col-span-5">
+              <p className="text-xl md:text-2xl leading-relaxed text-neutral-400 font-light">
+                Escape the algorithmic noise. Inhabit curated Digital Neighborhoods governed by creativity, reputation, and good vibes.
+              </p>
             </div>
-            
-            {/* Card 2 (Center Highlight) */}
-            <div className="bg-card/60 backdrop-blur-2xl border border-primary/20 p-6 rounded-3xl h-64 -mt-12 flex flex-col justify-between shadow-[0_0_50px_-10px_rgba(var(--primary),0.3)] relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                <LayoutTemplate className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold mb-1">Curated Feeds</h3>
-                <p className="text-xs text-muted-foreground">No doomscrolling. Just high-signal community content.</p>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="bg-card/40 backdrop-blur-xl border border-white/10 p-6 rounded-3xl h-64 flex flex-col justify-between shadow-2xl">
-              <div className="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
-                <Zap className="w-6 h-6 text-purple-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold mb-1">Value Economy</h3>
-                <p className="text-xs text-muted-foreground">Earn WozBucks. Mint spaces. Own your digital identity.</p>
-              </div>
+            <div className="md:col-span-7 flex justify-end gap-4">
+               <Link href="/onboarding">
+                 <button className="bg-white text-black px-8 py-4 rounded-none font-bold text-lg hover:bg-neutral-200 transition-colors flex items-center gap-2">
+                   ENTER SYSTEM <ArrowRight className="w-5 h-5" />
+                 </button>
+               </Link>
+               <button 
+                 onClick={handleExplore}
+                 className="border border-white/20 px-8 py-4 rounded-none font-bold text-lg hover:bg-white/10 transition-colors"
+               >
+                 EXPLORE GUEST
+               </button>
             </div>
           </div>
-        </motion.div>
+        </section>
+
+        {/* Marquee */}
+        <div className="border-y border-white/10 py-6 mb-32 overflow-hidden bg-white/5 -mx-6">
+          <motion.div 
+            animate={{ x: [0, -1000] }}
+            transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+            className="whitespace-nowrap font-display text-4xl font-bold opacity-50"
+          >
+            {marqueeText.repeat(10)}
+          </motion.div>
+        </div>
+
+        {/* The Method (01, 02, 03) */}
+        <section className="mb-40">
+          <div className="flex items-end justify-between mb-16 border-b border-white/20 pb-4">
+             <h2 className="text-4xl font-display font-bold uppercase">The Protocol</h2>
+             <span className="font-mono text-sm opacity-60">CORE_MECHANICS</span>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { id: "01", title: "Sovereignty", desc: "Own your identity across the network. No platform lock-in. Your reputation travels with you." },
+              { id: "02", title: "Curation", desc: "Signal over noise. Human moderation amplified by Vibe Tuner AI to keep discussions high-context." },
+              { id: "03", title: "Value", desc: "Proof of Value consensus. Earn WozBucks for contributions, not just engagement baiting." }
+            ].map((item) => (
+              <div key={item.id} className="group border-t border-white/10 pt-6 hover:border-white transition-colors duration-500">
+                <span className="text-xs font-mono opacity-40 mb-4 block group-hover:text-primary transition-colors">/{item.id}</span>
+                <h3 className="text-2xl font-bold mb-4 font-display uppercase group-hover:translate-x-2 transition-transform duration-300">{item.title}</h3>
+                <p className="text-neutral-400 leading-relaxed group-hover:text-white transition-colors">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Neighborhoods List */}
+        <section className="mb-40">
+          <div className="flex items-end justify-between mb-16 border-b border-white/20 pb-4">
+             <h2 className="text-4xl font-display font-bold uppercase">Neighborhoods</h2>
+             <span className="font-mono text-sm opacity-60">ACTIVE_NODES</span>
+          </div>
+
+          <div className="space-y-0">
+            {[
+              { name: "Pixel Art", status: "OPEN", count: "12.4k", desc: "Low-res masterpieces" },
+              { name: "Shader Dev", status: "OPEN", count: "8.2k", desc: "GLSL wizardry & math" },
+              { name: "Cozy UI", status: "OPEN", count: "15.1k", desc: "Digital hygge interfaces" },
+              { name: "Retro Gaming", status: "CLOSED", count: "FULL", desc: "Waitlist only" },
+            ].map((hood, i) => (
+              <div key={i} className="group border-b border-white/10 py-8 flex flex-col md:flex-row md:items-center justify-between hover:bg-white/5 transition-colors -mx-4 px-4 cursor-pointer">
+                 <div className="mb-4 md:mb-0">
+                   <div className="flex items-center gap-3 mb-1">
+                     <h3 className="text-3xl font-display font-bold">{hood.name}</h3>
+                     <span className={`text-[10px] px-2 py-0.5 border ${hood.status === 'OPEN' ? 'border-green-500 text-green-500' : 'border-red-500 text-red-500'} rounded-full font-mono uppercase`}>
+                       {hood.status}
+                     </span>
+                   </div>
+                   <p className="text-neutral-500">{hood.desc}</p>
+                 </div>
+                 
+                 <div className="flex items-center gap-12 font-mono text-sm">
+                   <span className="opacity-60">{hood.count} CITIZENS</span>
+                   <ArrowUpRight className="w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity -translate-x-2 group-hover:translate-x-0 duration-300" />
+                 </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Big CTA Footer */}
+        <section className="min-h-[50vh] flex flex-col items-center justify-center text-center border-t border-white/20">
+          <p className="font-mono text-sm opacity-60 mb-8">READY TO INITIALIZE?</p>
+          <Link href="/onboarding">
+            <h2 className="text-[12vw] leading-none font-display font-black tracking-tighter hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-primary hover:to-white transition-all cursor-pointer">
+              LET'S BUILD
+            </h2>
+          </Link>
+          <div className="mt-12 flex items-center gap-8">
+             <div className="flex -space-x-4">
+               {[1,2,3,4].map(i => (
+                 <div key={i} className="w-12 h-12 rounded-full border-2 border-black bg-neutral-800 flex items-center justify-center text-xs font-bold">
+                    U{i}
+                 </div>
+               ))}
+             </div>
+             <p className="text-lg">Join <span className="font-bold">42,893</span> others inside.</p>
+          </div>
+        </section>
+
       </main>
     </div>
   );

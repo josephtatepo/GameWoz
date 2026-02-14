@@ -1,0 +1,89 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "MarcoDeLuca",
+      "role": "unknown"
+    }
+  ],
+  "colors": {
+    "primary": "#C04ABC",
+    "accent": "#3B3DDA",
+    "background": "#000000",
+    "textPrimary": "#000000",
+    "link": "#3B3DDA"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "MarcoDeLuca",
+      "heading": "MarcoDeLuca"
+    },
+    "fontStacks": {
+      "heading": [
+        "MarcoDeLuca",
+        "sans-serif"
+      ],
+      "body": [
+        "MarcoDeLuca",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "MarcoDeLuca",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "138.24px",
+      "h2": "115.2px",
+      "body": "16px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "0px"
+  },
+  "components": {},
+  "images": {
+    "logo": "File saved at: attached_assets/logo.svg",
+    "favicon": "File saved at: attached_assets/favicon.png",
+    "ogImage": "File saved at: attached_assets/ogImage.jpg",
+    "logoHref": "File saved at: attached_assets/logoHref.html",
+    "logoAlt": "Marco UI Designer"
+  },
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Selected #0 because it is visible, located in the header, links to the homepage, and matches the brand inferred from the page title and URL.",
+    "confidence": 0.95,
+    "source": "llm"
+  },
+  "personality": {
+    "tone": "modern",
+    "energy": "medium",
+    "targetAudience": "digital design professionals"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0.9,
+    "overall": 0.45
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 0,
+        "selectedLogoReasoning": "Selected #0 because it is visible, located in the header, links to the homepage, and matches the brand inferred from the page title and URL.",
+        "confidence": 0.95
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": false,
+      "llmSucceeded": false
+    }
+  }
+}
