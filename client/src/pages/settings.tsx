@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 
 export default function Settings() {
   const { logout, user } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, isDarkMode, toggleDarkMode } = useTheme();
 
   const SECTIONS = [
     {
@@ -28,7 +28,7 @@ export default function Settings() {
       title: "Appearance",
       items: [
         { icon: Monitor, label: "Theme", desc: null, action: <ThemeStore /> },
-        { icon: Moon, label: "Dark Mode", desc: null, action: <Switch checked={theme === 'dark'} onCheckedChange={(c) => setTheme(c ? 'dark' : 'light')} /> },
+        { icon: Moon, label: "Dark Mode", desc: null, action: <Switch checked={isDarkMode} onCheckedChange={toggleDarkMode} /> },
       ]
     }
   ];

@@ -75,16 +75,14 @@
 }
 
 /* 
-  Mode A: The Creamy Continuum (Day)
+  Mode A: The Creamy Continuum (Day) - DEFAULT LIGHT
   Base: #F7F2E8 (Warm Cream) -> 38 44% 94%
-  Accent: #C08457 (Terracotta) -> 26 46% 55%
-  Text: #2B2424 (Deep Charcoal) -> 0 9% 15%
 */
-:root {
+:root, .light {
   --background: 38 44% 94%; 
   --foreground: 0 9% 15%;
 
-  --card: 38 44% 94%; /* Same as background for now, or slightly lighter/darker */
+  --card: 38 44% 94%;
   --card-foreground: 0 9% 15%;
 
   --popover: 38 44% 94%;
@@ -93,7 +91,7 @@
   --primary: 26 46% 55%; /* Terracotta */
   --primary-foreground: 38 44% 94%;
 
-  --secondary: 38 30% 90%; /* Slightly darker cream */
+  --secondary: 38 30% 90%;
   --secondary-foreground: 0 9% 15%;
 
   --muted: 38 20% 85%;
@@ -109,7 +107,7 @@
   --input: 26 30% 85%;
   --ring: 26 46% 55%;
 
-  --radius: 0.75rem; /* Cozy rounded corners */
+  --radius: 0.75rem;
 
   --sidebar: 38 44% 94%;
   --sidebar-foreground: 0 9% 15%;
@@ -122,10 +120,8 @@
 }
 
 /*
-  Mode B: The Neon Tech Continuum (Night)
+  Mode B: The Neon Tech Continuum (Night) - DEFAULT DARK
   Base: #121212 (Ink Black) -> 0 0% 7%
-  Accent: #2CFF05 (Radioactive Green) -> 111 100% 51%
-  Glass: White @ 10%
 */
 .dark {
   --background: 0 0% 7%;
@@ -168,9 +164,6 @@
 
 /*
   Mode C: Cyberpunk 2077
-  Base: #000000 -> 0 0% 0%
-  Accent: #FCEE0A -> 56 96% 51%
-  Text: White/Yellow
 */
 .cyber {
   --background: 0 0% 5%;
@@ -201,7 +194,7 @@
   --input: 56 96% 20%;
   --ring: 56 96% 51%;
 
-  --radius: 0rem; /* Sharp corners */
+  --radius: 0rem;
 
   --sidebar: 0 0% 5%;
   --sidebar-foreground: 56 96% 51%;
@@ -215,8 +208,6 @@
 
 /*
   Mode D: Dracula
-  Base: #282a36 -> 231 15% 18%
-  Accent: #bd93f9 -> 265 89% 78%
 */
 .dracula {
   --background: 231 15% 18%;
@@ -237,7 +228,7 @@
   --muted: 231 15% 25%;
   --muted-foreground: 231 15% 70%;
 
-  --accent: 326 100% 74%; /* Pink */
+  --accent: 326 100% 74%;
   --accent-foreground: 60 30% 96%;
 
   --destructive: 0 100% 67%;
@@ -261,8 +252,6 @@
 
 /*
   Mode E: Nord
-  Base: #2e3440 -> 220 16% 22%
-  Accent: #88c0d0 -> 193 43% 67%
 */
 .nord {
   --background: 220 16% 22%;
@@ -306,10 +295,7 @@
 }
 
 /*
-  Mode F: AfroKaviar (Premium Afro-Lounge)
-  Base: #050505 -> 0 0% 2%
-  Primary: #D4AF37 (Gold) -> 46 65% 52%
-  Accent: #9D4EDD (Neon Purple) -> 273 67% 59%
+  Mode F: AfroKaviar
 */
 .afro {
   --background: 0 0% 2%;
@@ -340,7 +326,7 @@
   --input: 0 0% 15%;
   --ring: 46 65% 52%;
 
-  --radius: 1rem; /* Smooth luxury corners */
+  --radius: 1rem;
 
   --sidebar: 0 0% 2%;
   --sidebar-foreground: 0 0% 93%;
@@ -518,6 +504,92 @@
   --sidebar-accent-foreground: 0 0% 7%;
   --sidebar-border: 0 0% 90%;
   --sidebar-ring: 111 100% 40%;
+}
+
+/* 
+  Mode: Nord Light
+*/
+.nord-light {
+  --background: 218 27% 94%;
+  --foreground: 220 16% 22%;
+
+  --card: 218 27% 92%;
+  --card-foreground: 220 16% 22%;
+
+  --popover: 218 27% 92%;
+  --popover-foreground: 220 16% 22%;
+
+  --primary: 193 43% 45%; /* Darker blue for contrast */
+  --primary-foreground: 218 27% 94%;
+
+  --secondary: 218 27% 85%;
+  --secondary-foreground: 220 16% 22%;
+
+  --muted: 218 27% 85%;
+  --muted-foreground: 220 16% 50%;
+
+  --accent: 193 43% 45%;
+  --accent-foreground: 218 27% 94%;
+
+  --destructive: 354 42% 56%;
+  --destructive-foreground: 218 27% 94%;
+
+  --border: 220 16% 80%;
+  --input: 220 16% 80%;
+  --ring: 193 43% 45%;
+
+  --sidebar: 218 27% 94%;
+  --sidebar-foreground: 220 16% 22%;
+  --sidebar-primary: 193 43% 45%;
+  --sidebar-primary-foreground: 218 27% 94%;
+  --sidebar-accent: 218 27% 85%;
+  --sidebar-accent-foreground: 220 16% 22%;
+  --sidebar-border: 220 16% 80%;
+  --sidebar-ring: 193 43% 45%;
+}
+
+/* 
+  Mode: Cyberpunk Light
+*/
+.cyber-light {
+  --background: 56 96% 95%; /* Very light yellow */
+  --foreground: 0 0% 0%;
+
+  --card: 56 96% 90%;
+  --card-foreground: 0 0% 0%;
+
+  --popover: 56 96% 90%;
+  --popover-foreground: 0 0% 0%;
+
+  --primary: 0 0% 0%; /* Black primary */
+  --primary-foreground: 56 96% 51%; /* Yellow text */
+
+  --secondary: 56 96% 80%;
+  --secondary-foreground: 0 0% 0%;
+
+  --muted: 56 96% 80%;
+  --muted-foreground: 0 0% 40%;
+
+  --accent: 0 0% 0%;
+  --accent-foreground: 56 96% 51%;
+
+  --destructive: 0 100% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 0 0% 0%;
+  --input: 0 0% 0%;
+  --ring: 0 0% 0%;
+
+  --radius: 0rem;
+
+  --sidebar: 56 96% 95%;
+  --sidebar-foreground: 0 0% 0%;
+  --sidebar-primary: 0 0% 0%;
+  --sidebar-primary-foreground: 56 96% 51%;
+  --sidebar-accent: 56 96% 80%;
+  --sidebar-accent-foreground: 0 0% 0%;
+  --sidebar-border: 0 0% 0%;
+  --sidebar-ring: 0 0% 0%;
 }
 
 @layer base {

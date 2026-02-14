@@ -1,34 +1,47 @@
 import { createContext, useContext, useEffect, useState } from "react"
 
-type Theme = "dark" | "light" | "system"
+// Base themes that users can select
+export type BaseTheme = "creamy" | "neon" | "dracula" | "nord" | "afro" | "cyber"
 
 type ThemeProviderProps = {
   children: React.ReactNode
-  defaultTheme?: Theme
+  defaultTheme?: BaseTheme
   storageKey?: string
 }
 
 type ThemeProviderState = {
-  theme: Theme
-  setTheme: (theme: Theme) => void
+  theme: BaseTheme
+  setTheme: (theme: BaseTheme) => void
+  isDarkMode: boolean
+  toggleDarkMode: (checked: boolean) => void
 }
 
 const initialState: ThemeProviderState = {
-  theme: "system",
+  theme: "creamy",
   setTheme: () => null,
+  isDarkMode: false,
+  toggleDarkMode: () => null,
 }
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
 
 export function ThemeProvider({
   children,
-  defaultTheme = "system",
-  storageKey = "vite-ui-theme",
+  defaultTheme = "creamy",
+  storageKey = "gamewoz-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
+  // Load base theme
+  const [theme, setTheme] = useState<BaseTheme>(
+    () => (localStorage.getItem(storageKey) as BaseTheme) || defaultTheme
   )
+
+  // Load dark mode preference
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    const stored = localStorage.getItem(`${storageKey}-mode`)
+    if (stored !== null) return stored === "true"
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+  })
 
   useEffect(() => {
     const root = window.document.documentElement
@@ -36,28 +49,50 @@ export function ThemeProvider({
     // Remove all possible theme classes
     root.classList.remove(
       "light", "dark", "cyber", "dracula", "nord", "afro",
-      "dracula-light", "afro-light", "creamy-dark", "neon-light"
+      "dracula-light", "afro-light", "creamy-dark", "neon-light",
+      "nord-light", "cyber-light"
     )
 
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light"
+    // Calculate which class to apply based on Theme + Mode
+    let className = ""
 
-      root.classList.add(systemTheme)
-      return
+    switch (theme) {
+      case "creamy":
+        className = isDarkMode ? "creamy-dark" : "light"
+        break
+      case "neon":
+        className = isDarkMode ? "dark" : "neon-light"
+        break
+      case "dracula":
+        className = isDarkMode ? "dracula" : "dracula-light"
+        break
+      case "nord":
+        className = isDarkMode ? "nord" : "nord-light" // Need to add nord-light
+        break
+      case "afro":
+        className = isDarkMode ? "afro" : "afro-light"
+        break
+      case "cyber":
+        className = isDarkMode ? "cyber" : "cyber-light" // Need to add cyber-light
+        break
+      default:
+        className = isDarkMode ? "dark" : "light"
     }
 
-    root.classList.add(theme)
-  }, [theme])
+    root.classList.add(className)
+  }, [theme, isDarkMode])
 
   const value = {
     theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme)
-      setTheme(theme)
+    setTheme: (newTheme: BaseTheme) => {
+      localStorage.setItem(storageKey, newTheme)
+      setTheme(newTheme)
     },
+    isDarkMode,
+    toggleDarkMode: (checked: boolean) => {
+      localStorage.setItem(`${storageKey}-mode`, String(checked))
+      setIsDarkMode(checked)
+    }
   }
 
   return (
