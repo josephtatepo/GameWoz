@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Float, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 
-function VoxelG({ position }: { position: [number, number, number] }) {
+function VoxelG({ position, scale = 1 }: { position: [number, number, number], scale?: number }) {
   const group = useRef<THREE.Group>(null);
   
   // Define the voxel grid for "G"
@@ -43,7 +43,7 @@ function VoxelG({ position }: { position: [number, number, number] }) {
   });
 
   return (
-    <group ref={group} position={position}>
+    <group ref={group} position={position} scale={[scale, scale, scale]}>
       {voxels.map((pos, i) => (
         <mesh key={i} position={pos}>
           <boxGeometry args={[0.95, 0.95, 0.95]} />
@@ -73,7 +73,7 @@ export function Hero3D() {
         <pointLight position={[-10, -10, -10]} intensity={1} />
         
         <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
-          <VoxelG position={[2, 0, 0]} />
+          <VoxelG position={[3.5, 1.5, 0]} scale={0.4} />
         </Float>
         
         <Environment preset="city" />
