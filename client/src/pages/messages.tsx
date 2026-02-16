@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
+import { fetchWithAuth } from "@/lib/api";
 
 export default function Messages() {
   const { user } = useAuth();
@@ -16,7 +17,7 @@ export default function Messages() {
   const { data: partners } = useQuery({
     queryKey: ["/api/messages/partners"],
     queryFn: async () => {
-      const res = await fetch("/api/messages/partners", { credentials: "include" });
+      const res = await fetchWithAuth("/api/messages/partners");
       if (!res.ok) return [];
       return res.json();
     },
@@ -35,7 +36,7 @@ export default function Messages() {
     queryKey: ["/api/messages", selectedPartnerId],
     queryFn: async () => {
       if (!selectedPartnerId) return [];
-      const res = await fetch(`/api/messages/${selectedPartnerId}`, { credentials: "include" });
+      const res = await fetchWithAuth(`/api/messages/${selectedPartnerId}`);
       if (!res.ok) return [];
       return res.json();
     },
@@ -45,10 +46,8 @@ export default function Messages() {
 
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
-      const res = await fetch("/api/messages", {
+      const res = await fetchWithAuth("/api/messages", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ receiverId: selectedPartnerId, content }),
       });
       return res.json();

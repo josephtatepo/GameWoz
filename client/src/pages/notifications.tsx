@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
+import { fetchWithAuth } from "@/lib/api";
 
 export default function Notifications() {
   const { user } = useAuth();
@@ -14,7 +15,7 @@ export default function Notifications() {
   const { data: notifs, isLoading } = useQuery({
     queryKey: ["/api/notifications"],
     queryFn: async () => {
-      const res = await fetch("/api/notifications", { credentials: "include" });
+      const res = await fetchWithAuth("/api/notifications");
       if (!res.ok) return [];
       return res.json();
     },
@@ -23,7 +24,7 @@ export default function Notifications() {
 
   const markReadMutation = useMutation({
     mutationFn: async () => {
-      await fetch("/api/notifications/read", { method: "POST", credentials: "include" });
+      await fetchWithAuth("/api/notifications/read", { method: "POST" });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });

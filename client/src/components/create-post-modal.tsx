@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { fetchWithAuth } from "@/lib/api";
 
 export function CreatePostModal({ children, defaultHoodId }: { children: React.ReactNode, defaultHoodId?: string }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -33,10 +34,8 @@ export function CreatePostModal({ children, defaultHoodId }: { children: React.R
 
   const postMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch("/api/posts", {
+      const res = await fetchWithAuth("/api/posts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ content, neighborhoodId: selectedHoodId }),
       });
       if (!res.ok) {

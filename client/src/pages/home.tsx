@@ -8,6 +8,7 @@ import { GuestGuard } from "@/components/guest-guard";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { fetchWithAuth } from "@/lib/api";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,9 +23,8 @@ function PostCard({ post }: { post: any }) {
 
   const likeMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`/api/posts/${post.id}/like`, {
+      const res = await fetchWithAuth(`/api/posts/${post.id}/like`, {
         method: "POST",
-        credentials: "include",
       });
       return res.json();
     },
@@ -168,7 +168,7 @@ export default function Home() {
     queryKey: ["/api/posts", selectedHood],
     queryFn: async () => {
       const url = selectedHood === "all" ? "/api/posts" : `/api/posts?hood=${selectedHood}`;
-      const res = await fetch(url, { credentials: "include" });
+      const res = await fetchWithAuth(url);
       return res.json();
     },
   });

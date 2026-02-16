@@ -3,6 +3,7 @@ import { Zap, TrendingUp, History, ShoppingBag, ArrowUpRight, ArrowDownLeft } fr
 import { Card } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
+import { fetchWithAuth } from "@/lib/api";
 
 export default function Wallet() {
   const { user } = useAuth();
@@ -10,7 +11,7 @@ export default function Wallet() {
   const { data: walletData, isLoading } = useQuery({
     queryKey: ["/api/wallet"],
     queryFn: async () => {
-      const res = await fetch("/api/wallet", { credentials: "include" });
+      const res = await fetchWithAuth("/api/wallet");
       if (!res.ok) return { balance: 0, entries: [] };
       return res.json();
     },

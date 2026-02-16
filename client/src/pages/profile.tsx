@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { fetchWithAuth } from "@/lib/api";
 
 export default function Profile() {
   const { user, refreshUser } = useAuth();
@@ -17,7 +18,7 @@ export default function Profile() {
   const { data: myPosts } = useQuery({
     queryKey: ["/api/posts/user", user?.id],
     queryFn: async () => {
-      const res = await fetch(`/api/posts?userId=${user?.id}`, { credentials: "include" });
+      const res = await fetchWithAuth(`/api/posts?userId=${user?.id}`);
       if (!res.ok) return [];
       return res.json();
     },
@@ -26,10 +27,8 @@ export default function Profile() {
 
   const updateMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch("/api/users/me", {
+      const res = await fetchWithAuth("/api/users/me", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ displayName: editName, bio: editBio }),
       });
       return res.json();

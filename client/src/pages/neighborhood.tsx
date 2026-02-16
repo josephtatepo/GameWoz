@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { GuestGuard } from "@/components/guest-guard";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { fetchWithAuth } from "@/lib/api";
 
 function PostCard({ post }: { post: any }) {
   const { user } = useAuth();
@@ -17,7 +18,7 @@ function PostCard({ post }: { post: any }) {
 
   const likeMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`/api/posts/${post.id}/like`, { method: "POST", credentials: "include" });
+      const res = await fetchWithAuth(`/api/posts/${post.id}/like`, { method: "POST" });
       return res.json();
     },
     onSuccess: () => {
@@ -126,7 +127,7 @@ export default function Neighborhood() {
   const { data: postsData } = useQuery({
     queryKey: ["/api/posts", id],
     queryFn: async () => {
-      const res = await fetch(`/api/posts?hood=${id}`, { credentials: "include" });
+      const res = await fetchWithAuth(`/api/posts?hood=${id}`);
       return res.json();
     },
   });
@@ -134,9 +135,8 @@ export default function Neighborhood() {
   const joinMutation = useMutation({
     mutationFn: async () => {
       const joined = user?.joinedHoods?.includes(id);
-      const res = await fetch(`/api/neighborhoods/${id}/${joined ? "leave" : "join"}`, {
+      const res = await fetchWithAuth(`/api/neighborhoods/${id}/${joined ? "leave" : "join"}`, {
         method: "POST",
-        credentials: "include",
       });
       return res.json();
     },

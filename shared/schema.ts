@@ -5,8 +5,10 @@ import { z } from "zod";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
+  supabaseId: text("supabase_id").unique(),
   username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  password: text("password").default("").notNull(),
+  email: text("email"),
   displayName: text("display_name").notNull(),
   bio: text("bio").default(""),
   avatar: text("avatar").default(""),
@@ -105,13 +107,10 @@ export const chatMessages = pgTable("chat_messages", {
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
-  password: true,
   displayName: true,
-});
-
-export const loginSchema = z.object({
-  username: z.string().min(3),
-  password: z.string().min(4),
+  supabaseId: true,
+  email: true,
+  avatar: true,
 });
 
 export const insertPostSchema = createInsertSchema(posts).pick({

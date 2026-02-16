@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
+import { fetchWithAuth } from "@/lib/api";
 
 export default function Bounties() {
   const { user } = useAuth();
@@ -18,9 +19,8 @@ export default function Bounties() {
 
   const claimMutation = useMutation({
     mutationFn: async (bountyId: number) => {
-      const res = await fetch(`/api/bounties/${bountyId}/claim`, {
+      const res = await fetchWithAuth(`/api/bounties/${bountyId}/claim`, {
         method: "POST",
-        credentials: "include",
       });
       return res.json();
     },

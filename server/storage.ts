@@ -3,16 +3,24 @@ import { eq, desc, and, or, sql, ne } from "drizzle-orm";
 import {
   users, neighborhoods, posts, postLikes, directMessages,
   notifications, ledger, bounties,
-  type User, type InsertUser, type Post, type InsertPost,
+  type User, type Post,
   type Neighborhood, type DirectMessage, type Notification,
   type LedgerEntry, type Bounty, type PostLike,
 } from "@shared/schema";
-import bcrypt from "bcrypt";
+
+type CreateUserInput = {
+  supabaseId: string;
+  username: string;
+  displayName: string;
+  email?: string | null;
+  avatar?: string | null;
+};
 
 export interface IStorage {
-  createUser(data: InsertUser): Promise<User>;
+  createUser(data: CreateUserInput): Promise<User>;
   getUserById(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserBySupabaseId(supabaseId: string): Promise<User | undefined>;
   updateUser(id: number, data: Partial<User>): Promise<User | undefined>;
 
   getNeighborhoods(): Promise<Neighborhood[]>;
@@ -21,7 +29,7 @@ export interface IStorage {
   joinNeighborhood(userId: number, hoodId: string): Promise<void>;
   leaveNeighborhood(userId: number, hoodId: string): Promise<void>;
 
-  createPost(authorId: number, data: InsertPost, safetyScore?: number): Promise<Post>;
+  createPost(authorId: number, data: { content: string; neighborhoodId: string; image?: string | null }, safetyScore?: number): Promise<Post>;
   getPosts(neighborhoodId?: string, limit?: number): Promise<(Post & { author: User })[]>;
   getPostsByUser(userId: number): Promise<Post[]>;
   getPost(id: number): Promise<(Post & { author: User }) | undefined>;
@@ -49,11 +57,14 @@ export interface IStorage {
 }
 
 class DatabaseStorage implements IStorage {
-  async createUser(data: InsertUser): Promise<User> {
-    const hashedPassword = await bcrypt.hash(data.password, 10);
+  async createUser(data: CreateUserInput): Promise<User> {
     const [user] = await db.insert(users).values({
-      ...data,
-      password: hashedPassword,
+      supabaseId: data.supabaseId,
+      username: data.username,
+      displayName: data.displayName,
+      email: data.email || null,
+      avatar: data.avatar || "",
+      password: "",
     }).returning();
     return user;
   }
@@ -65,6 +76,11 @@ class DatabaseStorage implements IStorage {
 
   async getUserByUsername(username: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(and(eq(users.username, username), eq(users.deleted, false)));
+    return user;
+  }
+
+  async getUserBySupabaseId(supabaseId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(and(eq(users.supabaseId, supabaseId), eq(users.deleted, false)));
     return user;
   }
 
@@ -114,7 +130,7 @@ class DatabaseStorage implements IStorage {
     }).where(eq(neighborhoods.id, hoodId));
   }
 
-  async createPost(authorId: number, data: InsertPost, safetyScore?: number): Promise<Post> {
+  async createPost(authorId: number, data: { content: string; neighborhoodId: string; image?: string | null }, safetyScore?: number): Promise<Post> {
     const [post] = await db.insert(posts).values({
       authorId,
       content: data.content,
@@ -306,11 +322,10 @@ class DatabaseStorage implements IStorage {
       { id: "cozy", name: "Cozy UI", description: "Soft interfaces and warm gradients. Design for comfort.", icon: "☕", cover: "", memberCount: 15100, status: "active" },
     ]);
 
-    const demoPassword = await bcrypt.hash("demo1234", 10);
     await db.insert(users).values([
-      { username: "sys_admin_01", password: demoPassword, displayName: "sys_admin_01", bio: "Root access granted. Infrastructure is my passion.", avatar: "/assets/circuit-board.jpg", role: "admin", balance: 5000, interests: ["systems", "logic"], joinedHoods: ["systems", "logic"] },
-      { username: "voxel_builder", password: demoPassword, displayName: "voxel_builder", bio: "Building digital architecture one block at a time.", avatar: "/assets/brutalist-arch.jpg", role: "citizen", balance: 3000, interests: ["voxel", "pixel"], joinedHoods: ["voxel", "pixel"] },
-      { username: "logic_gate_keeper", password: demoPassword, displayName: "logic_gate_keeper", bio: "Boolean is truth. Everything else is undefined.", avatar: "/assets/code-matrix.jpg", role: "citizen", balance: 8000, interests: ["logic", "systems"], joinedHoods: ["logic", "systems"] },
+      { username: "sys_admin_01", password: "", displayName: "sys_admin_01", bio: "Root access granted. Infrastructure is my passion.", avatar: "/assets/circuit-board.jpg", role: "admin", balance: 5000, interests: ["systems", "logic"], joinedHoods: ["systems", "logic"] },
+      { username: "voxel_builder", password: "", displayName: "voxel_builder", bio: "Building digital architecture one block at a time.", avatar: "/assets/brutalist-arch.jpg", role: "citizen", balance: 3000, interests: ["voxel", "pixel"], joinedHoods: ["voxel", "pixel"] },
+      { username: "logic_gate_keeper", password: "", displayName: "logic_gate_keeper", bio: "Boolean is truth. Everything else is undefined.", avatar: "/assets/code-matrix.jpg", role: "citizen", balance: 8000, interests: ["logic", "systems"], joinedHoods: ["logic", "systems"] },
     ]);
 
     const allUsers = await db.select().from(users);

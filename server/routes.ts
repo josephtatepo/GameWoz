@@ -1,16 +1,12 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
-import session from "express-session";
-import passport from "passport";
-import { Strategy as LocalStrategy } from "passport-local";
-import bcrypt from "bcrypt";
 import { storage } from "./storage";
-import { insertUserSchema, loginSchema, insertPostSchema, insertDirectMessageSchema } from "@shared/schema";
+import { insertPostSchema, insertDirectMessageSchema } from "@shared/schema";
 import { moderateContent } from "./ai-moderation";
-import connectPgSimple from "connect-pg-simple";
-import { pool } from "./db";
+import { createClient } from "@supabase/supabase-js";
 
-const PgSession = connectPgSimple(session);
+const supabaseUrl = process.env.SUPABASE_URL!;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY!;
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
@@ -35,8 +31,38 @@ function rateLimit(maxRequests: number, windowMs: number) {
   };
 }
 
+async function supabaseAuth(req: Request, res: Response, next: NextFunction) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    (req as any).supabaseUser = null;
+    return next();
+  }
+
+  const token = authHeader.replace("Bearer ", "");
+  try {
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user) {
+      (req as any).supabaseUser = null;
+      return next();
+    }
+    (req as any).supabaseUser = user;
+
+    const appUser = await storage.getUserBySupabaseId(user.id);
+    if (appUser) {
+      (req as any).appUser = appUser;
+    }
+    next();
+  } catch {
+    (req as any).supabaseUser = null;
+    next();
+  }
+}
+
 function requireAuth(req: Request, res: Response, next: NextFunction) {
-  if (!req.isAuthenticated()) {
+  if (!(req as any).appUser) {
     res.status(401).json({ error: "Not authenticated" });
     return;
   }
@@ -47,122 +73,52 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  app.use(
-    session({
-      store: new PgSession({
-        pool: pool as any,
-        createTableIfMissing: true,
-      }),
-      secret: process.env.SESSION_SECRET || "gamewoz-secret-key-change-in-prod",
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        maxAge: 14 * 24 * 60 * 60 * 1000,
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax",
-      },
-    })
-  );
+  app.use(supabaseAuth);
 
-  app.use(passport.initialize());
-  app.use(passport.session());
-
-  passport.use(
-    new LocalStrategy(async (username, password, done) => {
-      try {
-        const user = await storage.getUserByUsername(username);
-        if (!user) return done(null, false, { message: "User not found" });
-        const valid = await bcrypt.compare(password, user.password);
-        if (!valid) return done(null, false, { message: "Invalid password" });
-        return done(null, user);
-      } catch (err) {
-        return done(err);
-      }
-    })
-  );
-
-  passport.serializeUser((user: any, done) => {
-    done(null, user.id);
-  });
-
-  passport.deserializeUser(async (id: number, done) => {
-    try {
-      const user = await storage.getUserById(id);
-      done(null, user || null);
-    } catch (err) {
-      done(err);
-    }
+  app.get("/api/config", (_req: Request, res: Response) => {
+    res.json({
+      url: process.env.SUPABASE_URL,
+      anonKey: process.env.SUPABASE_ANON_KEY,
+    });
   });
 
   await storage.seedData();
 
-  app.post("/api/auth/register", rateLimit(5, 60000), async (req: Request, res: Response) => {
-    try {
-      const parsed = insertUserSchema.safeParse(req.body);
-      if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.errors[0].message });
-        return;
-      }
-
-      const existing = await storage.getUserByUsername(parsed.data.username);
-      if (existing) {
-        res.status(409).json({ error: "Username already taken" });
-        return;
-      }
-
-      const user = await storage.createUser(parsed.data);
-      await storage.addLedgerEntry(user.id, 500, "Genesis Grant");
-
-      req.login(user, (err) => {
-        if (err) {
-          res.status(500).json({ error: "Login failed after registration" });
-          return;
-        }
-        const { password, ...safeUser } = user;
-        res.status(201).json(safeUser);
-      });
-    } catch (error) {
-      console.error("Registration error:", error);
-      res.status(500).json({ error: "Registration failed" });
-    }
-  });
-
-  app.post("/api/auth/login", rateLimit(5, 60000), (req: Request, res: Response, next: NextFunction) => {
-    passport.authenticate("local", (err: any, user: any, info: any) => {
-      if (err) return next(err);
-      if (!user) {
-        res.status(401).json({ error: info?.message || "Invalid credentials" });
-        return;
-      }
-      req.login(user, (err) => {
-        if (err) return next(err);
-        const { password, ...safeUser } = user;
-        res.json(safeUser);
-      });
-    })(req, res, next);
-  });
-
-  app.post("/api/auth/logout", (req: Request, res: Response) => {
-    req.logout(() => {
-      res.json({ ok: true });
-    });
-  });
-
-  app.get("/api/auth/me", (req: Request, res: Response) => {
-    if (!req.isAuthenticated()) {
+  app.get("/api/auth/me", async (req: Request, res: Response) => {
+    const supabaseUser = (req as any).supabaseUser;
+    if (!supabaseUser) {
       res.status(401).json({ error: "Not authenticated" });
       return;
     }
-    const user = req.user as any;
-    const { password, ...safeUser } = user;
-    res.json(safeUser);
-  });
 
-  app.get("/api/auth/check-username/:username", async (req: Request, res: Response) => {
-    const username = req.params.username as string;
-    const existing = await storage.getUserByUsername(username);
-    res.json({ available: !existing });
+    let appUser = (req as any).appUser;
+    if (!appUser) {
+      const email = supabaseUser.email || "";
+      const name = supabaseUser.user_metadata?.full_name ||
+                   supabaseUser.user_metadata?.name ||
+                   supabaseUser.user_metadata?.preferred_username ||
+                   email.split("@")[0] || "citizen";
+      const avatar = supabaseUser.user_metadata?.avatar_url ||
+                     supabaseUser.user_metadata?.picture || "";
+
+      let username = name.toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 20);
+      const existing = await storage.getUserByUsername(username);
+      if (existing) {
+        username = `${username}_${Date.now().toString(36).slice(-4)}`;
+      }
+
+      appUser = await storage.createUser({
+        supabaseId: supabaseUser.id,
+        username,
+        displayName: name,
+        email,
+        avatar,
+      });
+      await storage.addLedgerEntry(appUser.id, 500, "Genesis Grant");
+    }
+
+    const { password, ...safeUser } = appUser;
+    res.json(safeUser);
   });
 
   app.get("/api/neighborhoods", rateLimit(60, 60000), async (_req: Request, res: Response) => {
@@ -180,7 +136,7 @@ export async function registerRoutes(
   });
 
   app.post("/api/neighborhoods/:id/join", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     await storage.joinNeighborhood(user.id, req.params.id as string);
     const updated = await storage.getUserById(user.id);
     const { password, ...safeUser } = updated!;
@@ -188,7 +144,7 @@ export async function registerRoutes(
   });
 
   app.post("/api/neighborhoods/:id/leave", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     await storage.leaveNeighborhood(user.id, req.params.id as string);
     const updated = await storage.getUserById(user.id);
     const { password, ...safeUser } = updated!;
@@ -206,11 +162,7 @@ export async function registerRoutes(
     }
 
     const postsData = await storage.getPosts(neighborhoodId);
-
-    let userId: number | undefined;
-    if (req.isAuthenticated()) {
-      userId = (req.user as any).id;
-    }
+    const userId = (req as any).appUser?.id;
 
     const postsWithLikes = await Promise.all(postsData.map(async (post) => {
       const liked = userId ? await storage.isPostLiked(post.id, userId) : false;
@@ -229,7 +181,7 @@ export async function registerRoutes(
         return;
       }
 
-      const user = req.user as any;
+      const user = (req as any).appUser;
       const safetyScore = await moderateContent(parsed.data.content);
 
       if (safetyScore < 0.3) {
@@ -246,7 +198,7 @@ export async function registerRoutes(
   });
 
   app.post("/api/posts/:id/like", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const postId = parseInt(req.params.id as string);
     const liked = await storage.likePost(postId, user.id);
 
@@ -261,7 +213,7 @@ export async function registerRoutes(
   });
 
   app.delete("/api/posts/:id", requireAuth, async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const postId = parseInt(req.params.id as string);
     const post = await storage.getPost(postId);
     if (!post || post.authorId !== user.id) {
@@ -273,7 +225,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/messages/partners", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const partners = await storage.getConversationPartners(user.id);
     const safePartners = partners.map(p => {
       const { password, ...safe } = p;
@@ -283,14 +235,14 @@ export async function registerRoutes(
   });
 
   app.get("/api/messages/:userId", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const otherId = parseInt(req.params.userId as string);
     const msgs = await storage.getDirectMessages(user.id, otherId);
     res.json(msgs);
   });
 
   app.post("/api/messages", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const parsed = insertDirectMessageSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.errors[0].message });
@@ -302,7 +254,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/notifications", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const notifs = await storage.getNotifications(user.id);
     const safe = notifs.map(n => {
       if (n.actor) {
@@ -315,13 +267,13 @@ export async function registerRoutes(
   });
 
   app.post("/api/notifications/read", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     await storage.markNotificationsRead(user.id);
     res.json({ ok: true });
   });
 
   app.get("/api/wallet", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const entries = await storage.getLedger(user.id);
     const freshUser = await storage.getUserById(user.id);
     res.json({ balance: freshUser?.balance || 0, entries });
@@ -333,7 +285,7 @@ export async function registerRoutes(
   });
 
   app.post("/api/bounties/:id/claim", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const bountyId = parseInt(req.params.id as string);
     const b = await storage.claimBounty(bountyId, user.id);
     if (!b) {
@@ -355,7 +307,7 @@ export async function registerRoutes(
   });
 
   app.patch("/api/users/me", requireAuth, async (req: Request, res: Response) => {
-    const user = req.user as any;
+    const user = (req as any).appUser;
     const { displayName, bio, interests } = req.body;
     const updated = await storage.updateUser(user.id, {
       ...(displayName && { displayName }),
