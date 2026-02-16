@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 
 const PROVIDERS = [
-  { id: "google" as const, label: "Google", icon: "G", bg: "bg-white text-black hover:bg-neutral-100" },
-  { id: "apple" as const, label: "Apple", icon: "", bg: "bg-black text-white border border-white/20 hover:bg-neutral-900" },
-  { id: "twitter" as const, label: "X", icon: "𝕏", bg: "bg-black text-white border border-white/20 hover:bg-neutral-900" },
-  { id: "discord" as const, label: "Discord", icon: "D", bg: "bg-[#5865F2] text-white hover:bg-[#4752C4]" },
+  { id: "google" as const, label: "Google", icon: "G", bg: "bg-white text-black hover:bg-neutral-100", comingSoon: false },
+  { id: "apple" as const, label: "Apple", icon: "", bg: "bg-black text-white border border-white/20", comingSoon: true },
+  { id: "twitter" as const, label: "X", icon: "𝕏", bg: "bg-black text-white border border-white/20", comingSoon: true },
+  { id: "discord" as const, label: "Discord", icon: "D", bg: "bg-[#5865F2]/60 text-white/70", comingSoon: true },
 ];
 
 const INTERESTS = [
@@ -65,15 +65,20 @@ export default function Onboarding() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: i * 0.1 }}
-              onClick={() => handleProvider(provider.id)}
-              disabled={loading !== null}
+              onClick={() => !provider.comingSoon && handleProvider(provider.id)}
+              disabled={loading !== null || provider.comingSoon}
               className={cn(
-                "w-full py-4 px-6 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all cursor-pointer disabled:opacity-50",
+                "w-full py-4 px-6 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all",
+                provider.comingSoon ? "opacity-40 cursor-not-allowed" : "cursor-pointer disabled:opacity-50",
                 provider.bg
               )}
             >
               <span className="text-xl font-bold w-6 text-center">{provider.icon}</span>
-              {loading === provider.id ? "Connecting..." : `Continue with ${provider.label}`}
+              {provider.comingSoon
+                ? `${provider.label} — Coming Soon`
+                : loading === provider.id
+                  ? "Connecting..."
+                  : `Continue with ${provider.label}`}
             </motion.button>
           ))}
         </motion.div>

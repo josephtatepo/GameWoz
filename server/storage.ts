@@ -53,7 +53,6 @@ export interface IStorage {
   claimBounty(bountyId: number, userId: number): Promise<Bounty | undefined>;
   updateBountyProgress(bountyId: number, progress: number): Promise<Bounty | undefined>;
 
-  seedData(): Promise<void>;
 }
 
 class DatabaseStorage implements IStorage {
@@ -309,45 +308,6 @@ class DatabaseStorage implements IStorage {
     return b;
   }
 
-  async seedData(): Promise<void> {
-    const existingHoods = await db.select().from(neighborhoods);
-    if (existingHoods.length > 0) return;
-
-    await db.insert(neighborhoods).values([
-      { id: "systems", name: "Systems Engineering", description: "Infrastructure, backend architecture, and distributed systems. The backbone of the new web.", icon: "🔌", cover: "/assets/server-room.jpg", memberCount: 12400, status: "active" },
-      { id: "voxel", name: "Voxel Architects", description: "Building the metaverse one cube at a time. Structure, form, and digital concrete.", icon: "🏗️", cover: "/assets/brutalist-arch.jpg", memberCount: 8200, status: "active" },
-      { id: "logic", name: "Logic Gates", description: "Algorithms, competitive programming, and pure logic. If it compiles, it is truth.", icon: "💾", cover: "/assets/code-matrix.jpg", memberCount: 15100, status: "active" },
-      { id: "pixel", name: "Pixel Art", description: "Low-res masterpieces and sprite work. Every pixel counts.", icon: "👾", cover: "", memberCount: 12400, status: "active" },
-      { id: "shader", name: "Shader Dev", description: "GLSL wizardry and math art. Rendering reality from equations.", icon: "💻", cover: "", memberCount: 8200, status: "active" },
-      { id: "cozy", name: "Cozy UI", description: "Soft interfaces and warm gradients. Design for comfort.", icon: "☕", cover: "", memberCount: 15100, status: "active" },
-    ]);
-
-    await db.insert(users).values([
-      { username: "sys_admin_01", password: "", displayName: "sys_admin_01", bio: "Root access granted. Infrastructure is my passion.", avatar: "/assets/circuit-board.jpg", role: "admin", balance: 5000, interests: ["systems", "logic"], joinedHoods: ["systems", "logic"] },
-      { username: "voxel_builder", password: "", displayName: "voxel_builder", bio: "Building digital architecture one block at a time.", avatar: "/assets/brutalist-arch.jpg", role: "citizen", balance: 3000, interests: ["voxel", "pixel"], joinedHoods: ["voxel", "pixel"] },
-      { username: "logic_gate_keeper", password: "", displayName: "logic_gate_keeper", bio: "Boolean is truth. Everything else is undefined.", avatar: "/assets/code-matrix.jpg", role: "citizen", balance: 8000, interests: ["logic", "systems"], joinedHoods: ["logic", "systems"] },
-    ]);
-
-    const allUsers = await db.select().from(users);
-    const sysAdmin = allUsers.find(u => u.username === "sys_admin_01");
-    const voxelBuilder = allUsers.find(u => u.username === "voxel_builder");
-    const logicKeeper = allUsers.find(u => u.username === "logic_gate_keeper");
-
-    if (sysAdmin && voxelBuilder && logicKeeper) {
-      await db.insert(posts).values([
-        { authorId: sysAdmin.id, neighborhoodId: "systems", content: "Deployed the new mesh network protocol. Latency dropped by 40%. The swarm intelligence is finally synchronizing correctly. [LOG_ID: 8472]", image: "/assets/server-room.jpg", likes: 420, replyCount: 23 },
-        { authorId: voxelBuilder.id, neighborhoodId: "voxel", content: "Optimizing the rendering pipeline for the new mega-structure. We're hitting polygon limits on the legacy clusters. Need advice on culling strategies.", likes: 128, replyCount: 45 },
-        { authorId: logicKeeper.id, neighborhoodId: "logic", content: "Just refactored the entire state machine. The new truth tables are cleaner than my apartment. 01101001 01100110.", image: "/assets/circuit-board.jpg", likes: 1024, replyCount: 64 },
-      ]);
-
-      await db.insert(bounties).values([
-        { title: "Curate the Cozy Corner", description: "Post 5 high-quality examples of cozy UI interfaces in the #CozyUI neighborhood.", reward: 500, difficulty: "Easy", status: "available", progress: 0, total: 5, expiresAt: "2d left" },
-        { title: "Bug Hunter: Beta", description: "Report 3 valid bugs in the new Isometric Engine preview build.", reward: 1500, difficulty: "Hard", status: "available", progress: 0, total: 3, expiresAt: "5d left" },
-        { title: "Community Greeter", description: "Welcome 10 new users in the Onboarding channel.", reward: 300, difficulty: "Easy", status: "completed", progress: 10, total: 10, expiresAt: "Completed" },
-        { title: "Shader Wizardry", description: "Create a shader that runs under 60fps on mobile and share the code.", reward: 2000, difficulty: "Expert", status: "available", progress: 0, total: 1, expiresAt: "1w left" },
-      ]);
-    }
-  }
 }
 
 export const storage = new DatabaseStorage();

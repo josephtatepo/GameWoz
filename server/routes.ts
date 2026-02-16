@@ -82,8 +82,6 @@ export async function registerRoutes(
     });
   });
 
-  await storage.seedData();
-
   app.get("/api/auth/me", async (req: Request, res: Response) => {
     const supabaseUser = (req as any).supabaseUser;
     if (!supabaseUser) {
