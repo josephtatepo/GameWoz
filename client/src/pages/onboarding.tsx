@@ -9,7 +9,7 @@ const PROVIDERS = [
   { id: "google" as const, label: "Google", icon: "G", bg: "bg-white text-black hover:bg-neutral-100", comingSoon: false },
   { id: "apple" as const, label: "Apple", icon: "", bg: "bg-black text-white border border-white/20", comingSoon: true },
   { id: "twitter" as const, label: "X", icon: "𝕏", bg: "bg-black text-white border border-white/20", comingSoon: true },
-  { id: "discord" as const, label: "Discord", icon: "D", bg: "bg-[#5865F2]/60 text-white/70", comingSoon: true },
+  { id: "discord" as const, label: "Discord", icon: "D", bg: "bg-[#5865F2] text-white hover:bg-[#4752C4]", comingSoon: false },
 ];
 
 const INTERESTS = [
