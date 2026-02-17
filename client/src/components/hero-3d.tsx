@@ -116,7 +116,18 @@ function VoxelG({ position, scale = 1 }: { position: [number, number, number], s
   );
 }
 
+function isWebGLAvailable() {
+  try {
+    const canvas = document.createElement("canvas");
+    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
 export function Hero3D() {
+  if (!isWebGLAvailable()) return null;
+
   return (
     <div className="w-full h-[600px] absolute inset-0 z-20 pointer-events-auto">
       <Canvas>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkles, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 
@@ -22,9 +22,16 @@ const INTERESTS = [
 ];
 
 export default function Onboarding() {
-  const { signInWithProvider, loginAsGuest, user } = useAuth();
+  const { signInWithProvider, signUpWithEmail, signInWithEmail, loginAsGuest, user } = useAuth();
   const [, setLocation] = useLocation();
   const [loading, setLoading] = useState<string | null>(null);
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [emailSuccess, setEmailSuccess] = useState("");
 
   if (user && !user.isGuest) {
     setLocation("/");
@@ -34,6 +41,37 @@ export default function Onboarding() {
   const handleProvider = async (provider: "google" | "apple" | "twitter" | "discord") => {
     setLoading(provider);
     await signInWithProvider(provider);
+  };
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailError("");
+    setEmailSuccess("");
+
+    if (!email || !password) {
+      setEmailError("Email and password are required.");
+      return;
+    }
+    if (password.length < 6) {
+      setEmailError("Password must be at least 6 characters.");
+      return;
+    }
+
+    setLoading("email");
+    if (isSignUp) {
+      const result = await signUpWithEmail(email, password);
+      if (result.error) {
+        setEmailError(result.error);
+      } else {
+        setEmailSuccess("Check your email for a confirmation link!");
+      }
+    } else {
+      const result = await signInWithEmail(email, password);
+      if (result.error) {
+        setEmailError(result.error);
+      }
+    }
+    setLoading(null);
   };
 
   return (
@@ -83,7 +121,98 @@ export default function Onboarding() {
           ))}
         </motion.div>
 
-        <div className="mt-8 flex items-center gap-4">
+        <div className="mt-6 flex items-center gap-4">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-xs font-mono text-muted-foreground">OR</span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+
+        <AnimatePresence mode="wait">
+          {!showEmailForm ? (
+            <motion.button
+              key="email-toggle"
+              data-testid="button-show-email-form"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowEmailForm(true)}
+              className="w-full mt-4 py-4 px-6 rounded-xl font-bold text-lg flex items-center justify-center gap-3 border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+            >
+              <Mail className="w-5 h-5" />
+              Continue with Email
+            </motion.button>
+          ) : (
+            <motion.form
+              key="email-form"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              onSubmit={handleEmailSubmit}
+              className="mt-4 space-y-3"
+            >
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  data-testid="input-email"
+                  type="email"
+                  placeholder="Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full py-3 pl-11 pr-4 rounded-xl bg-muted/30 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                />
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  data-testid="input-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password (min 6 characters)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full py-3 pl-11 pr-11 rounded-xl bg-muted/30 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                />
+                <button
+                  type="button"
+                  data-testid="button-toggle-password"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+
+              {emailError && (
+                <p data-testid="text-email-error" className="text-sm text-red-500 px-1">{emailError}</p>
+              )}
+              {emailSuccess && (
+                <p data-testid="text-email-success" className="text-sm text-green-500 px-1">{emailSuccess}</p>
+              )}
+
+              <button
+                data-testid="button-email-submit"
+                type="submit"
+                disabled={loading === "email"}
+                className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer disabled:opacity-50"
+              >
+                {loading === "email" ? "Processing..." : isSignUp ? "Create Account" : "Sign In"}
+              </button>
+
+              <p className="text-center text-sm text-muted-foreground">
+                {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+                <button
+                  type="button"
+                  data-testid="button-toggle-signup"
+                  onClick={() => { setIsSignUp(!isSignUp); setEmailError(""); setEmailSuccess(""); }}
+                  className="text-primary hover:underline cursor-pointer font-bold"
+                >
+                  {isSignUp ? "Sign In" : "Sign Up"}
+                </button>
+              </p>
+            </motion.form>
+          )}
+        </AnimatePresence>
+
+        <div className="mt-4 flex items-center gap-4">
           <div className="h-px flex-1 bg-border" />
           <span className="text-xs font-mono text-muted-foreground">OR</span>
           <div className="h-px flex-1 bg-border" />
@@ -92,7 +221,7 @@ export default function Onboarding() {
         <button
           data-testid="button-explore-guest"
           onClick={() => loginAsGuest()}
-          className="w-full mt-6 py-3 border border-border/50 rounded-xl font-bold text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all cursor-pointer"
+          className="w-full mt-4 py-3 border border-border/50 rounded-xl font-bold text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all cursor-pointer"
         >
           Explore as Guest
         </button>

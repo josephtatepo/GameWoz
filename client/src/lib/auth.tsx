@@ -24,6 +24,8 @@ type AuthState = {
   loading: boolean;
   session: Session | null;
   signInWithProvider: (provider: "google" | "apple" | "twitter" | "discord") => Promise<void>;
+  signUpWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
+  signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
   loginAsGuest: () => void;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -34,6 +36,8 @@ const AuthContext = createContext<AuthState>({
   loading: true,
   session: null,
   signInWithProvider: async () => {},
+  signUpWithEmail: async () => ({}),
+  signInWithEmail: async () => ({}),
   loginAsGuest: () => {},
   logout: () => {},
   refreshUser: async () => {},
@@ -106,6 +110,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const signUpWithEmail = async (email: string, password: string): Promise<{ error?: string }> => {
+    const sb = supabaseRef.current || await getSupabase();
+    const { error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    if (error) {
+      return { error: error.message };
+    }
+    return {};
+  };
+
+  const signInWithEmail = async (email: string, password: string): Promise<{ error?: string }> => {
+    const sb = supabaseRef.current || await getSupabase();
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      return { error: error.message };
+    }
+    return {};
+  };
+
   const loginAsGuest = () => {
     setUser({
       id: 0,
@@ -140,7 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, session, signInWithProvider, loginAsGuest, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, session, signInWithProvider, signUpWithEmail, signInWithEmail, loginAsGuest, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
