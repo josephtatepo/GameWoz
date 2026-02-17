@@ -52,6 +52,7 @@ export interface IStorage {
 
   getBounties(): Promise<Bounty[]>;
   getBounty(id: number): Promise<Bounty | undefined>;
+  createBounty(data: { title: string; description: string; reward: number; difficulty: string; total: number; expiresAt: string }): Promise<Bounty>;
   claimBounty(bountyId: number, userId: number): Promise<Bounty | undefined>;
   updateBountyProgress(bountyId: number, progress: number): Promise<Bounty | undefined>;
 
@@ -301,6 +302,18 @@ class DatabaseStorage implements IStorage {
 
   async getBounty(id: number): Promise<Bounty | undefined> {
     const [b] = await db.select().from(bounties).where(eq(bounties.id, id));
+    return b;
+  }
+
+  async createBounty(data: { title: string; description: string; reward: number; difficulty: string; total: number; expiresAt: string }): Promise<Bounty> {
+    const [b] = await db.insert(bounties).values({
+      title: data.title,
+      description: data.description,
+      reward: data.reward,
+      difficulty: data.difficulty,
+      total: data.total,
+      expiresAt: data.expiresAt,
+    }).returning();
     return b;
   }
 

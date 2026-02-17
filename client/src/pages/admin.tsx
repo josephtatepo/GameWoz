@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import {
   Shield, Users, Ban, Trash2, MessageSquare, BarChart3,
   Send, RefreshCw, UserX, UserCheck, ChevronDown, ChevronUp,
-  Megaphone, AlertTriangle
+  Megaphone, AlertTriangle, Zap, Gift
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -25,7 +25,7 @@ function StatsCard({ label, value, icon: Icon }: { label: string; value: number;
   );
 }
 
-function UserRow({ user, onBan, onUnban, onDelete }: { user: any; onBan: () => void; onUnban: () => void; onDelete: () => void }) {
+function UserRow({ user, onBan, onUnban, onDelete, onGrant }: { user: any; onBan: () => void; onUnban: () => void; onDelete: () => void; onGrant: (userId: number) => void }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -45,15 +45,18 @@ function UserRow({ user, onBan, onUnban, onDelete }: { user: any; onBan: () => v
           </div>
           <div className="text-xs text-muted-foreground font-mono">{user.email || "no email"}</div>
         </div>
-        <span className={cn(
-          "text-[10px] font-bold uppercase tracking-widest px-2 py-1 border",
-          user.role === "god" ? "border-yellow-500 text-yellow-500" :
-          user.role === "banned" ? "border-red-500 text-red-500" :
-          user.deleted ? "border-neutral-600 text-neutral-600" :
-          "border-border text-muted-foreground"
-        )}>
-          {user.deleted ? "DELETED" : user.role}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono text-muted-foreground">{(user.balance || 0).toLocaleString()} WB</span>
+          <span className={cn(
+            "text-[10px] font-bold uppercase tracking-widest px-2 py-1 border",
+            user.role === "god" ? "border-yellow-500 text-yellow-500" :
+            user.role === "banned" ? "border-red-500 text-red-500" :
+            user.deleted ? "border-neutral-600 text-neutral-600" :
+            "border-border text-muted-foreground"
+          )}>
+            {user.deleted ? "DELETED" : user.role}
+          </span>
+        </div>
         {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
       </div>
 
@@ -61,38 +64,49 @@ function UserRow({ user, onBan, onUnban, onDelete }: { user: any; onBan: () => v
         <div className="px-4 pb-4 space-y-3">
           <div className="grid grid-cols-2 gap-2 text-xs font-mono text-muted-foreground">
             <div>ID: {user.id}</div>
-            <div>Balance: {user.balance} WB</div>
+            <div>Balance: {(user.balance || 0).toLocaleString()} WB</div>
             <div>Hoods: {user.joinedHoods?.join(", ") || "none"}</div>
             <div>Joined: {new Date(user.createdAt).toLocaleDateString()}</div>
           </div>
-          {user.role !== "god" && !user.deleted && (
-            <div className="flex gap-2 pt-2">
-              {user.role === "banned" ? (
+          <div className="flex flex-wrap gap-2 pt-2">
+            {!user.deleted && (
+              <button
+                data-testid={`button-grant-${user.id}`}
+                onClick={(e) => { e.stopPropagation(); onGrant(user.id); }}
+                className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 hover:bg-yellow-500/20 transition-colors cursor-pointer"
+              >
+                <Gift className="w-3 h-3" /> Grant WozBucks
+              </button>
+            )}
+            {user.role !== "god" && !user.deleted && (
+              <>
+                {user.role === "banned" ? (
+                  <button
+                    data-testid={`button-unban-${user.id}`}
+                    onClick={(e) => { e.stopPropagation(); onUnban(); }}
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-green-500/10 border border-green-500/30 text-green-500 hover:bg-green-500/20 transition-colors cursor-pointer"
+                  >
+                    <UserCheck className="w-3 h-3" /> Unban
+                  </button>
+                ) : (
+                  <button
+                    data-testid={`button-ban-${user.id}`}
+                    onClick={(e) => { e.stopPropagation(); onBan(); }}
+                    className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500/20 transition-colors cursor-pointer"
+                  >
+                    <Ban className="w-3 h-3" /> Ban
+                  </button>
+                )}
                 <button
-                  data-testid={`button-unban-${user.id}`}
-                  onClick={(e) => { e.stopPropagation(); onUnban(); }}
-                  className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-green-500/10 border border-green-500/30 text-green-500 hover:bg-green-500/20 transition-colors cursor-pointer"
-                >
-                  <UserCheck className="w-3 h-3" /> Unban
-                </button>
-              ) : (
-                <button
-                  data-testid={`button-ban-${user.id}`}
-                  onClick={(e) => { e.stopPropagation(); onBan(); }}
+                  data-testid={`button-delete-${user.id}`}
+                  onClick={(e) => { e.stopPropagation(); onDelete(); }}
                   className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500/20 transition-colors cursor-pointer"
                 >
-                  <Ban className="w-3 h-3" /> Ban
+                  <Trash2 className="w-3 h-3" /> Delete
                 </button>
-              )}
-              <button
-                data-testid={`button-delete-${user.id}`}
-                onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-wider bg-red-500/10 border border-red-500/30 text-red-500 hover:bg-red-500/20 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-3 h-3" /> Delete
-              </button>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -105,6 +119,9 @@ export default function Admin() {
   const [activeTab, setActiveTab] = useState<"overview" | "users" | "pulse">("overview");
   const [pulseContent, setPulseContent] = useState("");
   const [confirmAction, setConfirmAction] = useState<{ type: string; userId: number; username: string } | null>(null);
+  const [grantModal, setGrantModal] = useState<{ userId: number; username: string } | null>(null);
+  const [grantAmount, setGrantAmount] = useState("100");
+  const [grantReason, setGrantReason] = useState("");
 
   if (!user || user.role !== "god") {
     setLocation("/");
@@ -167,6 +184,25 @@ export default function Admin() {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats"] });
       setConfirmAction(null);
+    },
+  });
+
+  const grantMutation = useMutation({
+    mutationFn: async ({ userId, amount, reason }: { userId: number; amount: string; reason: string }) => {
+      const res = await fetchWithAuth(`/api/admin/users/${userId}/grant`, {
+        method: "POST",
+        body: JSON.stringify({ amount, reason }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to grant");
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
+      setGrantModal(null);
+      setGrantAmount("100");
+      setGrantReason("");
     },
   });
 
@@ -245,6 +281,7 @@ export default function Admin() {
                   onBan={() => setConfirmAction({ type: "ban", userId: u.id, username: u.username })}
                   onUnban={() => unbanMutation.mutate(u.id)}
                   onDelete={() => setConfirmAction({ type: "delete", userId: u.id, username: u.username })}
+                  onGrant={(id) => setGrantModal({ userId: id, username: u.username })}
                 />
               ))}
               {(!allUsers || allUsers.length === 0) && (
@@ -276,6 +313,7 @@ export default function Admin() {
                   onBan={() => setConfirmAction({ type: "ban", userId: u.id, username: u.username })}
                   onUnban={() => unbanMutation.mutate(u.id)}
                   onDelete={() => setConfirmAction({ type: "delete", userId: u.id, username: u.username })}
+                  onGrant={(id) => setGrantModal({ userId: id, username: u.username })}
                 />
               ))
             )}
@@ -333,6 +371,53 @@ export default function Admin() {
           </div>
         )}
       </div>
+
+      {grantModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+          <div className="bg-background border border-border p-6 max-w-sm w-full mx-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="w-5 h-5 text-yellow-500" />
+              <h3 className="font-bold uppercase tracking-widest text-sm font-display">Grant WozBucks</h3>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              Grant WozBucks to <span className="font-bold text-foreground">@{grantModal.username}</span>
+            </p>
+            <input
+              data-testid="input-grant-amount"
+              type="number"
+              value={grantAmount}
+              onChange={(e) => setGrantAmount(e.target.value)}
+              placeholder="Amount"
+              className="w-full p-3 bg-muted/20 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 font-mono text-sm mb-3"
+            />
+            <input
+              data-testid="input-grant-reason"
+              type="text"
+              value={grantReason}
+              onChange={(e) => setGrantReason(e.target.value)}
+              placeholder="Reason (optional)"
+              className="w-full p-3 bg-muted/20 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 font-mono text-sm mb-4"
+            />
+            <div className="flex gap-3">
+              <button
+                data-testid="button-confirm-grant"
+                onClick={() => grantMutation.mutate({ userId: grantModal.userId, amount: grantAmount, reason: grantReason })}
+                disabled={!grantAmount || parseInt(grantAmount) < 1 || grantMutation.isPending}
+                className="flex-1 py-2 bg-yellow-500 text-black font-bold uppercase tracking-widest text-xs hover:bg-yellow-400 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {grantMutation.isPending ? "Granting..." : `Grant ${parseInt(grantAmount || "0").toLocaleString()} WB`}
+              </button>
+              <button
+                data-testid="button-cancel-grant"
+                onClick={() => setGrantModal(null)}
+                className="flex-1 py-2 border border-border font-bold uppercase tracking-widest text-xs hover:bg-muted/30 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirmAction && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">

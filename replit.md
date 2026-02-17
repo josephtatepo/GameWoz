@@ -4,6 +4,15 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Feb 17, 2026**: WozBucks economy system made functional
+  - God user (kaisan786oioioi@gmail.com) gets 999,999,999 WozBucks (infinite), auto-topped up on each login
+  - Earn WozBucks: +10 per post, +5 when your post is liked, +2 for liking posts, +500 genesis grant on signup
+  - Spend WozBucks: Create bounties (costs reward amount from wallet), tip other users
+  - Tipping system: Visit any user profile to tip them WozBucks (1-10,000 range)
+  - Create bounties: Any user can post bounties funded from their wallet
+  - Admin grant: God can grant WozBucks to any user from admin panel
+  - 5 starter bounties seeded (Welcome Builders, Community Guide, Report Bugs, Build Bot, Daily Poster)
+  - Bounty completion rewards the assigned user automatically
 - **Feb 17, 2026**: User profiles, handles, and image uploads
   - Added `handle` field to users (unique, auto-assigned from username on signup, editable)
   - Added `coverPhoto` field to users for profile cover images

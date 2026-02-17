@@ -1,13 +1,21 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Zap, Calendar, Hexagon, Heart, MessageSquare, ArrowLeft } from "lucide-react";
+import { Zap, Calendar, Hexagon, Heart, MessageSquare, ArrowLeft, Gift } from "lucide-react";
 import { Link, useRoute } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { fetchWithAuth } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { queryClient } from "@/lib/queryClient";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function UserProfile() {
   const [, params] = useRoute("/users/:id");
   const userId = params?.id;
+  const { user: currentUser } = useAuth();
+  const { toast } = useToast();
+  const [showTip, setShowTip] = useState(false);
+  const [tipAmount, setTipAmount] = useState("10");
 
   const { data: profileUser, isLoading } = useQuery({
     queryKey: ["/api/users", userId],
@@ -29,7 +37,31 @@ export default function UserProfile() {
     enabled: !!userId,
   });
 
+  const tipMutation = useMutation({
+    mutationFn: async (amount: number) => {
+      const res = await fetchWithAuth(`/api/users/${userId}/tip`, {
+        method: "POST",
+        body: JSON.stringify({ amount }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to tip");
+      }
+    },
+    onSuccess: () => {
+      toast({ title: "Tip sent!", description: `You tipped ${tipAmount} WozBucks` });
+      setShowTip(false);
+      setTipAmount("10");
+      queryClient.invalidateQueries({ queryKey: ["/api/users", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Tip failed", description: err.message, variant: "destructive" });
+    },
+  });
+
   const posts = userPosts || [];
+  const canTip = currentUser && !currentUser.isGuest && currentUser.id !== parseInt(userId || "0");
 
   const timeAgo = (date: string) => {
     const now = new Date();
@@ -107,6 +139,62 @@ export default function UserProfile() {
       </div>
 
       <div className="px-6 pb-20">
+        {canTip && (
+          <div className="mb-6">
+            {showTip ? (
+              <div className="flex items-center gap-3 p-4 rounded-2xl border border-primary/30 bg-primary/5">
+                <Zap className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex items-center gap-2 flex-1">
+                  {[10, 25, 50, 100].map((amt) => (
+                    <button
+                      key={amt}
+                      data-testid={`button-tip-${amt}`}
+                      onClick={() => setTipAmount(String(amt))}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-colors cursor-pointer ${
+                        tipAmount === String(amt) ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"
+                      }`}
+                    >
+                      {amt}
+                    </button>
+                  ))}
+                  <input
+                    data-testid="input-tip-custom"
+                    type="number"
+                    value={tipAmount}
+                    onChange={(e) => setTipAmount(e.target.value)}
+                    className="w-20 px-2 py-1.5 text-xs font-mono bg-muted/30 border border-border rounded-lg focus:outline-none focus:border-primary"
+                    min="1"
+                    max="10000"
+                  />
+                </div>
+                <button
+                  data-testid="button-send-tip"
+                  onClick={() => tipMutation.mutate(parseInt(tipAmount))}
+                  disabled={!tipAmount || parseInt(tipAmount) < 1 || tipMutation.isPending}
+                  className="px-4 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:bg-primary/90 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {tipMutation.isPending ? "..." : "Send"}
+                </button>
+                <button
+                  onClick={() => setShowTip(false)}
+                  className="px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                data-testid="button-tip-user"
+                onClick={() => setShowTip(true)}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 transition-colors cursor-pointer text-sm font-bold"
+              >
+                <Gift className="w-4 h-4" />
+                Tip WozBucks
+              </button>
+            )}
+          </div>
+        )}
+
         <p className="text-muted-foreground mb-8 max-w-lg leading-relaxed">
           {profileUser.bio || "No bio yet."}
         </p>

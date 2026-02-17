@@ -129,7 +129,8 @@ export async function registerRoutes(
       await storage.addLedgerEntry(appUser.id, 500, "Genesis Grant");
 
       if (email.toLowerCase() === GOD_EMAIL) {
-        appUser = (await storage.updateUser(appUser.id, { role: "god", displayName: "Kaisan" }))!;
+        appUser = (await storage.updateUser(appUser.id, { role: "god", displayName: "Kaisan", balance: 999999999 }))!;
+        await storage.addLedgerEntry(appUser.id, 999999499, "God Mode - Infinite WozBucks");
       }
 
       const defaultHood = await storage.getNeighborhood(DEFAULT_HOOD);
@@ -138,8 +139,10 @@ export async function registerRoutes(
       }
       appUser = (await storage.getUserById(appUser.id))!;
     } else {
-      if (appUser.email?.toLowerCase() === GOD_EMAIL && appUser.role !== "god") {
-        appUser = (await storage.updateUser(appUser.id, { role: "god" }))!;
+      if (appUser.email?.toLowerCase() === GOD_EMAIL) {
+        if (appUser.role !== "god" || appUser.balance < 999999999) {
+          appUser = (await storage.updateUser(appUser.id, { role: "god", balance: 999999999 }))!;
+        }
       }
     }
 
@@ -237,6 +240,7 @@ export async function registerRoutes(
       }
 
       const post = await storage.createPost(user.id, parsed.data, safetyScore);
+      await storage.addLedgerEntry(user.id, 10, "Posted in neighborhood");
       res.status(201).json(post);
     } catch (error) {
       console.error("Post creation error:", error);
@@ -253,6 +257,8 @@ export async function registerRoutes(
       const post = await storage.getPost(postId);
       if (post && post.authorId !== user.id) {
         await storage.createNotification(post.authorId, "tip", `acknowledged your post`, user.id);
+        await storage.addLedgerEntry(post.authorId, 5, "Your post was liked");
+        await storage.addLedgerEntry(user.id, 2, "Liked a post");
       }
     }
 
@@ -331,6 +337,31 @@ export async function registerRoutes(
     res.json(b);
   });
 
+  app.post("/api/bounties", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const { title, description, reward, difficulty, total, expiresAt } = req.body;
+    if (!title || !description || !reward || !difficulty || !total) {
+      res.status(400).json({ error: "Missing required fields" });
+      return;
+    }
+    const rewardNum = parseInt(reward);
+    if (rewardNum < 10 || rewardNum > 100000) {
+      res.status(400).json({ error: "Reward must be between 10 and 100,000 WozBucks" });
+      return;
+    }
+    const freshUser = await storage.getUserById(user.id);
+    if (!freshUser || freshUser.balance < rewardNum) {
+      res.status(400).json({ error: "Not enough WozBucks to fund this bounty" });
+      return;
+    }
+    await storage.addLedgerEntry(user.id, -rewardNum, `Funded bounty: ${title}`);
+    const b = await storage.createBounty({
+      title, description, reward: rewardNum, difficulty,
+      total: parseInt(total), expiresAt: expiresAt || "No expiry",
+    });
+    res.status(201).json(b);
+  });
+
   app.post("/api/bounties/:id/claim", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
     const user = (req as any).appUser;
     const bountyId = parseInt(req.params.id as string);
@@ -340,6 +371,36 @@ export async function registerRoutes(
       return;
     }
     res.json(b);
+  });
+
+  app.post("/api/users/:id/tip", requireAuth, rateLimit(10, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const targetId = parseInt(req.params.id as string);
+    const { amount } = req.body;
+    const tipAmount = parseInt(amount);
+
+    if (!tipAmount || tipAmount < 1 || tipAmount > 10000) {
+      res.status(400).json({ error: "Tip amount must be between 1 and 10,000" });
+      return;
+    }
+    if (targetId === user.id) {
+      res.status(400).json({ error: "Cannot tip yourself" });
+      return;
+    }
+    const freshUser = await storage.getUserById(user.id);
+    if (!freshUser || freshUser.balance < tipAmount) {
+      res.status(400).json({ error: "Not enough WozBucks" });
+      return;
+    }
+    const target = await storage.getUserById(targetId);
+    if (!target) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    await storage.addLedgerEntry(user.id, -tipAmount, `Tipped @${target.handle || target.username}`);
+    await storage.addLedgerEntry(targetId, tipAmount, `Tip from @${freshUser.handle || freshUser.username}`);
+    await storage.createNotification(targetId, "tip", `tipped you ${tipAmount} WozBucks`, user.id);
+    res.json({ ok: true });
   });
 
   app.get("/api/users/:id", rateLimit(60, 60000), async (req: Request, res: Response) => {
@@ -446,6 +507,25 @@ export async function registerRoutes(
       return;
     }
     const { password, ...safeUser } = updated;
+    res.json(safeUser);
+  });
+
+  app.post("/api/admin/users/:id/grant", requireAuth, requireGod, async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.id as string);
+    const { amount, reason } = req.body;
+    const grantAmount = parseInt(amount);
+    if (!grantAmount || grantAmount < 1 || grantAmount > 1000000) {
+      res.status(400).json({ error: "Amount must be between 1 and 1,000,000" });
+      return;
+    }
+    const target = await storage.getUserById(userId);
+    if (!target) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    await storage.addLedgerEntry(userId, grantAmount, reason || `Admin grant from Kaisan`);
+    const updated = await storage.getUserById(userId);
+    const { password, ...safeUser } = updated!;
     res.json(safeUser);
   });
 

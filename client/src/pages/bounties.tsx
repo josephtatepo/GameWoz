@@ -1,19 +1,48 @@
 import { Layout } from "@/components/layout";
-import { Crosshair, CheckCircle2, Clock, Trophy, ArrowRight, Star, Users } from "lucide-react";
+import { Crosshair, CheckCircle2, Clock, Trophy, ArrowRight, Star, Users, Plus, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
 import { fetchWithAuth } from "@/lib/api";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Bounties() {
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [showCreate, setShowCreate] = useState(false);
+  const [newBounty, setNewBounty] = useState({ title: "", description: "", reward: "100", difficulty: "Easy", total: "1", expiresAt: "" });
 
   const { data: bounties, isLoading } = useQuery({
     queryKey: ["/api/bounties"],
     queryFn: async () => {
       const res = await fetch("/api/bounties");
       return res.json();
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: typeof newBounty) => {
+      const res = await fetchWithAuth("/api/bounties", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to create bounty");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bounties"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      setShowCreate(false);
+      setNewBounty({ title: "", description: "", reward: "100", difficulty: "Easy", total: "1", expiresAt: "" });
+      toast({ title: "Bounty created!", description: "Your bounty is now live on the board." });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Failed", description: err.message, variant: "destructive" });
     },
   });
 
@@ -44,13 +73,106 @@ export default function Bounties() {
   return (
     <Layout>
       <header className="sticky top-0 z-40 bg-background/30 backdrop-blur-[30px] shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] border-b border-border/50 p-4">
-        <h2 data-testid="text-bounty-title" className="text-xl font-bold font-display flex items-center gap-2">
-          <Crosshair className="w-5 h-5 text-primary" />
-          Bounty Board
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 data-testid="text-bounty-title" className="text-xl font-bold font-display flex items-center gap-2">
+            <Crosshair className="w-5 h-5 text-primary" />
+            Bounty Board
+          </h2>
+          {user && !user.isGuest && (
+            <button
+              data-testid="button-create-bounty"
+              onClick={() => setShowCreate(!showCreate)}
+              className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors cursor-pointer"
+            >
+              <Plus className="w-3 h-3" />
+              Post Bounty
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="p-4 space-y-6 pb-20">
+        {showCreate && (
+          <div className="glass-panel p-6 rounded-2xl border border-primary/20 space-y-4">
+            <h3 className="text-sm font-bold uppercase tracking-widest font-display flex items-center gap-2">
+              <Zap className="w-4 h-4 text-primary" />
+              Create Bounty
+            </h3>
+            <input
+              data-testid="input-bounty-title"
+              type="text"
+              value={newBounty.title}
+              onChange={(e) => setNewBounty({ ...newBounty, title: e.target.value })}
+              placeholder="Bounty title..."
+              className="w-full p-3 bg-muted/20 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 text-sm"
+            />
+            <textarea
+              data-testid="input-bounty-description"
+              value={newBounty.description}
+              onChange={(e) => setNewBounty({ ...newBounty, description: e.target.value })}
+              placeholder="Describe what needs to be done..."
+              className="w-full p-3 bg-muted/20 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 text-sm resize-none h-24"
+            />
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs text-muted-foreground font-bold mb-1 block">Reward (WB)</label>
+                <input
+                  data-testid="input-bounty-reward"
+                  type="number"
+                  value={newBounty.reward}
+                  onChange={(e) => setNewBounty({ ...newBounty, reward: e.target.value })}
+                  className="w-full p-2 bg-muted/20 border border-border rounded-lg text-sm font-mono focus:outline-none focus:border-primary/50"
+                  min="10"
+                  max="100000"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground font-bold mb-1 block">Difficulty</label>
+                <select
+                  data-testid="select-bounty-difficulty"
+                  value={newBounty.difficulty}
+                  onChange={(e) => setNewBounty({ ...newBounty, difficulty: e.target.value })}
+                  className="w-full p-2 bg-muted/20 border border-border rounded-lg text-sm focus:outline-none focus:border-primary/50"
+                >
+                  <option value="Easy">Easy</option>
+                  <option value="Hard">Hard</option>
+                  <option value="Expert">Expert</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground font-bold mb-1 block">Steps</label>
+                <input
+                  data-testid="input-bounty-total"
+                  type="number"
+                  value={newBounty.total}
+                  onChange={(e) => setNewBounty({ ...newBounty, total: e.target.value })}
+                  className="w-full p-2 bg-muted/20 border border-border rounded-lg text-sm font-mono focus:outline-none focus:border-primary/50"
+                  min="1"
+                  max="100"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-muted-foreground font-mono">Cost: {parseInt(newBounty.reward || "0").toLocaleString()} WB from your wallet</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowCreate(false)}
+                  className="px-4 py-2 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  data-testid="button-submit-bounty"
+                  onClick={() => createMutation.mutate(newBounty)}
+                  disabled={!newBounty.title || !newBounty.description || createMutation.isPending}
+                  className="px-4 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:bg-primary/90 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {createMutation.isPending ? "Creating..." : "Post Bounty"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {activeBounty && (
           <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group border-primary/20">
             <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-transparent pointer-events-none" />
