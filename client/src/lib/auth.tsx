@@ -114,13 +114,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signUpWithEmail = async (email: string, password: string): Promise<{ error?: string }> => {
     const sb = supabaseRef.current || await getSupabase();
-    const { error } = await sb.auth.signUp({
+    const { data, error } = await sb.auth.signUp({
       email,
       password,
       options: { emailRedirectTo: window.location.origin },
     });
     if (error) {
       return { error: error.message };
+    }
+    if (data?.session?.access_token) {
+      setSession(data.session);
+      await fetchAppUser(data.session.access_token);
     }
     return {};
   };
