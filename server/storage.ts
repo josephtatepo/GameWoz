@@ -2,10 +2,10 @@ import { db } from "./db";
 import { eq, desc, and, or, sql, ne } from "drizzle-orm";
 import {
   users, neighborhoods, posts, postLikes, directMessages,
-  notifications, ledger, bounties,
+  notifications, ledger, bounties, pulseMessages,
   type User, type Post,
   type Neighborhood, type DirectMessage, type Notification,
-  type LedgerEntry, type Bounty, type PostLike,
+  type LedgerEntry, type Bounty, type PostLike, type PulseMessage,
 } from "@shared/schema";
 
 type CreateUserInput = {
@@ -53,6 +53,14 @@ export interface IStorage {
   claimBounty(bountyId: number, userId: number): Promise<Bounty | undefined>;
   updateBountyProgress(bountyId: number, progress: number): Promise<Bounty | undefined>;
 
+  getAllUsers(): Promise<User[]>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  banUser(userId: number): Promise<User | undefined>;
+  unbanUser(userId: number): Promise<User | undefined>;
+  deleteUserAdmin(userId: number): Promise<void>;
+
+  createPulseMessage(senderId: number, senderName: string, content: string): Promise<PulseMessage>;
+  getPulseMessages(limit?: number): Promise<PulseMessage[]>;
 }
 
 class DatabaseStorage implements IStorage {
@@ -306,6 +314,38 @@ class DatabaseStorage implements IStorage {
       await this.addLedgerEntry(bounty.assignedUserId, bounty.reward, `Bounty completed: ${bounty.title}`);
     }
     return b;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async banUser(userId: number): Promise<User | undefined> {
+    const [user] = await db.update(users).set({ role: "banned" }).where(eq(users.id, userId)).returning();
+    return user;
+  }
+
+  async unbanUser(userId: number): Promise<User | undefined> {
+    const [user] = await db.update(users).set({ role: "citizen" }).where(eq(users.id, userId)).returning();
+    return user;
+  }
+
+  async deleteUserAdmin(userId: number): Promise<void> {
+    await db.update(users).set({ deleted: true }).where(eq(users.id, userId));
+  }
+
+  async createPulseMessage(senderId: number, senderName: string, content: string): Promise<PulseMessage> {
+    const [msg] = await db.insert(pulseMessages).values({ senderId, senderName, content }).returning();
+    return msg;
+  }
+
+  async getPulseMessages(limit = 50): Promise<PulseMessage[]> {
+    return db.select().from(pulseMessages).orderBy(desc(pulseMessages.createdAt)).limit(limit);
   }
 
 }

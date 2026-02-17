@@ -20,6 +20,7 @@ import Messages from "@/pages/messages";
 
 import Settings from "@/pages/settings";
 import Videos from "@/pages/videos";
+import Admin from "@/pages/admin";
 
 function Router() {
   return (
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/notifications" component={Notifications} />
       <Route path="/videos" component={Videos} />
       <Route path="/settings" component={Settings} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );

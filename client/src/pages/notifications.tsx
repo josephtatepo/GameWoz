@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Zap, UserPlus, Star, Bell, MessageSquare } from "lucide-react";
+import { Heart, Zap, UserPlus, Star, Bell, MessageSquare, Megaphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -20,6 +20,15 @@ export default function Notifications() {
       return res.json();
     },
     enabled: !!user && !user.isGuest,
+  });
+
+  const { data: pulseMessages } = useQuery({
+    queryKey: ["/api/pulse"],
+    queryFn: async () => {
+      const res = await fetch("/api/pulse");
+      if (!res.ok) return [];
+      return res.json();
+    },
   });
 
   const markReadMutation = useMutation({
@@ -84,7 +93,7 @@ export default function Notifications() {
         </div>
 
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {["all", "reply", "tip", "system", "follow"].map((type) => (
+          {["all", "broadcasts", "reply", "tip", "system", "follow"].map((type) => (
             <button
               key={type}
               onClick={() => setFilter(type)}
@@ -95,18 +104,41 @@ export default function Notifications() {
                   : "bg-background/50 border-border hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
-              {type === "all" ? "All Activity" : type + "s"}
+              {type === "all" ? "All Activity" : type === "broadcasts" ? "Broadcasts" : type + "s"}
             </button>
           ))}
         </div>
       </header>
 
       <div className="divide-y divide-border/50 pb-20">
-        {isLoading ? (
+        {(filter === "all" || filter === "broadcasts") && (pulseMessages || []).length > 0 && (
+          <>
+            {(pulseMessages || []).map((msg: any) => (
+              <div key={`pulse-${msg.id}`} data-testid={`card-pulse-${msg.id}`} className="p-4 flex gap-4 bg-yellow-500/5 hover:bg-yellow-500/10 transition-colors">
+                <div className="relative shrink-0">
+                  <div className="w-10 h-10 bg-yellow-500/20 border border-yellow-500/30 flex items-center justify-center">
+                    <Megaphone className="w-5 h-5 text-yellow-500" />
+                  </div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm leading-snug">
+                    <span data-testid={`text-pulse-sender-${msg.id}`} className="font-bold text-yellow-500 mr-1">{msg.senderName}</span>
+                    <span data-testid={`text-pulse-content-${msg.id}`} className="text-muted-foreground">{msg.content}</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-1.5 font-medium">
+                    {timeAgo(msg.createdAt)}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+
+        {filter !== "broadcasts" && isLoading ? (
           <div className="p-12 text-center text-muted-foreground font-mono text-sm animate-pulse">
             [SCANNING FREQUENCIES...]
           </div>
-        ) : filteredNotifs.length > 0 ? (
+        ) : filter !== "broadcasts" && filteredNotifs.length > 0 ? (
           filteredNotifs.map((notif: any) => (
             <div 
               key={notif.id} 
@@ -144,12 +176,17 @@ export default function Notifications() {
               {!notif.read && <div className="w-2 h-2 rounded-full bg-primary self-center shrink-0" />}
             </div>
           ))
-        ) : (
+        ) : filter !== "broadcasts" ? (
           <div className="p-12 text-center text-muted-foreground">
             <Bell className="w-8 h-8 mx-auto mb-3 opacity-20" />
             <p className="text-sm">No signals found on this frequency.</p>
           </div>
-        )}
+        ) : (pulseMessages || []).length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground">
+            <Megaphone className="w-8 h-8 mx-auto mb-3 opacity-20" />
+            <p className="text-sm">No broadcasts yet.</p>
+          </div>
+        ) : null}
       </div>
     </Layout>
   );

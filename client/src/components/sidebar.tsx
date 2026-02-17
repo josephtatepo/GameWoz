@@ -1,11 +1,13 @@
 import { Link, useLocation } from "wouter";
-import { Home, Compass, User, Zap, Plus, Bell, Play, Settings, Map, Crosshair, MessageSquare } from "lucide-react";
+import { Home, Compass, User, Zap, Plus, Bell, Play, Settings, Map, Crosshair, MessageSquare, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
+import { useAuth } from "@/lib/auth";
 
 export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
   const [location] = useLocation();
+  const { user } = useAuth();
 
   const navItems = [
     { icon: Home, label: "Home", href: "/" },
@@ -17,6 +19,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Zap, label: "Wallet", href: "/wallet" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
+    ...(user?.role === "god" ? [{ icon: Shield, label: "Admin", href: "/admin" }] : []),
   ];
 
   return (

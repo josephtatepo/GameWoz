@@ -7,6 +7,8 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.SUPABASE_URL!;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY!;
+const GOD_EMAIL = "kaisan786oioioi@gmail.com";
+const DEFAULT_HOOD = "gamewoz-fans";
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
@@ -69,6 +71,15 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+function requireGod(req: Request, res: Response, next: NextFunction) {
+  const user = (req as any).appUser;
+  if (!user || user.role !== "god") {
+    res.status(403).json({ error: "Forbidden" });
+    return;
+  }
+  next();
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -113,6 +124,20 @@ export async function registerRoutes(
         avatar,
       });
       await storage.addLedgerEntry(appUser.id, 500, "Genesis Grant");
+
+      if (email.toLowerCase() === GOD_EMAIL) {
+        appUser = (await storage.updateUser(appUser.id, { role: "god", displayName: "Kaisan" }))!;
+      }
+
+      const defaultHood = await storage.getNeighborhood(DEFAULT_HOOD);
+      if (defaultHood) {
+        await storage.joinNeighborhood(appUser.id, DEFAULT_HOOD);
+      }
+      appUser = (await storage.getUserById(appUser.id))!;
+    } else {
+      if (appUser.email?.toLowerCase() === GOD_EMAIL && appUser.role !== "god") {
+        appUser = (await storage.updateUser(appUser.id, { role: "god" }))!;
+      }
     }
 
     const { password, ...safeUser } = appUser;
@@ -214,7 +239,7 @@ export async function registerRoutes(
     const user = (req as any).appUser;
     const postId = parseInt(req.params.id as string);
     const post = await storage.getPost(postId);
-    if (!post || post.authorId !== user.id) {
+    if (!post || (post.authorId !== user.id && user.role !== "god")) {
       res.status(403).json({ error: "Not authorized" });
       return;
     }
@@ -318,6 +343,105 @@ export async function registerRoutes(
     }
     const { password, ...safeUser } = updated;
     res.json(safeUser);
+  });
+
+  app.get("/api/admin/users", requireAuth, requireGod, async (_req: Request, res: Response) => {
+    const allUsers = await storage.getAllUsers();
+    const safe = allUsers.map(u => {
+      const { password, ...rest } = u;
+      return rest;
+    });
+    res.json(safe);
+  });
+
+  app.post("/api/admin/users/:id/ban", requireAuth, requireGod, async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.id as string);
+    const target = await storage.getUserById(userId);
+    if (!target) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    if (target.role === "god") {
+      res.status(403).json({ error: "Cannot ban a god user" });
+      return;
+    }
+    const updated = await storage.banUser(userId);
+    res.json(updated);
+  });
+
+  app.post("/api/admin/users/:id/unban", requireAuth, requireGod, async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.id as string);
+    const updated = await storage.unbanUser(userId);
+    if (!updated) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    res.json(updated);
+  });
+
+  app.delete("/api/admin/users/:id", requireAuth, requireGod, async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.id as string);
+    const target = await storage.getUserById(userId);
+    if (!target) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    if (target.role === "god") {
+      res.status(403).json({ error: "Cannot delete a god user" });
+      return;
+    }
+    await storage.deleteUserAdmin(userId);
+    res.json({ ok: true });
+  });
+
+  app.patch("/api/admin/users/:id", requireAuth, requireGod, async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.id as string);
+    const { displayName, bio, role } = req.body;
+    const updates: any = {};
+    if (displayName !== undefined) updates.displayName = displayName;
+    if (bio !== undefined) updates.bio = bio;
+    if (role !== undefined) updates.role = role;
+    const updated = await storage.updateUser(userId, updates);
+    if (!updated) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    const { password, ...safeUser } = updated;
+    res.json(safeUser);
+  });
+
+  app.post("/api/admin/pulse", requireAuth, requireGod, async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const { content } = req.body;
+    if (!content || typeof content !== "string" || content.trim().length === 0) {
+      res.status(400).json({ error: "Content is required" });
+      return;
+    }
+    const msg = await storage.createPulseMessage(user.id, "Kaisan", content.trim());
+    res.status(201).json(msg);
+  });
+
+  app.get("/api/pulse", rateLimit(60, 60000), async (_req: Request, res: Response) => {
+    const messages = await storage.getPulseMessages();
+    res.json(messages);
+  });
+
+  app.delete("/api/admin/posts/:id", requireAuth, requireGod, async (req: Request, res: Response) => {
+    const postId = parseInt(req.params.id as string);
+    await storage.deletePost(postId);
+    res.json({ ok: true });
+  });
+
+  app.get("/api/admin/stats", requireAuth, requireGod, async (_req: Request, res: Response) => {
+    const allUsers = await storage.getAllUsers();
+    const allPosts = await storage.getPosts(undefined, 9999);
+    const hoods = await storage.getNeighborhoods();
+    res.json({
+      totalUsers: allUsers.filter(u => !u.deleted).length,
+      totalPosts: allPosts.length,
+      totalNeighborhoods: hoods.length,
+      bannedUsers: allUsers.filter(u => u.role === "banned").length,
+    });
   });
 
   return httpServer;

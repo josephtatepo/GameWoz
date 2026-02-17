@@ -1,11 +1,12 @@
 import { Link, useLocation } from "wouter";
 import { 
   Home, Map, User, Plus, MessageSquare, 
-  Menu, Play, Bell, Zap, Sliders, Settings, Crosshair, X, Grid
+  Menu, Play, Bell, Zap, Sliders, Settings, Crosshair, X, Grid, Shield
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
+import { useAuth } from "@/lib/auth";
 import {
   Drawer,
   DrawerClose,
@@ -19,6 +20,7 @@ import { useState } from "react";
 export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
 
   const mainNavItems = [
     { icon: Home, label: "Home", href: "/" },
@@ -37,6 +39,7 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Zap, label: "Wallet", href: "/wallet" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
+    ...(user?.role === "god" ? [{ icon: Shield, label: "Admin", href: "/admin" }] : []),
   ];
 
   return (

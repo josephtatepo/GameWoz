@@ -4,6 +4,15 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Feb 17, 2026**: Admin system and god permissions
+  - God role for kaisan786oioioi@gmail.com (auto-assigned on first login)
+  - Admin Panel at /admin (god-only access) with user management, ban/unban/delete, stats
+  - Pulse broadcast system: god user sends global messages as "Kaisan" visible in Pulse tab
+  - Default neighborhood: "GameWoz Fans" (id: gamewoz-fans) - all new users auto-join
+  - All old neighborhoods deleted; gamewoz-fans is the only neighborhood
+  - God can delete any post, edit any user via admin API
+  - Email/password auth added alongside OAuth
+  - WebGL check added to hero-3d.tsx to prevent crashes
 - **Feb 16, 2026**: Migrated to Supabase
   - Database: Supabase PostgreSQL via connection pooler (replaces Replit built-in)
   - Auth: Supabase OAuth with social login (Google, Apple, X/Twitter, Discord)
@@ -44,16 +53,18 @@ GameWoz is a brutalist-styled social network for builders featuring neighborhood
 - `client/src/pages/` - All page components
 
 ### Database Models
-- users (with supabaseId UUID field), neighborhoods, posts, postLikes, directMessages, notifications, ledger, bounties
+- users (with supabaseId UUID field, role: citizen/god/banned), neighborhoods, posts, postLikes, directMessages, notifications, ledger, bounties, pulseMessages
 
 ### API Endpoints
-- Auth: me (auto-creates user from JWT), check-username, config (Supabase URL/key)
+- Auth: me (auto-creates user from JWT, auto-joins gamewoz-fans, auto-assigns god role), config (Supabase URL/key)
 - Neighborhoods: list, get, join, leave
-- Posts: list (with hood/user filter), create (AI moderated), like, delete (soft)
+- Posts: list (with hood/user filter), create (AI moderated), like, delete (soft, god can delete any)
 - Messages: partners, thread, send
 - Notifications: list, mark read
 - Wallet: balance + ledger
 - Bounties: list, claim
+- Pulse: list global broadcast messages
+- Admin (god-only): list users, ban/unban/delete user, edit user, send pulse broadcast, get stats, delete any post
 
 ### Environment Variables
 - `SUPABASE_URL` - Supabase project URL
@@ -63,9 +74,13 @@ GameWoz is a brutalist-styled social network for builders featuring neighborhood
 ### Features
 - Brutalist/dark UI design with font-display headings
 - Guest browsing mode (read-only)
-- Social OAuth login (Google, Apple, X/Twitter, Discord)
+- Social OAuth login (Google, Discord active; Apple, X/Twitter coming soon)
+- Email/password authentication
 - WozBucks economy with genesis grant (500 on signup)
-- Seed data: 3 demo users, 6 neighborhoods, 3 posts, 4 bounties
+- Default neighborhood: GameWoz Fans (auto-join on signup)
+- God role admin system with full platform control
+- Pulse broadcast system (god sends global messages as "Kaisan")
+- Admin panel with user management, ban/unban/delete, platform stats
 
 ## User Preferences
 - Brutalist design aesthetic

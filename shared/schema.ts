@@ -91,6 +91,14 @@ export const bounties = pgTable("bounties", {
   assignedUserId: integer("assigned_user_id"),
 });
 
+export const pulseMessages = pgTable("pulse_messages", {
+  id: serial("id").primaryKey(),
+  senderId: integer("sender_id").notNull(),
+  senderName: text("sender_name").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const conversations = pgTable("conversations", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
@@ -134,3 +142,4 @@ export type LedgerEntry = typeof ledger.$inferSelect;
 export type Bounty = typeof bounties.$inferSelect;
 export type Neighborhood = typeof neighborhoods.$inferSelect;
 export type PostLike = typeof postLikes.$inferSelect;
+export type PulseMessage = typeof pulseMessages.$inferSelect;
