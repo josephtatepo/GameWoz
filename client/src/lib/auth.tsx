@@ -8,9 +8,11 @@ import type { SupabaseClient, Session } from "@supabase/supabase-js";
 type UserData = {
   id: number;
   username: string;
+  handle?: string | null;
   displayName: string;
   bio: string;
   avatar: string;
+  coverPhoto?: string;
   email?: string;
   role: string;
   balance: number;

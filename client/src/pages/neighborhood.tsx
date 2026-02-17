@@ -1,15 +1,16 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Repeat, Share, MoreHorizontal, ArrowLeft, Users, CheckCircle2 } from "lucide-react";
+import { Heart, MessageSquare, Repeat, Share, MoreHorizontal, ArrowLeft, Users, CheckCircle2, Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link, useRoute } from "wouter";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { GuestGuard } from "@/components/guest-guard";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { fetchWithAuth } from "@/lib/api";
+import { useUpload } from "@/hooks/use-upload";
 
 function PostCard({ post }: { post: any }) {
   const { user } = useAuth();
@@ -58,8 +59,8 @@ function PostCard({ post }: { post: any }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-4 flex-wrap">
-                <span className="font-bold text-white hover:underline cursor-pointer text-lg font-display uppercase tracking-wide">{post.author?.displayName}</span>
-                <span className="text-neutral-500 text-xs font-mono">@{post.author?.username}</span>
+                <Link href={`/users/${post.author?.id}`}><span className="font-bold text-white hover:underline cursor-pointer text-lg font-display uppercase tracking-wide">{post.author?.displayName}</span></Link>
+                <Link href={`/users/${post.author?.id}`}><span className="text-neutral-500 text-xs font-mono hover:text-primary cursor-pointer">@{post.author?.handle || post.author?.username}</span></Link>
                 <span className="text-neutral-600 text-[10px] font-mono uppercase tracking-widest border border-neutral-800 px-2 py-0.5">T-{timeAgo(post.createdAt)}</span>
               </div>
               <button onClick={(e) => { e.stopPropagation(); }} className="text-neutral-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity">
@@ -114,6 +115,22 @@ export default function Neighborhood() {
   const { toast } = useToast();
   const { user, refreshUser } = useAuth();
   const [showGuard, setShowGuard] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  const { uploadFile: uploadHoodCover, isUploading: isUploadingCover } = useUpload({
+    onSuccess: async (response) => {
+      await fetchWithAuth(`/api/neighborhoods/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ cover: response.objectPath }),
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/neighborhoods", id] });
+    },
+  });
+
+  const handleCoverChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) await uploadHoodCover(file);
+  };
 
   const { data: hood } = useQuery({
     queryKey: ["/api/neighborhoods", id],
@@ -131,6 +148,8 @@ export default function Neighborhood() {
       return res.json();
     },
   });
+
+  const canEditHood = user?.role === "god" || (hood?.founderId && hood.founderId === user?.id);
 
   const joinMutation = useMutation({
     mutationFn: async () => {
@@ -176,7 +195,7 @@ export default function Neighborhood() {
       <GuestGuard isOpen={showGuard} onClose={() => setShowGuard(false)} action="join a neighborhood" />
       
       <div className="relative">
-        <div className="h-48 relative overflow-hidden border-b border-border">
+        <div className="h-48 relative overflow-hidden border-b border-border group">
            {hood.cover ? (
              <img src={hood.cover} className="w-full h-full object-cover grayscale opacity-50 hover:grayscale-0 transition-all duration-700" />
            ) : (
@@ -188,6 +207,20 @@ export default function Neighborhood() {
                <ArrowLeft className="w-5 h-5 text-white" />
              </div>
            </Link>
+           {canEditHood && (
+             <>
+               <button
+                 data-testid="button-upload-hood-cover"
+                 onClick={() => coverInputRef.current?.click()}
+                 disabled={isUploadingCover}
+                 className="absolute top-4 right-4 bg-black/60 hover:bg-black/80 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 text-xs"
+               >
+                 <Camera className="w-4 h-4" />
+                 {isUploadingCover ? "Uploading..." : "Change Cover"}
+               </button>
+               <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
+             </>
+           )}
         </div>
         
         <div className="px-6 relative -mt-12 flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-6">

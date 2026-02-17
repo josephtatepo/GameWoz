@@ -1,19 +1,44 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Zap, Calendar, Edit2, Hexagon, Heart, MessageSquare } from "lucide-react";
+import { Zap, Calendar, Edit2, Hexagon, Heart, MessageSquare, Camera, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { fetchWithAuth } from "@/lib/api";
+import { useUpload } from "@/hooks/use-upload";
 
 export default function Profile() {
   const { user, refreshUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(user?.displayName || "");
   const [editBio, setEditBio] = useState(user?.bio || "");
+  const [editHandle, setEditHandle] = useState(user?.handle || "");
+  const [handleError, setHandleError] = useState("");
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  const { uploadFile: uploadAvatar, isUploading: isUploadingAvatar } = useUpload({
+    onSuccess: async (response) => {
+      await fetchWithAuth("/api/users/me", {
+        method: "PATCH",
+        body: JSON.stringify({ avatar: response.objectPath }),
+      });
+      await refreshUser();
+    },
+  });
+
+  const { uploadFile: uploadCover, isUploading: isUploadingCover } = useUpload({
+    onSuccess: async (response) => {
+      await fetchWithAuth("/api/users/me", {
+        method: "PATCH",
+        body: JSON.stringify({ coverPhoto: response.objectPath }),
+      });
+      await refreshUser();
+    },
+  });
 
   const { data: myPosts } = useQuery({
     queryKey: ["/api/posts/user", user?.id],
@@ -27,15 +52,27 @@ export default function Profile() {
 
   const updateMutation = useMutation({
     mutationFn: async () => {
+      const body: any = { displayName: editName, bio: editBio };
+      if (editHandle !== (user?.handle || "")) {
+        body.handle = editHandle;
+      }
       const res = await fetchWithAuth("/api/users/me", {
         method: "PATCH",
-        body: JSON.stringify({ displayName: editName, bio: editBio }),
+        body: JSON.stringify(body),
       });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || "Failed to update");
+      }
       return res.json();
     },
     onSuccess: async () => {
       await refreshUser();
       setIsEditing(false);
+      setHandleError("");
+    },
+    onError: (err: Error) => {
+      setHandleError(err.message);
     },
   });
 
@@ -51,11 +88,35 @@ export default function Profile() {
     return `${Math.floor(diff / 86400)}d ago`;
   };
 
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) await uploadAvatar(file);
+  };
+
+  const handleCoverChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) await uploadCover(file);
+  };
+
   return (
     <Layout>
       <div className="relative mb-20">
         <div className="h-48 bg-gradient-to-r from-primary/20 via-primary/10 to-background border-b border-border/50 relative overflow-hidden group">
-          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-40 mix-blend-overlay" />
+          {user?.coverPhoto ? (
+            <img src={user.coverPhoto} className="w-full h-full object-cover opacity-70" />
+          ) : (
+            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-40 mix-blend-overlay" />
+          )}
+          <button
+            data-testid="button-upload-cover"
+            onClick={() => coverInputRef.current?.click()}
+            disabled={isUploadingCover}
+            className="absolute top-4 right-4 bg-black/60 hover:bg-black/80 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 text-xs"
+          >
+            <Camera className="w-4 h-4" />
+            {isUploadingCover ? "Uploading..." : "Change Cover"}
+          </button>
+          <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
         </div>
 
         <div className="absolute -bottom-16 left-6 flex flex-col sm:flex-row sm:items-end gap-4">
@@ -64,6 +125,15 @@ export default function Profile() {
               <AvatarImage src={user?.avatar} />
               <AvatarFallback className="text-2xl font-bold">{(user?.username || "?")[0].toUpperCase()}</AvatarFallback>
             </Avatar>
+            <button
+              data-testid="button-upload-avatar"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={isUploadingAvatar}
+              className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full"
+            >
+              <Upload className="w-6 h-6 text-white" />
+            </button>
+            <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
           </div>
           <div className="mb-2 mt-2 sm:mt-0">
             <div className="flex items-center gap-3">
@@ -75,6 +145,8 @@ export default function Profile() {
                  if (open) {
                    setEditName(user?.displayName || "");
                    setEditBio(user?.bio || "");
+                   setEditHandle(user?.handle || "");
+                   setHandleError("");
                  }
                }}>
                  <DialogTrigger asChild>
@@ -93,6 +165,25 @@ export default function Profile() {
                          value={editName}
                          onChange={(e) => setEditName(e.target.value)}
                        />
+                     </div>
+                     <div className="space-y-2">
+                       <label className="text-sm font-medium">Handle</label>
+                       <div className="flex items-center gap-1">
+                         <span className="text-muted-foreground text-sm">@</span>
+                         <input
+                           data-testid="input-edit-handle"
+                           className="w-full bg-muted/50 border border-border rounded-lg px-3 py-2 font-mono text-sm"
+                           value={editHandle}
+                           onChange={(e) => {
+                             setEditHandle(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""));
+                             setHandleError("");
+                           }}
+                           placeholder="your_handle"
+                           maxLength={30}
+                         />
+                       </div>
+                       {handleError && <p className="text-xs text-red-500">{handleError}</p>}
+                       <p className="text-xs text-muted-foreground">Lowercase letters, numbers, and underscores only</p>
                      </div>
                      <div className="space-y-2">
                        <label className="text-sm font-medium">Bio</label>
@@ -115,7 +206,10 @@ export default function Profile() {
                  </DialogContent>
                </Dialog>
             </div>
-            <div className="flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
+              {user?.handle && (
+                <span className="font-mono text-sm text-primary">@{user.handle}</span>
+              )}
               <span className="font-mono text-sm">@{user?.username}</span>
               <span className="text-xs px-1.5 py-0.5 bg-muted rounded-md border border-border">ID #{user?.id}</span>
             </div>

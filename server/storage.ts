@@ -20,12 +20,14 @@ export interface IStorage {
   createUser(data: CreateUserInput): Promise<User>;
   getUserById(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByHandle(handle: string): Promise<User | undefined>;
   getUserBySupabaseId(supabaseId: string): Promise<User | undefined>;
   updateUser(id: number, data: Partial<User>): Promise<User | undefined>;
 
   getNeighborhoods(): Promise<Neighborhood[]>;
   getNeighborhood(id: string): Promise<Neighborhood | undefined>;
   createNeighborhood(data: Neighborhood): Promise<Neighborhood>;
+  updateNeighborhood(id: string, data: Partial<Neighborhood>): Promise<Neighborhood | undefined>;
   joinNeighborhood(userId: number, hoodId: string): Promise<void>;
   leaveNeighborhood(userId: number, hoodId: string): Promise<void>;
 
@@ -86,6 +88,11 @@ class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async getUserByHandle(handle: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(and(eq(users.handle, handle), eq(users.deleted, false)));
+    return user;
+  }
+
   async getUserBySupabaseId(supabaseId: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(and(eq(users.supabaseId, supabaseId), eq(users.deleted, false)));
     return user;
@@ -107,6 +114,11 @@ class DatabaseStorage implements IStorage {
 
   async createNeighborhood(data: Neighborhood): Promise<Neighborhood> {
     const [hood] = await db.insert(neighborhoods).values(data).returning();
+    return hood;
+  }
+
+  async updateNeighborhood(id: string, data: Partial<Neighborhood>): Promise<Neighborhood | undefined> {
+    const [hood] = await db.update(neighborhoods).set(data).where(eq(neighborhoods.id, id)).returning();
     return hood;
   }
 

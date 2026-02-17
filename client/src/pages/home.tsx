@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { GuestGuard } from "@/components/guest-guard";
 import { useState } from "react";
+import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { fetchWithAuth } from "@/lib/api";
@@ -72,8 +73,8 @@ function PostCard({ post }: { post: any }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-4 flex-wrap">
-                <span className="font-bold text-white hover:underline cursor-pointer text-lg font-display uppercase tracking-wide">{post.author?.displayName || post.author?.username}</span>
-                <span className="text-neutral-500 text-xs font-mono">@{post.author?.username}</span>
+                <Link href={`/users/${post.author?.id}`}><span className="font-bold text-white hover:underline cursor-pointer text-lg font-display uppercase tracking-wide">{post.author?.displayName || post.author?.username}</span></Link>
+                <Link href={`/users/${post.author?.id}`}><span className="text-neutral-500 text-xs font-mono hover:text-primary cursor-pointer">@{post.author?.handle || post.author?.username}</span></Link>
                 <span className="text-neutral-600 text-[10px] font-mono uppercase tracking-widest border border-neutral-800 px-2 py-0.5">T-{timeAgo(post.createdAt)}</span>
               </div>
               <button 

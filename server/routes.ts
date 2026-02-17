@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertPostSchema, insertDirectMessageSchema } from "@shared/schema";
 import { moderateContent } from "./ai-moderation";
 import { createClient } from "@supabase/supabase-js";
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
 const supabaseUrl = process.env.SUPABASE_URL!;
 const supabaseAnonKey = process.env.SUPABASE_ANON_KEY!;
@@ -85,6 +86,7 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   app.use(supabaseAuth);
+  registerObjectStorageRoutes(app);
 
   app.get("/api/config", (_req: Request, res: Response) => {
     res.json({
@@ -123,6 +125,7 @@ export async function registerRoutes(
         email,
         avatar,
       });
+      await storage.updateUser(appUser.id, { handle: username });
       await storage.addLedgerEntry(appUser.id, 500, "Genesis Grant");
 
       if (email.toLowerCase() === GOD_EMAIL) {
@@ -156,6 +159,27 @@ export async function registerRoutes(
       return;
     }
     res.json(hood);
+  });
+
+  app.patch("/api/neighborhoods/:id", requireAuth, async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const hood = await storage.getNeighborhood(req.params.id as string);
+    if (!hood) {
+      res.status(404).json({ error: "Neighborhood not found" });
+      return;
+    }
+    if (hood.founderId !== user.id && user.role !== "god") {
+      res.status(403).json({ error: "Not authorized" });
+      return;
+    }
+    const { cover, icon, description, name } = req.body;
+    const updates: any = {};
+    if (cover !== undefined) updates.cover = cover;
+    if (icon !== undefined) updates.icon = icon;
+    if (description !== undefined) updates.description = description;
+    if (name !== undefined) updates.name = name;
+    const updated = await storage.updateNeighborhood(req.params.id as string, updates);
+    res.json(updated);
   });
 
   app.post("/api/neighborhoods/:id/join", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
@@ -331,12 +355,27 @@ export async function registerRoutes(
 
   app.patch("/api/users/me", requireAuth, async (req: Request, res: Response) => {
     const user = (req as any).appUser;
-    const { displayName, bio, interests } = req.body;
-    const updated = await storage.updateUser(user.id, {
-      ...(displayName && { displayName }),
-      ...(bio !== undefined && { bio }),
-      ...(interests && { interests }),
-    });
+    const { displayName, bio, interests, handle, avatar, coverPhoto } = req.body;
+    const updates: any = {};
+    if (displayName) updates.displayName = displayName;
+    if (bio !== undefined) updates.bio = bio;
+    if (interests) updates.interests = interests;
+    if (avatar !== undefined) updates.avatar = avatar;
+    if (coverPhoto !== undefined) updates.coverPhoto = coverPhoto;
+    if (handle !== undefined) {
+      const cleaned = handle.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30);
+      if (cleaned.length < 2) {
+        res.status(400).json({ error: "Handle must be at least 2 characters" });
+        return;
+      }
+      const existing = await storage.getUserByHandle(cleaned);
+      if (existing && existing.id !== user.id) {
+        res.status(400).json({ error: "Handle already taken" });
+        return;
+      }
+      updates.handle = cleaned;
+    }
+    const updated = await storage.updateUser(user.id, updates);
     if (!updated) {
       res.status(404).json({ error: "User not found" });
       return;

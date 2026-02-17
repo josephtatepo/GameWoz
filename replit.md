@@ -4,6 +4,16 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Feb 17, 2026**: User profiles, handles, and image uploads
+  - Added `handle` field to users (unique, auto-assigned from username on signup, editable)
+  - Added `coverPhoto` field to users for profile cover images
+  - Public profile pages at /users/:id showing user info, handle, posts, stats
+  - Image upload via Replit Object Storage (presigned URL flow)
+  - Profile avatar upload (hover over avatar to change)
+  - Profile cover photo upload (hover over cover to change)
+  - Neighborhood cover image upload (god/founder can edit via hover button)
+  - Author names in posts now link to public profiles
+  - Handle shown as @handle on profiles and in post authors
 - **Feb 17, 2026**: Admin system and god permissions
   - God role for kaisan786oioioi@gmail.com (auto-assigned on first login)
   - Admin Panel at /admin (god-only access) with user management, ban/unban/delete, stats
@@ -53,11 +63,11 @@ GameWoz is a brutalist-styled social network for builders featuring neighborhood
 - `client/src/pages/` - All page components
 
 ### Database Models
-- users (with supabaseId UUID field, role: citizen/god/banned), neighborhoods, posts, postLikes, directMessages, notifications, ledger, bounties, pulseMessages
+- users (with supabaseId UUID, handle, coverPhoto, role: citizen/god/banned), neighborhoods, posts, postLikes, directMessages, notifications, ledger, bounties, pulseMessages
 
 ### API Endpoints
 - Auth: me (auto-creates user from JWT, auto-joins gamewoz-fans, auto-assigns god role), config (Supabase URL/key)
-- Neighborhoods: list, get, join, leave
+- Neighborhoods: list, get, join, leave, update (cover/icon/name/desc - god/founder only)
 - Posts: list (with hood/user filter), create (AI moderated), like, delete (soft, god can delete any)
 - Messages: partners, thread, send
 - Notifications: list, mark read
