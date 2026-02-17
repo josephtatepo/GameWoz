@@ -29,7 +29,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/welcome" component={Landing} />
       <Route path="/onboarding" component={Onboarding} />
-      <Route path="/explore" component={WorldMap} />
+      <Route path="/explore" component={Explore} />
       <Route path="/map" component={WorldMap} />
       <Route path="/messages" component={Messages} />
       <Route path="/wallet" component={Wallet} />

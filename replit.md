@@ -4,6 +4,22 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Feb 17, 2026**: Neighborhoods overhaul
+  - Fixed neighborhood creation: POST /api/neighborhoods endpoint with validation, auto-join, persist to DB
+  - Interactive neighborhoods page at /map: real API-driven grid with search, status badges, citizen counts
+  - Sidebar shows joined hoods + discoverable hoods with status, member count, owner badge
+  - Create Neighborhood dialog on /map page with icon picker, name, description, access mode
+  - GameWoz Fans (gamewoz-fans) is special unleaveable official hub, auto-joined by all users
+  - GameWoz Fans owned by Kaisan (userId=1), shows "Official hub — can't leave!" on the page
+  - Leave prevention: server blocks leaving gamewoz-fans, storage blocks it, client hides leave button
+  - Neighborhood configuration for owners: gear icon opens config modal with Settings/Members tabs
+  - Settings tab: edit name, description, toggle open/closed access mode
+  - Members tab: view all members, kick non-owners (not from gamewoz-fans)
+  - Right panel: shows real wallet balance and real trending hoods from API
+  - Landing page: removed fake placeholder neighborhoods
+  - Explore page: shows real neighborhoods from API with search
+  - Schema: added accessMode (open/closed) and maxMembers to neighborhoods table
+  - User IDs reset: Kaisan is userId=1, new registrations start from 2
 - **Feb 17, 2026**: WozBucks economy system made functional
   - God user (kaisan786oioioi@gmail.com) gets 999,999,999 WozBucks (infinite), auto-topped up on each login
   - Earn WozBucks: +10 per post, +5 when your post is liked, +2 for liking posts, +500 genesis grant on signup

@@ -1,93 +1,332 @@
 import { Layout } from "@/components/layout";
-import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { Map, MapPin, Users, Hash, Navigation } from "lucide-react";
+import { Users, Lock, Unlock, Crown, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
+import { fetchWithAuth } from "@/lib/api";
+import { GuestGuard } from "@/components/guest-guard";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
-const DISTRICTS = [
-  { id: "pixel", name: "Pixel District", x: 20, y: 20, color: "bg-pink-500", icon: "👾", pop: "12k" },
-  { id: "tech", name: "Silicon Valley", x: 60, y: 30, color: "bg-blue-500", icon: "💻", pop: "45k" },
-  { id: "art", name: "Creative Commons", x: 40, y: 60, color: "bg-purple-500", icon: "🎨", pop: "28k" },
-  { id: "chill", name: "Cozy Corner", x: 80, y: 70, color: "bg-orange-500", icon: "☕", pop: "8k" },
-  { id: "retro", name: "Arcade Alley", x: 30, y: 80, color: "bg-red-500", icon: "🕹️", pop: "15k" },
-];
+function CreateHoodDialog() {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [icon, setIcon] = useState("🏘️");
+  const [accessMode, setAccessMode] = useState("open");
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetchWithAuth("/api/neighborhoods", {
+        method: "POST",
+        body: JSON.stringify({ name, description, icon, accessMode }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed to create neighborhood");
+      }
+      return res.json();
+    },
+    onSuccess: (hood) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/neighborhoods"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      toast({ title: "Neighborhood created!", description: `${hood.name} is now live.` });
+      setOpen(false);
+      setName("");
+      setDescription("");
+      setIcon("🏘️");
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const ICONS = ["🏘️", "🎮", "💻", "🎨", "🎵", "📝", "🌱", "🔧", "🚀", "⚡", "🏗️", "🎯", "🧪", "🤖", "📸", "🎬"];
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button
+          data-testid="button-create-hood"
+          className="w-full bg-white text-black py-4 font-black transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs border border-transparent hover:bg-neutral-200"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Create Hood</span>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="bg-black border border-border text-white max-w-md rounded-none">
+        <DialogHeader>
+          <DialogTitle className="font-display uppercase tracking-wider text-xl">Create Neighborhood</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 mt-4">
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Icon</label>
+            <div className="flex flex-wrap gap-2">
+              {ICONS.map(i => (
+                <button
+                  key={i}
+                  onClick={() => setIcon(i)}
+                  className={cn(
+                    "w-10 h-10 flex items-center justify-center text-xl border transition-colors",
+                    icon === i ? "border-white bg-white/10" : "border-border hover:border-white/50"
+                  )}
+                >
+                  {i}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Name</label>
+            <input
+              data-testid="input-hood-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Pixel Artists"
+              maxLength={50}
+              className="w-full bg-transparent border border-border px-4 py-3 text-white placeholder:text-neutral-600 focus:border-white focus:outline-none font-mono"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Description</label>
+            <textarea
+              data-testid="input-hood-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="What is this neighborhood about?"
+              rows={3}
+              className="w-full bg-transparent border border-border px-4 py-3 text-white placeholder:text-neutral-600 focus:border-white focus:outline-none font-mono resize-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Access</label>
+            <div className="flex gap-2">
+              {[
+                { value: "open", label: "Open", icon: Unlock },
+                { value: "closed", label: "Closed", icon: Lock },
+              ].map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setAccessMode(opt.value)}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-2 py-3 border text-xs font-bold uppercase tracking-widest transition-colors",
+                    accessMode === opt.value
+                      ? "bg-white text-black border-white"
+                      : "border-border text-neutral-400 hover:border-white/50"
+                  )}
+                >
+                  <opt.icon className="w-3 h-3" />
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            data-testid="button-submit-hood"
+            onClick={() => createMutation.mutate()}
+            disabled={!name || !description || createMutation.isPending}
+            className="w-full bg-white text-black py-4 font-black uppercase tracking-widest text-xs disabled:opacity-40 hover:bg-neutral-200 transition-colors"
+          >
+            {createMutation.isPending ? "Creating..." : "Create Neighborhood"}
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export default function WorldMap() {
+  const { user, refreshUser } = useAuth();
+  const [showGuard, setShowGuard] = useState(false);
+  const [search, setSearch] = useState("");
+  const { toast } = useToast();
+
+  const { data: neighborhoods, isLoading } = useQuery({
+    queryKey: ["/api/neighborhoods"],
+    queryFn: async () => {
+      const res = await fetch("/api/neighborhoods");
+      return res.json();
+    },
+  });
+
+  const joinMutation = useMutation({
+    mutationFn: async (hoodId: string) => {
+      const res = await fetchWithAuth(`/api/neighborhoods/${hoodId}/join`, { method: "POST" });
+      return res.json();
+    },
+    onSuccess: async () => {
+      await refreshUser();
+      queryClient.invalidateQueries({ queryKey: ["/api/neighborhoods"] });
+      toast({ title: "Joined!", description: "Welcome to the neighborhood." });
+    },
+  });
+
+  const hoods = (neighborhoods || []) as any[];
+  const filtered = search
+    ? hoods.filter((h: any) => h.name.toLowerCase().includes(search.toLowerCase()))
+    : hoods;
+
+  const joinedHoods = filtered.filter((h: any) => user?.joinedHoods?.includes(h.id));
+  const discoverHoods = filtered.filter((h: any) => !user?.joinedHoods?.includes(h.id));
+
   return (
     <Layout>
-      <div className="h-[calc(100vh-64px)] md:h-screen w-full relative bg-[#0a0a0a] overflow-hidden">
-        
-        {/* Map UI Overlay */}
-        <div className="absolute top-4 left-4 z-20 pointer-events-none">
-          <div className="glass-panel px-4 py-2 rounded-xl flex items-center gap-2">
-            <Map className="w-4 h-4 text-primary" />
-            <span className="font-bold font-display text-sm">Woz-Map v1.0</span>
+      <GuestGuard isOpen={showGuard} onClose={() => setShowGuard(false)} action="interact with neighborhoods" />
+      <header className="sticky top-0 z-40 bg-background border-b border-border p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-3xl font-black font-display uppercase tracking-tight">
+            <span className="text-primary mr-2">/</span>Neighborhoods
+          </h1>
+        </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            data-testid="input-search-hoods"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search neighborhoods..."
+            className="w-full bg-transparent border border-border pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-white font-mono"
+          />
+        </div>
+      </header>
+
+      <div className="p-6 space-y-8 pb-20">
+        {isLoading ? (
+          <div className="p-20 text-center text-muted-foreground">
+            <p className="font-mono text-sm animate-pulse">[SCANNING NEIGHBORHOODS...]</p>
           </div>
-        </div>
-
-        <div className="absolute bottom-24 md:bottom-8 right-4 z-20 flex flex-col gap-2">
-           <button className="p-3 glass-panel rounded-full hover:bg-background/50 transition-colors">
-            <Navigation className="w-5 h-5 text-primary" />
-           </button>
-        </div>
-
-        {/* Grid Background */}
-        <div className="absolute inset-0 opacity-20" 
-             style={{ 
-               backgroundImage: `linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)`,
-               backgroundSize: '40px 40px'
-             }} 
-        />
-        
-        {/* Interactive Map Area */}
-        <div className="absolute inset-0 flex items-center justify-center overflow-auto">
-          <div className="relative w-[150%] md:w-full max-w-2xl aspect-square p-8 transform scale-75 md:scale-100 origin-center">
-            {/* Connecting Lines (Decor) */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-20">
-              <line x1="20%" y1="20%" x2="60%" y2="30%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-              <line x1="60%" y1="30%" x2="40%" y2="60%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-              <line x1="40%" y1="60%" x2="80%" y2="70%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-              <line x1="40%" y1="60%" x2="30%" y2="80%" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-            </svg>
-
-            {/* Nodes */}
-            {DISTRICTS.map((district) => (
-              <motion.div
-                key={district.id}
-                className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group"
-                style={{ left: `${district.x}%`, top: `${district.y}%` }}
-                whileHover={{ scale: 1.1 }}
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              >
-                {/* Ping Animation */}
-                <div className={cn("absolute inset-0 rounded-full opacity-20 animate-ping", district.color)} />
-                
-                {/* Hexagon Node */}
-                <Link href={`/neighborhood/${district.id}`}>
-                  <div className={cn(
-                    "relative w-16 h-16 md:w-20 md:h-20 flex flex-col items-center justify-center rounded-2xl shadow-lg border-2 border-white/10 backdrop-blur-md transition-colors",
-                    "bg-background/40 hover:bg-background/60 group-hover:border-primary/50"
-                  )}>
-                    <div className="text-2xl md:text-3xl mb-1">{district.icon}</div>
-                    <div className={cn("w-1.5 h-1.5 rounded-full mb-1", district.color)} />
-                  </div>
-                </Link>
-
-                {/* Label Tooltip */}
-                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 glass-panel px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
-                  <div className="font-bold text-sm text-center">{district.name}</div>
-                  <div className="text-[10px] text-muted-foreground flex items-center justify-center gap-1">
-                    <Users className="w-3 h-3" /> {district.pop}
-                  </div>
+        ) : (
+          <>
+            {joinedHoods.length > 0 && (
+              <section>
+                <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
+                  Your Hoods <span className="text-primary">({joinedHoods.length})</span>
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {joinedHoods.map((hood: any) => (
+                    <HoodCard key={hood.id} hood={hood} joined={true} isDefault={hood.id === "gamewoz-fans"} />
+                  ))}
                 </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+              </section>
+            )}
 
+            {discoverHoods.length > 0 && (
+              <section>
+                <h2 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
+                  Discover <span className="text-primary">({discoverHoods.length})</span>
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {discoverHoods.map((hood: any) => (
+                    <HoodCard
+                      key={hood.id}
+                      hood={hood}
+                      joined={false}
+                      isDefault={false}
+                      onJoin={() => {
+                        if (user?.isGuest) {
+                          setShowGuard(true);
+                          return;
+                        }
+                        joinMutation.mutate(hood.id);
+                      }}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {hoods.length === 0 && (
+              <div className="p-20 text-center text-muted-foreground border border-dashed border-border">
+                <p className="font-mono text-sm">[NO NEIGHBORHOODS FOUND]</p>
+                <p className="text-xs mt-2">Create the first one!</p>
+              </div>
+            )}
+          </>
+        )}
+
+        {!user?.isGuest && (
+          <div className="max-w-xs mx-auto">
+            <CreateHoodDialog />
+          </div>
+        )}
       </div>
     </Layout>
+  );
+}
+
+function HoodCard({ hood, joined, isDefault, onJoin }: { hood: any; joined: boolean; isDefault: boolean; onJoin?: () => void }) {
+  const accessLabel = hood.accessMode === "closed" ? "CLOSED" : hood.accessMode === "invite-only" ? "INVITE" : "OPEN";
+  const accessColor = hood.accessMode === "closed" ? "text-red-400 border-red-400/40" : hood.accessMode === "invite-only" ? "text-yellow-400 border-yellow-400/40" : "text-green-400 border-green-400/40";
+
+  return (
+    <Link href={`/neighborhood/${hood.id}`}>
+      <div
+        data-testid={`card-hood-${hood.id}`}
+        className="group relative overflow-hidden border border-border hover:border-white/40 transition-all cursor-pointer bg-background"
+      >
+        <div className="h-24 relative overflow-hidden">
+          {hood.cover ? (
+            <img src={hood.cover} alt={hood.name} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 opacity-60" />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-primary/10 to-background" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+          <div className="absolute top-2 right-2 flex items-center gap-1">
+            <span className={cn("text-[9px] px-1.5 py-0.5 border font-mono uppercase", accessColor)}>
+              {accessLabel}
+            </span>
+          </div>
+          <div className="absolute bottom-2 left-3">
+            <span className="text-2xl">{hood.icon}</span>
+          </div>
+          {isDefault && (
+            <div className="absolute top-2 left-2">
+              <span className="text-[9px] px-1.5 py-0.5 border border-primary/40 text-primary font-mono uppercase bg-black/60">
+                OFFICIAL
+              </span>
+            </div>
+          )}
+        </div>
+        <div className="p-3">
+          <div className="flex items-center gap-2 mb-1">
+            <h3 className="font-display font-bold text-sm uppercase tracking-wide truncate">{hood.name}</h3>
+            {hood.founderId && (
+              <Crown className="w-3 h-3 text-yellow-500 flex-shrink-0" />
+            )}
+          </div>
+          <p className="text-[11px] text-muted-foreground line-clamp-1 mb-2">{hood.description}</p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1 text-muted-foreground text-[10px] font-mono">
+              <Users className="w-3 h-3" />
+              <span>{hood.memberCount} CITIZENS</span>
+            </div>
+            {!joined && onJoin && (
+              <button
+                data-testid={`button-join-${hood.id}`}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); onJoin(); }}
+                className="text-[10px] px-2 py-1 bg-white text-black font-bold uppercase tracking-wide hover:bg-neutral-200 transition-colors"
+              >
+                Join
+              </button>
+            )}
+            {joined && (
+              <span className="text-[10px] px-2 py-1 border border-border text-muted-foreground font-mono uppercase">
+                Joined
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </Link>
   );
 }

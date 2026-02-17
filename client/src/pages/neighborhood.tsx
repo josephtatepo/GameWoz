@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, MessageSquare, Repeat, Share, MoreHorizontal, ArrowLeft, Users, CheckCircle2, Camera } from "lucide-react";
+import { Heart, MessageSquare, Repeat, Share, MoreHorizontal, ArrowLeft, Users, CheckCircle2, Camera, Settings, Lock, Unlock, X, UserMinus, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link, useRoute } from "wouter";
 import { useState, useRef } from "react";
@@ -11,6 +11,14 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { fetchWithAuth } from "@/lib/api";
 import { useUpload } from "@/hooks/use-upload";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+const DEFAULT_HOOD = "gamewoz-fans";
 
 function PostCard({ post }: { post: any }) {
   const { user } = useAuth();
@@ -55,7 +63,6 @@ function PostCard({ post }: { post: any }) {
             <AvatarImage src={post.author?.avatar} className="grayscale group-hover:grayscale-0 transition-all duration-500" />
             <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono">{(post.author?.username || "?")[0].toUpperCase()}</AvatarFallback>
           </Avatar>
-          
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-4 flex-wrap">
@@ -67,20 +74,17 @@ function PostCard({ post }: { post: any }) {
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             </div>
-            
             <div className="mb-4">
-               <span className="inline-flex items-center px-2 py-1 border border-primary/40 text-[9px] font-bold uppercase tracking-widest text-primary mb-3 bg-primary/5">
-                 /{post.neighborhoodId}
-               </span>
-               <p className="text-lg leading-relaxed whitespace-pre-wrap font-light text-neutral-300">{post.content}</p>
+              <span className="inline-flex items-center px-2 py-1 border border-primary/40 text-[9px] font-bold uppercase tracking-widest text-primary mb-3 bg-primary/5">
+                /{post.neighborhoodId}
+              </span>
+              <p className="text-lg leading-relaxed whitespace-pre-wrap font-light text-neutral-300">{post.content}</p>
             </div>
-            
             {post.image && (
               <div className="mb-6 overflow-hidden border border-white/10 relative group/image">
                 <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[500px] grayscale hover:grayscale-0 transition-all duration-700" />
               </div>
             )}
-            
             <div className="flex items-center justify-between mt-6 text-neutral-500 pr-4 font-mono text-xs">
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("like"); }}
                 className={cn("flex items-center gap-3 hover:text-primary transition-colors uppercase tracking-widest", post.liked && "text-primary font-bold")}>
@@ -109,12 +113,192 @@ function PostCard({ post }: { post: any }) {
   );
 }
 
+function ConfigureHoodModal({ hood, open, onClose }: { hood: any; open: boolean; onClose: () => void }) {
+  const [name, setName] = useState(hood?.name || "");
+  const [description, setDescription] = useState(hood?.description || "");
+  const [accessMode, setAccessMode] = useState(hood?.accessMode || "open");
+  const [tab, setTab] = useState<"settings" | "members">("settings");
+  const { toast } = useToast();
+
+  const { data: members } = useQuery({
+    queryKey: ["/api/neighborhoods", hood?.id, "members"],
+    queryFn: async () => {
+      const res = await fetch(`/api/neighborhoods/${hood?.id}/members`);
+      return res.json();
+    },
+    enabled: !!hood && open && tab === "members",
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetchWithAuth(`/api/neighborhoods/${hood.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ name, description, accessMode }),
+      });
+      if (!res.ok) throw new Error("Failed to save");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/neighborhoods"] });
+      toast({ title: "Settings saved" });
+      onClose();
+    },
+  });
+
+  const kickMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      const res = await fetchWithAuth(`/api/neighborhoods/${hood.id}/kick`, {
+        method: "POST",
+        body: JSON.stringify({ userId }),
+      });
+      if (!res.ok) throw new Error("Failed to kick");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/neighborhoods", hood?.id, "members"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/neighborhoods"] });
+      toast({ title: "Member removed" });
+    },
+  });
+
+  const isDefaultHood = hood?.id === DEFAULT_HOOD;
+
+  return (
+    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <DialogContent className="bg-black border border-border text-white max-w-lg rounded-none">
+        <DialogHeader>
+          <DialogTitle className="font-display uppercase tracking-wider text-xl flex items-center gap-2">
+            <Settings className="w-5 h-5" /> Configure {hood?.name}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex gap-2 border-b border-border mb-4">
+          <button
+            onClick={() => setTab("settings")}
+            className={cn(
+              "px-4 py-2 text-xs font-mono uppercase tracking-widest transition-colors",
+              tab === "settings" ? "text-white border-b-2 border-white" : "text-neutral-500 hover:text-white"
+            )}
+          >
+            Settings
+          </button>
+          <button
+            onClick={() => setTab("members")}
+            className={cn(
+              "px-4 py-2 text-xs font-mono uppercase tracking-widest transition-colors",
+              tab === "members" ? "text-white border-b-2 border-white" : "text-neutral-500 hover:text-white"
+            )}
+          >
+            Members
+          </button>
+        </div>
+
+        {tab === "settings" ? (
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Name</label>
+              <input
+                data-testid="input-config-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={50}
+                className="w-full bg-transparent border border-border px-4 py-3 text-white focus:border-white focus:outline-none font-mono"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Description</label>
+              <textarea
+                data-testid="input-config-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+                className="w-full bg-transparent border border-border px-4 py-3 text-white focus:border-white focus:outline-none font-mono resize-none"
+              />
+            </div>
+            {!isDefaultHood && (
+              <div>
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 block">Access</label>
+                <div className="flex gap-2">
+                  {[
+                    { value: "open", label: "Open", icon: Unlock },
+                    { value: "closed", label: "Closed", icon: Lock },
+                  ].map(opt => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setAccessMode(opt.value)}
+                      className={cn(
+                        "flex-1 flex items-center justify-center gap-2 py-3 border text-xs font-bold uppercase tracking-widest transition-colors",
+                        accessMode === opt.value
+                          ? "bg-white text-black border-white"
+                          : "border-border text-neutral-400 hover:border-white/50"
+                      )}
+                    >
+                      <opt.icon className="w-3 h-3" />
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <button
+              data-testid="button-save-config"
+              onClick={() => saveMutation.mutate()}
+              disabled={saveMutation.isPending}
+              className="w-full bg-white text-black py-4 font-black uppercase tracking-widest text-xs disabled:opacity-40 hover:bg-neutral-200 transition-colors"
+            >
+              {saveMutation.isPending ? "Saving..." : "Save Settings"}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-1 max-h-[400px] overflow-y-auto">
+            {(members || []).map((member: any) => (
+              <div key={member.id} className="flex items-center gap-3 py-3 px-2 border-b border-border/50 hover:bg-white/5">
+                <Avatar className="w-8 h-8 rounded-none">
+                  <AvatarImage src={member.avatar} />
+                  <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono text-xs">
+                    {(member.username || "?")[0].toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-bold truncate">{member.displayName}</div>
+                  <div className="text-[10px] text-muted-foreground font-mono">@{member.handle || member.username}</div>
+                </div>
+                {member.id === hood?.founderId && (
+                  <span className="text-[9px] px-1.5 py-0.5 border border-yellow-500/40 text-yellow-500 font-mono uppercase">Owner</span>
+                )}
+                {member.role === "god" && (
+                  <Shield className="w-3 h-3 text-primary" />
+                )}
+                {!isDefaultHood && member.id !== hood?.founderId && member.role !== "god" && (
+                  <button
+                    onClick={() => kickMutation.mutate(member.id)}
+                    className="text-red-400 hover:text-red-300 transition-colors p-1"
+                    title="Remove member"
+                  >
+                    <UserMinus className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+            {(!members || members.length === 0) && (
+              <div className="p-8 text-center text-muted-foreground font-mono text-xs">
+                No members found
+              </div>
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function Neighborhood() {
   const [match, params] = useRoute("/neighborhood/:id");
   const id = params?.id || "systems";
   const { toast } = useToast();
   const { user, refreshUser } = useAuth();
   const [showGuard, setShowGuard] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
   const { uploadFile: uploadHoodCover, isUploading: isUploadingCover } = useUpload({
@@ -150,13 +334,21 @@ export default function Neighborhood() {
   });
 
   const canEditHood = user?.role === "god" || (hood?.founderId && hood.founderId === user?.id);
+  const isDefaultHood = id === DEFAULT_HOOD;
 
   const joinMutation = useMutation({
     mutationFn: async () => {
       const joined = user?.joinedHoods?.includes(id);
+      if (joined && isDefaultHood) {
+        throw new Error("Cannot leave the official GameWoz Fans hub");
+      }
       const res = await fetchWithAuth(`/api/neighborhoods/${id}/${joined ? "leave" : "join"}`, {
         method: "POST",
       });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed");
+      }
       return res.json();
     },
     onSuccess: async () => {
@@ -166,6 +358,9 @@ export default function Neighborhood() {
       if (!joined) {
         toast({ title: `Joined ${hood?.name || id}`, description: "You are now a citizen of this neighborhood." });
       }
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
     },
   });
 
@@ -193,7 +388,8 @@ export default function Neighborhood() {
   return (
     <Layout>
       <GuestGuard isOpen={showGuard} onClose={() => setShowGuard(false)} action="join a neighborhood" />
-      
+      {canEditHood && <ConfigureHoodModal hood={hood} open={showConfig} onClose={() => setShowConfig(false)} />}
+
       <div className="relative">
         <div className="h-48 relative overflow-hidden border-b border-border group">
            {hood.cover ? (
@@ -202,57 +398,86 @@ export default function Neighborhood() {
              <div className="w-full h-full bg-gradient-to-r from-primary/20 to-background" />
            )}
            <div className="absolute inset-0 bg-black/20" />
-           <Link href="/explore">
+           <Link href="/map">
              <div className="absolute top-4 left-4 bg-black/50 p-2 hover:bg-black transition-colors cursor-pointer border border-white/20">
                <ArrowLeft className="w-5 h-5 text-white" />
              </div>
            </Link>
-           {canEditHood && (
-             <>
-               <button
-                 data-testid="button-upload-hood-cover"
-                 onClick={() => coverInputRef.current?.click()}
-                 disabled={isUploadingCover}
-                 className="absolute top-4 right-4 bg-black/60 hover:bg-black/80 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 text-xs"
-               >
-                 <Camera className="w-4 h-4" />
-                 {isUploadingCover ? "Uploading..." : "Change Cover"}
-               </button>
-               <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
-             </>
-           )}
+           <div className="absolute top-4 right-4 flex items-center gap-2">
+             {canEditHood && (
+               <>
+                 <button
+                   data-testid="button-config-hood"
+                   onClick={() => setShowConfig(true)}
+                   className="bg-black/60 hover:bg-black/80 text-white p-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 text-xs"
+                 >
+                   <Settings className="w-4 h-4" />
+                   Configure
+                 </button>
+                 <button
+                   data-testid="button-upload-hood-cover"
+                   onClick={() => coverInputRef.current?.click()}
+                   disabled={isUploadingCover}
+                   className="bg-black/60 hover:bg-black/80 text-white p-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 text-xs"
+                 >
+                   <Camera className="w-4 h-4" />
+                   {isUploadingCover ? "..." : "Cover"}
+                 </button>
+                 <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
+               </>
+             )}
+           </div>
         </div>
-        
+
         <div className="px-6 relative -mt-12 flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-6">
           <div>
             <div className="w-24 h-24 bg-black border border-border shadow-xl flex items-center justify-center text-4xl mb-4 rounded-none">
               {hood.icon}
             </div>
             <h1 data-testid="text-neighborhood-name" className="text-4xl font-display font-black uppercase tracking-tighter mb-1">{hood.name}</h1>
-            <div className="flex items-center gap-2 text-muted-foreground text-xs font-mono uppercase tracking-wide">
-              <Users className="w-4 h-4" />
-              <span>{hood.memberCount?.toLocaleString()} CITIZENS</span>
+            <div className="flex items-center gap-3 text-muted-foreground text-xs font-mono uppercase tracking-wide">
+              <div className="flex items-center gap-1">
+                <Users className="w-4 h-4" />
+                <span>{hood.memberCount?.toLocaleString()} CITIZENS</span>
+              </div>
+              <span className={cn(
+                "px-1.5 py-0.5 border text-[9px]",
+                hood.accessMode === "closed" ? "text-red-400 border-red-400/40" : "text-green-400 border-green-400/40"
+              )}>
+                {(hood.accessMode || "open").toUpperCase()}
+              </span>
+              {isDefaultHood && (
+                <span className="px-1.5 py-0.5 border border-primary/40 text-primary text-[9px]">
+                  OFFICIAL HUB
+                </span>
+              )}
             </div>
           </div>
-          
-          <button 
-            data-testid="button-join-hood"
-            onClick={handleJoin}
-            className={cn(
-              "w-full sm:w-auto px-8 py-3 font-bold transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm border",
-              joined 
-                ? "bg-black text-white border-border hover:border-white" 
-                : "bg-white text-black border-white hover:bg-neutral-200"
-            )}
-          >
-            {joined ? (<><CheckCircle2 className="w-4 h-4" /> Joined</>) : "Join Neighborhood"}
-          </button>
+
+          {isDefaultHood && joined ? (
+            <div className="w-full sm:w-auto px-8 py-3 border border-border text-muted-foreground text-sm uppercase tracking-wide text-center font-mono">
+              Official hub — can't leave!
+            </div>
+          ) : (
+            <button
+              data-testid="button-join-hood"
+              onClick={handleJoin}
+              className={cn(
+                "w-full sm:w-auto px-8 py-3 font-bold transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm border",
+                joined
+                  ? "bg-black text-white border-border hover:border-white"
+                  : "bg-white text-black border-white hover:bg-neutral-200"
+              )}
+            >
+              {joined ? (<><CheckCircle2 className="w-4 h-4" /> Joined</>) : "Join Neighborhood"}
+            </button>
+          )}
         </div>
 
         <div className="px-6 pb-8 border-b border-border">
           <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl font-light">{hood.description}</p>
         </div>
-        
+
         <div className="pb-20 divide-y divide-border border-b border-border">
           {postsList.map((post: any) => (
             <PostCard key={post.id} post={post} />

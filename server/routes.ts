@@ -175,12 +175,14 @@ export async function registerRoutes(
       res.status(403).json({ error: "Not authorized" });
       return;
     }
-    const { cover, icon, description, name } = req.body;
+    const { cover, icon, description, name, accessMode, vibeRules } = req.body;
     const updates: any = {};
     if (cover !== undefined) updates.cover = cover;
     if (icon !== undefined) updates.icon = icon;
     if (description !== undefined) updates.description = description;
     if (name !== undefined) updates.name = name;
+    if (accessMode !== undefined) updates.accessMode = accessMode;
+    if (vibeRules !== undefined) updates.vibeRules = vibeRules;
     const updated = await storage.updateNeighborhood(req.params.id as string, updates);
     res.json(updated);
   });
@@ -194,11 +196,84 @@ export async function registerRoutes(
   });
 
   app.post("/api/neighborhoods/:id/leave", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
+    const hoodId = req.params.id as string;
+    if (hoodId === DEFAULT_HOOD) {
+      res.status(400).json({ error: "Cannot leave the official GameWoz Fans hub" });
+      return;
+    }
     const user = (req as any).appUser;
-    await storage.leaveNeighborhood(user.id, req.params.id as string);
+    await storage.leaveNeighborhood(user.id, hoodId);
     const updated = await storage.getUserById(user.id);
     const { password, ...safeUser } = updated!;
     res.json(safeUser);
+  });
+
+  app.post("/api/neighborhoods", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const { name, description, icon, accessMode } = req.body;
+    if (!name || !description) {
+      res.status(400).json({ error: "Name and description are required" });
+      return;
+    }
+    if (name.length < 2 || name.length > 50) {
+      res.status(400).json({ error: "Name must be 2-50 characters" });
+      return;
+    }
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+    if (!id) {
+      res.status(400).json({ error: "Invalid neighborhood name" });
+      return;
+    }
+    const existing = await storage.getNeighborhood(id);
+    if (existing) {
+      res.status(400).json({ error: "A neighborhood with a similar name already exists" });
+      return;
+    }
+    const hood = await storage.createNeighborhood({
+      id,
+      name,
+      description,
+      icon: icon || "🏘️",
+      cover: "",
+      founderId: user.id,
+      vibeRules: "",
+      status: "active",
+      accessMode: accessMode || "open",
+      maxMembers: 0,
+      memberCount: 1,
+    });
+    await storage.joinNeighborhood(user.id, id);
+    res.status(201).json(hood);
+  });
+
+  app.get("/api/neighborhoods/:id/members", rateLimit(30, 60000), async (req: Request, res: Response) => {
+    const members = await storage.getNeighborhoodMembers(req.params.id as string);
+    const safe = members.map(m => {
+      const { password, ...rest } = m;
+      return rest;
+    });
+    res.json(safe);
+  });
+
+  app.post("/api/neighborhoods/:id/kick", requireAuth, async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const hoodId = req.params.id as string;
+    const { userId: targetId } = req.body;
+    if (hoodId === DEFAULT_HOOD) {
+      res.status(400).json({ error: "Cannot kick from the official hub" });
+      return;
+    }
+    const hood = await storage.getNeighborhood(hoodId);
+    if (!hood) {
+      res.status(404).json({ error: "Neighborhood not found" });
+      return;
+    }
+    if (hood.founderId !== user.id && user.role !== "god") {
+      res.status(403).json({ error: "Not authorized" });
+      return;
+    }
+    await storage.kickMember(targetId, hoodId);
+    res.json({ ok: true });
   });
 
   app.get("/api/posts", rateLimit(60, 60000), async (req: Request, res: Response) => {

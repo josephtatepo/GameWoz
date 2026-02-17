@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { 
   Home, Map, User, Plus, MessageSquare, 
-  Menu, Play, Bell, Zap, Sliders, Settings, Crosshair, X, Grid, Shield
+  Bell, Zap, Settings, Crosshair, X, Grid, Shield
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
@@ -24,16 +24,15 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
 
   const mainNavItems = [
     { icon: Home, label: "Home", href: "/" },
-    { icon: Map, label: "Map", href: "/map" },
+    { icon: Map, label: "Hoods", href: "/map" },
     { icon: Plus, label: "Create", href: "/create", primary: true },
     { icon: Zap, label: "Wallet", href: "/wallet" },
   ];
 
   const allApps = [
     { icon: Home, label: "Home", href: "/" },
-    { icon: Map, label: "World Map", href: "/map" },
+    { icon: Map, label: "Hoods", href: "/map" },
     { icon: MessageSquare, label: "Comms", href: "/messages" },
-    { icon: Play, label: "Videos", href: "/videos" },
     { icon: Crosshair, label: "Bounties", href: "/bounties" },
     { icon: Bell, label: "Pulse", href: "/notifications" },
     { icon: Zap, label: "Wallet", href: "/wallet" },

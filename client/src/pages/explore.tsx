@@ -1,19 +1,15 @@
 import { Layout } from "@/components/layout";
-import { Search, Compass, Users, Hash, TrendingUp } from "lucide-react";
+import { Search, Users, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-
-const CATEGORIES = [
-  { icon: "🎨", name: "Visual Arts" },
-  { icon: "💻", name: "Dev & Code" },
-  { icon: "🎵", name: "Audio" },
-  { icon: "📝", name: "Writing" },
-  { icon: "🎮", name: "Game Dev" },
-  { icon: "🌱", name: "Gardening" },
-];
+import { useAuth } from "@/lib/auth";
+import { useState } from "react";
 
 export default function Explore() {
+  const { user } = useAuth();
+  const [search, setSearch] = useState("");
+
   const { data: neighborhoods } = useQuery({
     queryKey: ["/api/neighborhoods"],
     queryFn: async () => {
@@ -22,90 +18,74 @@ export default function Explore() {
     },
   });
 
-  const hoods = neighborhoods || [];
+  const hoods = (neighborhoods || []) as any[];
+  const filtered = search
+    ? hoods.filter((h: any) => h.name.toLowerCase().includes(search.toLowerCase()) || h.description.toLowerCase().includes(search.toLowerCase()))
+    : hoods;
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50 p-4">
+      <header className="sticky top-0 z-40 bg-background border-b border-border p-6">
+        <h1 className="text-3xl font-black font-display uppercase tracking-tight mb-4">
+          <span className="text-primary mr-2">/</span>Explore
+        </h1>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input 
+          <input
             data-testid="input-search-explore"
-            type="text" 
-            placeholder="Search neighborhoods, people, or tags..." 
-            className="w-full bg-muted/50 border border-border rounded-xl pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search neighborhoods..."
+            className="w-full bg-transparent border border-border pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-white font-mono"
           />
         </div>
       </header>
 
-      <div className="p-4 space-y-8 pb-20">
-        <section>
-          <div className="flex items-center gap-2 mb-4">
-            <Compass className="w-5 h-5 text-primary" />
-            <h2 className="text-lg font-display font-bold">Neighborhoods</h2>
-          </div>
-          
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {hoods.map((hood: any) => (
-              <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
-                <div 
-                  data-testid={`card-hood-${hood.id}`}
-                  className="group relative h-48 rounded-2xl overflow-hidden border border-border/50 cursor-pointer shadow-sm hover:shadow-md transition-all"
-                >
-                  {hood.cover ? (
-                    <img 
-                      src={hood.cover} 
-                      alt={hood.name}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-primary/30 to-background" />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="text-2xl font-display font-bold text-white mb-1 group-hover:text-primary transition-colors">{hood.name}</h3>
-                        <p className="text-white/80 text-sm max-w-[80%]">{hood.description}</p>
-                      </div>
-                      <div className="flex items-center gap-1 text-white/60 text-xs">
-                        <Users className="w-3 h-3" />
-                        <span>{hood.memberCount}</span>
-                      </div>
+      <div className="p-6 space-y-4 pb-20">
+        {filtered.map((hood: any) => (
+          <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
+            <div
+              data-testid={`card-hood-${hood.id}`}
+              className="group relative overflow-hidden border border-border hover:border-white/40 transition-all cursor-pointer bg-background"
+            >
+              <div className="h-32 relative overflow-hidden">
+                {hood.cover ? (
+                  <img src={hood.cover} alt={hood.name} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 opacity-60" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/10 to-background" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+                <div className="absolute bottom-3 left-4 flex items-center gap-3">
+                  <span className="text-3xl">{hood.icon}</span>
+                  <div>
+                    <h3 className="font-display font-bold text-lg uppercase tracking-wide text-white">{hood.name}</h3>
+                    <div className="flex items-center gap-2 text-[10px] text-white/60 font-mono">
+                      <Users className="w-3 h-3" />
+                      <span>{hood.memberCount} CITIZENS</span>
+                      {hood.founderId === user?.id && <Crown className="w-3 h-3 text-yellow-500" />}
                     </div>
                   </div>
                 </div>
-              </Link>
-            ))}
+                <div className="absolute top-3 right-3">
+                  <span className={cn(
+                    "text-[9px] px-1.5 py-0.5 border font-mono uppercase",
+                    hood.accessMode === "closed" ? "text-red-400 border-red-400/40" : "text-green-400 border-green-400/40"
+                  )}>
+                    {(hood.accessMode || "open").toUpperCase()}
+                  </span>
+                </div>
+              </div>
+              <div className="p-4">
+                <p className="text-sm text-muted-foreground line-clamp-2">{hood.description}</p>
+              </div>
+            </div>
+          </Link>
+        ))}
+        {filtered.length === 0 && (
+          <div className="p-20 text-center text-muted-foreground border border-dashed border-border">
+            <p className="font-mono text-sm">[NO NEIGHBORHOODS FOUND]</p>
           </div>
-        </section>
-
-        <section>
-          <h2 className="text-lg font-display font-bold mb-4">Browse by Vibe</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {CATEGORIES.map((cat) => (
-              <button 
-                key={cat.name}
-                className="flex items-center gap-3 p-4 rounded-xl border border-border/50 bg-card/50 hover:bg-card hover:border-primary/30 transition-all text-left group"
-              >
-                <span className="text-2xl group-hover:scale-110 transition-transform block">{cat.icon}</span>
-                <span className="font-medium text-sm">{cat.name}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section>
-           <h2 className="text-lg font-display font-bold mb-4 flex items-center gap-2">
-             <Hash className="w-4 h-4" /> Global Tags
-           </h2>
-           <div className="flex flex-wrap gap-2">
-             {["#gamedev", "#pixelart", "#cozyvibes", "#rustlang", "#web3", "#lofi", "#mechanicalkeyboards"].map(tag => (
-               <span key={tag} className="px-3 py-1.5 bg-muted/50 hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/20 rounded-lg text-sm transition-colors cursor-pointer font-mono">
-                 {tag}
-               </span>
-             ))}
-           </div>
-        </section>
+        )}
       </div>
     </Layout>
   );

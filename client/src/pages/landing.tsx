@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Zap, Globe2, LayoutTemplate, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Zap, Globe2, LayoutTemplate, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useRef } from "react";
 import { Hero3D } from "@/components/hero-3d";
@@ -123,34 +123,26 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Neighborhoods List */}
+        {/* Join Section */}
         <section id="neighborhoods" className="mb-40 pt-20">
           <div className="flex items-end justify-between mb-16 border-b border-white/20 pb-4">
-             <h2 className="text-4xl font-display font-bold uppercase">Neighborhoods</h2>
-             <span className="font-mono text-sm opacity-60">ACTIVE_NODES</span>
+             <h2 className="text-4xl font-display font-bold uppercase">Join the Network</h2>
+             <span className="font-mono text-sm opacity-60">NEIGHBORHOODS</span>
           </div>
 
           <div className="space-y-0">
             {[
-              { name: "Pixel Art", status: "OPEN", count: "12.4k", desc: "Low-res masterpieces" },
-              { name: "Shader Dev", status: "OPEN", count: "8.2k", desc: "GLSL wizardry & math" },
-              { name: "Cozy UI", status: "OPEN", count: "15.1k", desc: "Digital hygge interfaces" },
-              { name: "Retro Gaming", status: "CLOSED", count: "FULL", desc: "Waitlist only" },
-            ].map((hood, i) => (
-              <div key={i} className="group border-b border-white/10 py-8 flex flex-col md:flex-row md:items-center justify-between hover:bg-white/5 transition-colors -mx-4 px-4 cursor-pointer">
+              { name: "Create Your Hood", desc: "Start your own community and invite builders who share your passion." },
+              { name: "Earn WozBucks", desc: "Post, like, complete bounties — every action earns you credits." },
+              { name: "Build Together", desc: "Collaborate in neighborhoods, share projects, and level up." },
+            ].map((item, i) => (
+              <div key={i} className="group border-b border-white/10 py-8 flex flex-col md:flex-row md:items-center justify-between hover:bg-white/5 transition-colors -mx-4 px-4">
                  <div className="mb-4 md:mb-0">
                    <div className="flex items-center gap-3 mb-1">
-                     <h3 className="text-3xl font-display font-bold">{hood.name}</h3>
-                     <span className={`text-[10px] px-2 py-0.5 border ${hood.status === 'OPEN' ? 'border-green-500 text-green-500' : 'border-red-500 text-red-500'} rounded-full font-mono uppercase`}>
-                       {hood.status}
-                     </span>
+                     <span className="text-xs font-mono opacity-40">/{String(i+1).padStart(2, '0')}</span>
+                     <h3 className="text-3xl font-display font-bold">{item.name}</h3>
                    </div>
-                   <p className="text-neutral-500">{hood.desc}</p>
-                 </div>
-                 
-                 <div className="flex items-center gap-12 font-mono text-sm">
-                   <span className="opacity-60">{hood.count} CITIZENS</span>
-                   <ArrowUpRight className="w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity -translate-x-2 group-hover:translate-x-0 duration-300" />
+                   <p className="text-neutral-500">{item.desc}</p>
                  </div>
               </div>
             ))}

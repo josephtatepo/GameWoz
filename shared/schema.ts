@@ -31,6 +31,8 @@ export const neighborhoods = pgTable("neighborhoods", {
   founderId: integer("founder_id"),
   vibeRules: text("vibe_rules").default(""),
   status: text("status").default("active").notNull(),
+  accessMode: text("access_mode").default("open").notNull(),
+  maxMembers: integer("max_members").default(0).notNull(),
   memberCount: integer("member_count").default(0).notNull(),
 });
 

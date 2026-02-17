@@ -30,6 +30,8 @@ export interface IStorage {
   updateNeighborhood(id: string, data: Partial<Neighborhood>): Promise<Neighborhood | undefined>;
   joinNeighborhood(userId: number, hoodId: string): Promise<void>;
   leaveNeighborhood(userId: number, hoodId: string): Promise<void>;
+  getNeighborhoodMembers(hoodId: string): Promise<User[]>;
+  kickMember(userId: number, hoodId: string): Promise<void>;
 
   createPost(authorId: number, data: { content: string; neighborhoodId: string; image?: string | null }, safetyScore?: number): Promise<Post>;
   getPosts(neighborhoodId?: string, limit?: number): Promise<(Post & { author: User })[]>;
@@ -138,6 +140,7 @@ class DatabaseStorage implements IStorage {
   }
 
   async leaveNeighborhood(userId: number, hoodId: string): Promise<void> {
+    if (hoodId === "gamewoz-fans") return;
     const user = await this.getUserById(userId);
     if (!user) return;
 
@@ -148,6 +151,19 @@ class DatabaseStorage implements IStorage {
     await db.update(neighborhoods).set({
       memberCount: sql`GREATEST(${neighborhoods.memberCount} - 1, 0)`,
     }).where(eq(neighborhoods.id, hoodId));
+  }
+
+  async getNeighborhoodMembers(hoodId: string): Promise<User[]> {
+    return db.select().from(users)
+      .where(and(
+        sql`${hoodId} = ANY(${users.joinedHoods})`,
+        eq(users.deleted, false)
+      ));
+  }
+
+  async kickMember(userId: number, hoodId: string): Promise<void> {
+    if (hoodId === "gamewoz-fans") return;
+    await this.leaveNeighborhood(userId, hoodId);
   }
 
   async createPost(authorId: number, data: { content: string; neighborhoodId: string; image?: string | null }, safetyScore?: number): Promise<Post> {
