@@ -93,6 +93,9 @@ export const bounties = pgTable("bounties", {
   total: integer("total").notNull(),
   expiresAt: text("expires_at").notNull(),
   assignedUserId: integer("assigned_user_id"),
+  createdBy: integer("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  submissionNote: text("submission_note"),
 });
 
 export const pulseMessages = pgTable("pulse_messages", {
