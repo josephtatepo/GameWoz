@@ -44,7 +44,7 @@ const VIDEOS = [
 export default function Videos() {
   return (
     <Layout>
-      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4 flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50 p-4 flex items-center justify-between">
         <h2 className="text-xl font-bold font-display flex items-center gap-2">
           <Play className="w-5 h-5 fill-primary text-primary" />
           Theater
@@ -65,10 +65,10 @@ export default function Videos() {
             <button 
               key={tag}
               className={cn(
-                "px-4 py-1.5 rounded-[20px] text-sm font-medium whitespace-nowrap transition-colors",
+                "px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
                 i === 0 
                   ? "bg-primary text-primary-foreground" 
-                  : "glass-card border border-white/20 hover:bg-white/10"
+                  : "bg-muted/50 hover:bg-muted border border-transparent hover:border-border"
               )}
             >
               {tag}
@@ -78,8 +78,8 @@ export default function Videos() {
 
         <div className="grid gap-6">
           {VIDEOS.map((video) => (
-            <div key={video.id} className="group cursor-pointer glass-card rounded-[20px] p-4">
-              <div className="relative aspect-video rounded-[20px] overflow-hidden mb-3 border border-white/20">
+            <div key={video.id} className="group cursor-pointer">
+              <div className="relative aspect-video rounded-xl overflow-hidden mb-3 border border-border/50 bg-black/50">
                 <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                   <div className="w-12 h-12 rounded-full bg-background/20 backdrop-blur-sm flex items-center justify-center border border-white/20 group-hover:scale-110 transition-transform">

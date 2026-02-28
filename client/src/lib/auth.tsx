@@ -25,7 +25,7 @@ type AuthState = {
   user: UserData | null;
   loading: boolean;
   session: Session | null;
-  signInWithProvider: (provider: "google" | "twitter" | "discord") => Promise<void>;
+  signInWithProvider: (provider: "google" | "apple" | "twitter" | "discord") => Promise<void>;
   signUpWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
   signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
   loginAsGuest: () => void;
@@ -99,12 +99,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchAppUser]);
 
-  const signInWithProvider = async (provider: "google" | "twitter" | "discord") => {
+  const signInWithProvider = async (provider: "google" | "apple" | "twitter" | "discord") => {
     const sb = supabaseRef.current || await getSupabase();
-    // Supabase uses "x" for X/Twitter OAuth 2.0
-    const supabaseProvider = provider === "twitter" ? "x" : provider;
     const { error } = await sb.auth.signInWithOAuth({
-      provider: supabaseProvider,
+      provider,
       options: {
         redirectTo: window.location.origin,
       },

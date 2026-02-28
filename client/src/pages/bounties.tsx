@@ -178,7 +178,7 @@ export default function Bounties() {
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4">
+      <header className="sticky top-0 z-40 bg-background/30 backdrop-blur-[30px] shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] border-b border-border/50 p-4">
         <div className="flex items-center justify-between">
           <h2 data-testid="text-bounty-title" className="text-xl font-bold font-display flex items-center gap-2">
             <Crosshair className="w-5 h-5 text-primary" />
@@ -213,7 +213,7 @@ export default function Bounties() {
 
       <div className="p-4 space-y-6 pb-20">
         {showCreate && (
-          <div className="glass-panel p-6 rounded-[20px] border border-primary/20 space-y-4">
+          <div className="glass-panel p-6 rounded-2xl border border-primary/20 space-y-4">
             <h3 className="text-sm font-bold uppercase tracking-widest font-display flex items-center gap-2">
               <Zap className="w-4 h-4 text-primary" />
               Create Bounty

@@ -37,7 +37,7 @@ export default function Wallet() {
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4">
+      <header className="sticky top-0 z-40 bg-background/30 backdrop-blur-[30px] shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] border-b border-border/50 p-4">
         <h2 data-testid="text-wallet-title" className="text-xl font-bold font-display flex items-center gap-2">
           <Zap className="w-5 h-5 fill-primary text-primary" />
           Woz-Wallet
@@ -45,7 +45,7 @@ export default function Wallet() {
       </header>
 
       <div className="p-4 space-y-6 pb-20">
-        <div className="liquid-glass rounded-[20px] p-6 relative overflow-hidden group">
+        <div className="liquid-glass rounded-2xl p-6 relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/30 transition-colors duration-500" />
           <div className="relative z-10">
             <div className="text-muted-foreground text-sm font-bold tracking-wider mb-1 uppercase">Total Balance</div>
@@ -53,10 +53,10 @@ export default function Wallet() {
               {balance.toLocaleString()}
             </div>
             <div className="flex gap-3">
-              <button className="flex-1 bg-primary text-primary-foreground py-2.5 rounded-[20px] font-bold shadow-lg hover:translate-y-[-2px] active:scale-95 transition-all flex items-center justify-center gap-2">
+              <button className="flex-1 bg-primary text-primary-foreground py-2.5 rounded-xl font-bold shadow-lg hover:translate-y-[-2px] active:scale-95 transition-all flex items-center justify-center gap-2">
                 <ArrowUpRight className="w-4 h-4" /> Top Up
               </button>
-              <button className="flex-1 glass-card border border-white/20 hover:bg-white/10 text-foreground py-2.5 rounded-[20px] font-bold hover:translate-y-[-2px] active:scale-95 transition-all flex items-center justify-center gap-2">
+              <button className="flex-1 bg-card/50 border border-border/50 hover:bg-card text-foreground py-2.5 rounded-xl font-bold hover:translate-y-[-2px] active:scale-95 transition-all flex items-center justify-center gap-2">
                 <History className="w-4 h-4" /> History
               </button>
             </div>
@@ -89,7 +89,7 @@ export default function Wallet() {
               <div className="p-6 text-center text-muted-foreground font-mono text-sm animate-pulse">[LOADING LEDGER...]</div>
             ) : entries.length > 0 ? (
               entries.map((tx: any) => (
-                <div key={tx.id} className="flex items-center justify-between p-3 rounded-[20px] glass-card hover:bg-white/5 transition-colors">
+                <div key={tx.id} className="flex items-center justify-between p-3 rounded-xl bg-card/30 border border-border/50 hover:bg-card/50 transition-colors">
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-full ${tx.amount > 0 ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
                       {tx.amount > 0 ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownLeft className="w-4 h-4" />}

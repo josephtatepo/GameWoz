@@ -84,7 +84,7 @@ GameWoz is a brutalist-styled social network for builders featuring neighborhood
   - WebGL check added to hero-3d.tsx to prevent crashes
 - **Feb 16, 2026**: Migrated to Supabase
   - Database: Supabase PostgreSQL via connection pooler (replaces Replit built-in)
-  - Auth: Supabase OAuth with social login (Google, Apple, Discord active; X/Twitter coming soon)
+  - Auth: Supabase OAuth with social login (Google, Apple, X/Twitter, Discord)
   - Replaced Passport.js session auth with Supabase JWT verification middleware
   - Added supabaseId (UUID) to users table for linking Supabase auth users
   - All API calls use Bearer token auth instead of cookies
@@ -105,7 +105,7 @@ GameWoz is a brutalist-styled social network for builders featuring neighborhood
 - **Frontend**: React + Vite, TanStack Query, wouter routing, Tailwind CSS, shadcn/ui
 - **Backend**: Express.js, Supabase JWT auth middleware
 - **Database**: Supabase PostgreSQL with Drizzle ORM (via pooler)
-- Auth: Supabase OAuth (Google, Apple, Discord active; X/Twitter coming soon)
+- **Auth**: Supabase OAuth (Google, Apple, X/Twitter, Discord)
 - **AI**: Gemini 2.5 Flash via Replit AI Integrations for content moderation
 
 ### Key Files
@@ -143,7 +143,7 @@ GameWoz is a brutalist-styled social network for builders featuring neighborhood
 ### Features
 - Brutalist/dark UI design with font-display headings
 - Guest browsing mode (read-only)
-- Social OAuth login (Google, Apple, Discord active; X/Twitter coming soon)
+- Social OAuth login (Google, Discord active; Apple, X/Twitter coming soon)
 - Email/password authentication
 - WozBucks economy with genesis grant (500 on signup)
 - Default neighborhood: GameWoz Fans (auto-join on signup)

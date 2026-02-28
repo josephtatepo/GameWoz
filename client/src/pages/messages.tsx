@@ -131,10 +131,10 @@ export default function Messages() {
     <Layout>
       <div className="flex h-[calc(100vh-theme(spacing.16))] md:h-[calc(100vh-theme(spacing.8))]">
         <div className={cn(
-          "w-full md:w-80 border-r border-white/10 flex flex-col glass-panel rounded-r-[20px] md:rounded-l-none",
+          "w-full md:w-80 border-r border-border flex flex-col bg-background",
           showChatPanel ? "hidden md:flex" : "flex"
         )}>
-          <div className="p-4 border-b border-white/10">
+          <div className="p-4 border-b border-border">
             <div className="flex items-center justify-between mb-3 sm:mb-4">
               <h1 data-testid="text-comms-title" className="text-xl sm:text-2xl font-display font-black uppercase tracking-tighter">Comms</h1>
               {user && !user.isGuest && (
@@ -156,7 +156,7 @@ export default function Messages() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="SEARCH USERS..."
-                  className="w-full glass-card rounded-[20px] border border-white/20 focus:border-primary py-2 pl-9 pr-4 text-sm font-mono placeholder:text-muted-foreground focus:outline-none transition-colors"
+                  className="w-full bg-muted/50 border border-primary/30 focus:border-primary rounded-none py-2 pl-9 pr-4 text-sm font-mono placeholder:text-muted-foreground focus:outline-none transition-colors"
                   autoFocus
                 />
               </div>
@@ -169,7 +169,7 @@ export default function Messages() {
                   value={filterQuery}
                   onChange={(e) => setFilterQuery(e.target.value)}
                   placeholder="FILTER CHANNELS..."
-                  className="w-full glass-card rounded-[20px] border border-white/20 focus:border-border py-2 pl-9 pr-4 text-sm font-mono placeholder:text-muted-foreground focus:outline-none transition-colors"
+                  className="w-full bg-muted/50 border border-transparent focus:border-border rounded-none py-2 pl-9 pr-4 text-sm font-mono placeholder:text-muted-foreground focus:outline-none transition-colors"
                 />
               </div>
             )}

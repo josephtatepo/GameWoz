@@ -75,7 +75,7 @@ export function CreatePostModal({ children, defaultHoodId }: { children: React.R
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>
-      <DialogContent className="w-[95%] sm:max-w-[600px] p-0 gap-0 overflow-hidden">
+      <DialogContent className="w-[95%] sm:max-w-[600px] rounded-none p-0 gap-0 overflow-hidden border border-white/20 bg-black shadow-2xl">
         <VisuallyHidden>
           <DialogTitle>Create New Post</DialogTitle>
         </VisuallyHidden>

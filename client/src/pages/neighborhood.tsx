@@ -57,7 +57,7 @@ function PostCard({ post }: { post: any }) {
   return (
     <>
       <GuestGuard isOpen={showGuard} onClose={() => setShowGuard(false)} action={guardAction} />
-      <div className="border-b border-white/10 p-4 sm:p-6 hover:bg-white/5 transition-colors group cursor-pointer glass-card rounded-[20px] mx-2 my-1">
+      <div className="border-b border-border p-4 sm:p-6 hover:bg-white/5 transition-colors group cursor-pointer bg-background">
         <div className="flex gap-3 sm:gap-6">
           <Avatar className="w-10 h-10 sm:w-14 sm:h-14 border border-white/20 rounded-none bg-black shrink-0">
             <AvatarImage src={post.author?.avatar} className="grayscale group-hover:grayscale-0 transition-all duration-500" />
@@ -165,7 +165,7 @@ function ConfigureHoodModal({ hood, open, onClose }: { hood: any; open: boolean;
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="text-white max-w-lg">
+      <DialogContent className="bg-black border border-border text-white max-w-lg rounded-none">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-wider text-xl flex items-center gap-2">
             <Settings className="w-5 h-5" /> Configure {hood?.name}
@@ -391,7 +391,7 @@ export default function Neighborhood() {
       {canEditHood && <ConfigureHoodModal hood={hood} open={showConfig} onClose={() => setShowConfig(false)} />}
 
       <div className="relative">
-        <div className="h-32 sm:h-48 relative overflow-hidden glass-card rounded-[20px] border border-white/20 group">
+        <div className="h-32 sm:h-48 relative overflow-hidden border-b border-border group">
            {hood.cover ? (
              <img src={hood.cover} className="w-full h-full object-cover grayscale opacity-50 hover:grayscale-0 transition-all duration-700" />
            ) : (
@@ -431,7 +431,7 @@ export default function Neighborhood() {
 
         <div className="px-4 sm:px-6 relative -mt-10 sm:-mt-12 flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4 sm:gap-6">
           <div>
-            <div className="w-16 h-16 sm:w-24 sm:h-24 glass-card border border-white/20 shadow-xl flex items-center justify-center text-2xl sm:text-4xl mb-3 sm:mb-4 rounded-[20px]">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-black border border-border shadow-xl flex items-center justify-center text-2xl sm:text-4xl mb-3 sm:mb-4 rounded-none">
               {hood.icon}
             </div>
             <h1 data-testid="text-neighborhood-name" className="text-2xl sm:text-4xl font-display font-black uppercase tracking-tighter mb-1">{hood.name}</h1>
@@ -455,7 +455,7 @@ export default function Neighborhood() {
           </div>
 
           {isDefaultHood && joined ? (
-            <div className="w-full sm:w-auto px-8 py-3 rounded-[20px] glass-card border border-white/20 text-muted-foreground text-sm uppercase tracking-wide text-center font-mono">
+            <div className="w-full sm:w-auto px-8 py-3 border border-border text-muted-foreground text-sm uppercase tracking-wide text-center font-mono">
               Official hub — can't leave!
             </div>
           ) : (
@@ -463,9 +463,9 @@ export default function Neighborhood() {
               data-testid="button-join-hood"
               onClick={handleJoin}
               className={cn(
-                "w-full sm:w-auto px-8 py-3 rounded-[20px] font-bold transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm border",
+                "w-full sm:w-auto px-8 py-3 font-bold transition-all flex items-center justify-center gap-2 uppercase tracking-wide text-sm border",
                 joined
-                  ? "glass-card text-white border-white/20 hover:border-white"
+                  ? "bg-black text-white border-border hover:border-white"
                   : "bg-white text-black border-white hover:bg-neutral-200"
               )}
             >
@@ -474,16 +474,16 @@ export default function Neighborhood() {
           )}
         </div>
 
-        <div className="px-4 sm:px-6 pb-6 sm:pb-8 border-b border-white/10">
+        <div className="px-4 sm:px-6 pb-6 sm:pb-8 border-b border-border">
           <p className="text-muted-foreground text-sm sm:text-lg leading-relaxed max-w-2xl font-light">{hood.description}</p>
         </div>
 
-        <div className="pb-20 divide-y divide-white/10 border-b border-white/10">
+        <div className="pb-20 divide-y divide-border border-b border-border">
           {postsList.map((post: any) => (
             <PostCard key={post.id} post={post} />
           ))}
           {postsList.length === 0 && (
-            <div className="p-20 text-center text-muted-foreground glass-card rounded-[20px] border border-white/10 mx-4">
+            <div className="p-20 text-center text-muted-foreground">
               <p className="font-mono text-sm">[NO TRANSMISSIONS IN THIS NEIGHBORHOOD]</p>
             </div>
           )}
