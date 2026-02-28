@@ -18,6 +18,7 @@ export const users = pgTable("users", {
   balance: integer("balance").default(500).notNull(),
   interests: text("interests").array().default(sql`ARRAY[]::text[]`).notNull(),
   joinedHoods: text("joined_hoods").array().default(sql`ARRAY[]::text[]`).notNull(),
+  showWozBucks: boolean("show_woz_bucks").default(true).notNull(),
   deleted: boolean("deleted").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

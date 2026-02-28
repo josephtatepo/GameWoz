@@ -199,12 +199,14 @@ export default function UserProfile() {
           {profileUser.bio || "No bio yet."}
         </p>
 
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
-            <Zap className="w-5 h-5 text-primary mb-1" />
-            <div className="text-2xl font-bold font-display">{profileUser.balance?.toLocaleString() || 0}</div>
-            <div className="text-xs text-muted-foreground tracking-wider">WozBucks</div>
-          </div>
+        <div className={`grid ${profileUser.showWozBucks !== false ? "grid-cols-3" : "grid-cols-2"} gap-4 mb-8`}>
+          {profileUser.showWozBucks !== false && (
+            <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+              <Zap className="w-5 h-5 text-primary mb-1" />
+              <div data-testid="text-user-balance" className="text-2xl font-bold font-display">{profileUser.balance?.toLocaleString() || 0}</div>
+              <div className="text-xs text-muted-foreground tracking-wider">WozBucks</div>
+            </div>
+          )}
           <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
             <Hexagon className="w-5 h-5 text-primary mb-1" />
             <div className="text-2xl font-bold font-display">{profileUser.joinedHoods?.length || 0}</div>

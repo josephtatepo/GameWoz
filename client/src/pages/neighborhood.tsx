@@ -89,17 +89,17 @@ function PostCard({ post }: { post: any }) {
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("like"); }}
                 className={cn("flex items-center gap-3 hover:text-primary transition-colors uppercase tracking-widest", post.liked && "text-primary font-bold")}>
                 <Heart className={cn("w-4 h-4", post.liked && "fill-current")} />
-                <span>{post.likes} ACKS</span>
+                <span>{post.likes} Likes</span>
               </button>
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("reply"); }}
                 className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest">
                 <MessageSquare className="w-4 h-4" />
-                <span>{post.replyCount} RESP</span>
+                <span>{post.replyCount} Replies</span>
               </button>
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("repost"); }}
                 className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest">
                 <Repeat className="w-4 h-4" />
-                <span>ECHO</span>
+                <span>Repost</span>
               </button>
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("share"); }}
                 className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest">

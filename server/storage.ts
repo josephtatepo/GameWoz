@@ -40,6 +40,7 @@ export interface IStorage {
   deletePost(id: number): Promise<void>;
   likePost(postId: number, userId: number): Promise<boolean>;
   isPostLiked(postId: number, userId: number): Promise<boolean>;
+  getLikedPosts(userId: number): Promise<Post[]>;
 
   getDirectMessages(userId: number, otherId: number): Promise<DirectMessage[]>;
   sendDirectMessage(senderId: number, receiverId: number, content: string): Promise<DirectMessage>;
@@ -233,6 +234,20 @@ class DatabaseStorage implements IStorage {
     const existing = await db.select().from(postLikes)
       .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, userId)));
     return existing.length > 0;
+  }
+
+  async getLikedPosts(userId: number): Promise<Post[]> {
+    const liked = await db.select({ postId: postLikes.postId })
+      .from(postLikes)
+      .where(eq(postLikes.userId, userId));
+    if (liked.length === 0) return [];
+    const likedIds = liked.map(l => l.postId);
+    return db.select().from(posts)
+      .where(and(
+        sql`${posts.id} = ANY(${likedIds})`,
+        eq(posts.deleted, false)
+      ))
+      .orderBy(desc(posts.createdAt));
   }
 
   async getDirectMessages(userId: number, otherId: number): Promise<DirectMessage[]> {

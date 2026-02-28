@@ -45,7 +45,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
             </h1>
           </div>
           <div className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest pl-4">
-            System v2.0.4
+            System v0.1.0
           </div>
         </div>
         <div className="px-6 pb-4">
@@ -136,7 +136,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         <CreatePostModal defaultHoodId={currentHoodId}>
           <button className="w-full bg-primary text-black py-3 font-black transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs border border-transparent hover:bg-white hover:text-black hover:border-white">
             <Plus className="w-4 h-4" />
-            <span>Init Post</span>
+            <span>Post</span>
           </button>
         </CreatePostModal>
       </div>

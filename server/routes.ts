@@ -352,6 +352,12 @@ export async function registerRoutes(
     res.json({ ok: true });
   });
 
+  app.get("/api/posts/liked", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const liked = await storage.getLikedPosts(user.id);
+    res.json(liked);
+  });
+
   app.get("/api/messages/partners", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
     const user = (req as any).appUser;
     const partners = await storage.getConversationPartners(user.id);
@@ -491,13 +497,14 @@ export async function registerRoutes(
 
   app.patch("/api/users/me", requireAuth, async (req: Request, res: Response) => {
     const user = (req as any).appUser;
-    const { displayName, bio, interests, handle, avatar, coverPhoto } = req.body;
+    const { displayName, bio, interests, handle, avatar, coverPhoto, showWozBucks } = req.body;
     const updates: any = {};
     if (displayName) updates.displayName = displayName;
     if (bio !== undefined) updates.bio = bio;
     if (interests) updates.interests = interests;
     if (avatar !== undefined) updates.avatar = avatar;
     if (coverPhoto !== undefined) updates.coverPhoto = coverPhoto;
+    if (showWozBucks !== undefined) updates.showWozBucks = !!showWozBucks;
     if (handle !== undefined) {
       const cleaned = handle.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30);
       if (cleaned.length < 2) {

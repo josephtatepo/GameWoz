@@ -112,7 +112,7 @@ function PostCard({ post }: { post: any }) {
                 onClick={(e) => { e.stopPropagation(); handleInteraction("like this post"); }}
               >
                 <Heart className={cn("w-4 h-4", post.liked && "fill-current")} />
-                <span>{post.likes} ACKS</span>
+                <span>{post.likes} Likes</span>
               </button>
               
               <button 
@@ -120,7 +120,7 @@ function PostCard({ post }: { post: any }) {
                 onClick={(e) => { e.stopPropagation(); handleInteraction("reply to this post"); }}
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>{post.replyCount} RESP</span>
+                <span>{post.replyCount} Replies</span>
               </button>
               
               <button 
@@ -128,7 +128,7 @@ function PostCard({ post }: { post: any }) {
                 onClick={(e) => { e.stopPropagation(); handleInteraction("repost this"); }}
               >
                 <Repeat className="w-4 h-4" />
-                <span>ECHO</span>
+                <span>Repost</span>
               </button>
               
               <button 
@@ -136,7 +136,7 @@ function PostCard({ post }: { post: any }) {
                 onClick={(e) => { e.stopPropagation(); handleInteraction("tip this post"); }}
               >
                 <Zap className="w-4 h-4" />
-                <span>VAL</span>
+                <span>Tip</span>
               </button>
 
               <button 

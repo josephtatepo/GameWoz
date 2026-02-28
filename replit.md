@@ -4,6 +4,14 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Feb 28, 2026**: UI label renames, Profile tabs, Settings page, favicon
+  - Renamed UI labels: Acks→Likes, Resp→Replies, Echo→Repost, Val→Tip, Init Post→Post, System V2.0.4→v0.1.0
+  - Profile page: Posts and Likes tabs now functional (Likes tab fetches liked posts from /api/posts/liked)
+  - Settings page: functional with navigation links, "Show WozBucks to Public" privacy toggle, theme/dark mode
+  - Added `showWozBucks` boolean field to users table (default true)
+  - Public user profiles respect showWozBucks setting (hides balance when false)
+  - Added favicon from attached image
+  - Added `createdBy`, `createdAt`, `submissionNote` fields to bounties table
 - **Feb 17, 2026**: Neighborhoods overhaul
   - Fixed neighborhood creation: POST /api/neighborhoods endpoint with validation, auto-join, persist to DB
   - Interactive neighborhoods page at /map: real API-driven grid with search, status badges, citizen counts

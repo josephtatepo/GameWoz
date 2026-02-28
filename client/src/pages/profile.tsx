@@ -17,6 +17,7 @@ export default function Profile() {
   const [editBio, setEditBio] = useState(user?.bio || "");
   const [editHandle, setEditHandle] = useState(user?.handle || "");
   const [handleError, setHandleError] = useState("");
+  const [activeTab, setActiveTab] = useState<"posts" | "likes">("posts");
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
@@ -50,6 +51,16 @@ export default function Profile() {
     enabled: !!user && !user.isGuest,
   });
 
+  const { data: likedPosts } = useQuery({
+    queryKey: ["/api/posts/liked"],
+    queryFn: async () => {
+      const res = await fetchWithAuth("/api/posts/liked");
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!user && !user.isGuest && activeTab === "likes",
+  });
+
   const updateMutation = useMutation({
     mutationFn: async () => {
       const body: any = { displayName: editName, bio: editBio };
@@ -77,6 +88,8 @@ export default function Profile() {
   });
 
   const posts = myPosts || [];
+  const liked = likedPosts || [];
+  const displayPosts = activeTab === "posts" ? posts : liked;
 
   const timeAgo = (date: string) => {
     const now = new Date();
@@ -241,24 +254,31 @@ export default function Profile() {
         </div>
 
         <div className="border-b border-border/50 flex gap-6 mb-6">
-          {["Posts", "Likes"].map((tab, i) => (
+          {(["posts", "likes"] as const).map((tab) => (
             <button
               key={tab}
+              data-testid={`tab-${tab}`}
+              onClick={() => setActiveTab(tab)}
               className={cn(
-                "pb-3 text-sm font-bold transition-colors relative",
-                i === 0 ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                "pb-3 text-sm font-bold transition-colors relative capitalize",
+                activeTab === tab ? "text-primary" : "text-muted-foreground hover:text-foreground"
               )}
             >
               {tab}
-              {i === 0 && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />}
+              {activeTab === tab && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />}
             </button>
           ))}
         </div>
 
         <div className="space-y-4">
-          {posts.map((post: any) => (
-            <div key={post.id} className="p-4 rounded-2xl border border-border/50 bg-card/30">
+          {displayPosts.map((post: any) => (
+            <div key={post.id} data-testid={`card-post-${post.id}`} className="p-4 rounded-2xl border border-border/50 bg-card/30">
               <p className="mb-3 text-sm leading-relaxed">{post.content}</p>
+              {post.image && (
+                <div className="mb-3 overflow-hidden border border-white/10 rounded-lg">
+                  <img src={post.image} alt="" className="w-full h-auto object-cover max-h-[300px]" />
+                </div>
+              )}
               <div className="flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1"><Heart className="w-3 h-3" /> {post.likes}</span>
                 <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" /> {post.replyCount}</span>
@@ -266,8 +286,10 @@ export default function Profile() {
               </div>
             </div>
           ))}
-          {posts.length === 0 && (
-            <div className="p-8 text-center text-muted-foreground font-mono text-sm">[NO TRANSMISSIONS YET]</div>
+          {displayPosts.length === 0 && (
+            <div className="p-8 text-center text-muted-foreground font-mono text-sm">
+              {activeTab === "posts" ? "[NO POSTS YET]" : "[NO LIKED POSTS YET]"}
+            </div>
           )}
         </div>
       </div>

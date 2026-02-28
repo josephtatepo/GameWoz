@@ -51,7 +51,7 @@ export default function Landing() {
             >
               <span>[ SYSTEM STATUS: ONLINE ]</span>
               <span className="h-px flex-1 bg-white/20" />
-              <span>v2.0.4</span>
+              <span>v0.1.0</span>
             </motion.div>
 
             <motion.h1 
