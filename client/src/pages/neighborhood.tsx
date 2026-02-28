@@ -57,53 +57,53 @@ function PostCard({ post }: { post: any }) {
   return (
     <>
       <GuestGuard isOpen={showGuard} onClose={() => setShowGuard(false)} action={guardAction} />
-      <div className="border-b border-border p-6 hover:bg-white/5 transition-colors group cursor-pointer bg-background">
-        <div className="flex gap-6">
-          <Avatar className="w-14 h-14 border border-white/20 rounded-none bg-black">
+      <div className="border-b border-border p-4 sm:p-6 hover:bg-white/5 transition-colors group cursor-pointer bg-background">
+        <div className="flex gap-3 sm:gap-6">
+          <Avatar className="w-10 h-10 sm:w-14 sm:h-14 border border-white/20 rounded-none bg-black shrink-0">
             <AvatarImage src={post.author?.avatar} className="grayscale group-hover:grayscale-0 transition-all duration-500" />
-            <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono">{(post.author?.username || "?")[0].toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono text-xs sm:text-base">{(post.author?.username || "?")[0].toUpperCase()}</AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-4 flex-wrap">
-                <Link href={`/users/${post.author?.id}`}><span className="font-bold text-white hover:underline cursor-pointer text-lg font-display uppercase tracking-wide">{post.author?.displayName}</span></Link>
-                <Link href={`/users/${post.author?.id}`}><span className="text-neutral-500 text-xs font-mono hover:text-primary cursor-pointer">@{post.author?.handle || post.author?.username}</span></Link>
-                <span className="text-neutral-600 text-[10px] font-mono uppercase tracking-widest border border-neutral-800 px-2 py-0.5">T-{timeAgo(post.createdAt)}</span>
+            <div className="flex items-start justify-between mb-1 sm:mb-2">
+              <div className="flex items-center gap-2 sm:gap-4 flex-wrap min-w-0">
+                <Link href={`/users/${post.author?.id}`}><span className="font-bold text-white hover:underline cursor-pointer text-sm sm:text-lg font-display uppercase tracking-wide truncate">{post.author?.displayName}</span></Link>
+                <Link href={`/users/${post.author?.id}`}><span className="text-neutral-500 text-xs font-mono hover:text-primary cursor-pointer hidden sm:inline">@{post.author?.handle || post.author?.username}</span></Link>
+                <span className="text-neutral-600 text-[10px] font-mono uppercase tracking-widest border border-neutral-800 px-1.5 py-0.5">T-{timeAgo(post.createdAt)}</span>
               </div>
-              <button onClick={(e) => { e.stopPropagation(); }} className="text-neutral-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onClick={(e) => { e.stopPropagation(); }} className="text-neutral-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-2">
                 <MoreHorizontal className="w-4 h-4" />
               </button>
             </div>
-            <div className="mb-4">
-              <span className="inline-flex items-center px-2 py-1 border border-primary/40 text-[9px] font-bold uppercase tracking-widest text-primary mb-3 bg-primary/5">
+            <div className="mb-3 sm:mb-4">
+              <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 border border-primary/40 text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-primary mb-2 sm:mb-3 bg-primary/5">
                 /{post.neighborhoodId}
               </span>
-              <p className="text-lg leading-relaxed whitespace-pre-wrap font-light text-neutral-300">{post.content}</p>
+              <p className="text-sm sm:text-lg leading-relaxed whitespace-pre-wrap font-light text-neutral-300">{post.content}</p>
             </div>
             {post.image && (
-              <div className="mb-6 overflow-hidden border border-white/10 relative group/image">
-                <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[500px] grayscale hover:grayscale-0 transition-all duration-700" />
+              <div className="mb-4 sm:mb-6 overflow-hidden border border-white/10 relative group/image">
+                <img src={post.image} alt="Post content" className="w-full h-auto object-cover max-h-[300px] sm:max-h-[500px] grayscale hover:grayscale-0 transition-all duration-700" />
               </div>
             )}
-            <div className="flex items-center justify-between mt-6 text-neutral-500 pr-4 font-mono text-xs">
+            <div className="flex items-center justify-between mt-3 sm:mt-6 text-neutral-500 font-mono text-[10px] sm:text-xs">
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("like"); }}
-                className={cn("flex items-center gap-3 hover:text-primary transition-colors uppercase tracking-widest", post.liked && "text-primary font-bold")}>
-                <Heart className={cn("w-4 h-4", post.liked && "fill-current")} />
-                <span>{post.likes} Likes</span>
+                className={cn("flex items-center gap-1.5 sm:gap-3 hover:text-primary transition-colors uppercase tracking-widest", post.liked && "text-primary font-bold")}>
+                <Heart className={cn("w-3.5 h-3.5 sm:w-4 sm:h-4", post.liked && "fill-current")} />
+                <span>{post.likes}</span>
               </button>
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("reply"); }}
-                className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest">
-                <MessageSquare className="w-4 h-4" />
-                <span>{post.replyCount} Replies</span>
+                className="flex items-center gap-1.5 sm:gap-3 hover:text-white transition-colors uppercase tracking-widest">
+                <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span>{post.replyCount}</span>
               </button>
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("repost"); }}
-                className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest">
-                <Repeat className="w-4 h-4" />
-                <span>Repost</span>
+                className="flex items-center gap-1.5 sm:gap-3 hover:text-white transition-colors uppercase tracking-widest">
+                <Repeat className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <span className="hidden sm:inline">Repost</span>
               </button>
               <button onClick={(e) => { e.stopPropagation(); handleInteraction("share"); }}
-                className="flex items-center gap-3 hover:text-white transition-colors uppercase tracking-widest">
-                <Share className="w-4 h-4" />
+                className="flex items-center gap-1.5 sm:gap-3 hover:text-white transition-colors uppercase tracking-widest">
+                <Share className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             </div>
           </div>
@@ -391,7 +391,7 @@ export default function Neighborhood() {
       {canEditHood && <ConfigureHoodModal hood={hood} open={showConfig} onClose={() => setShowConfig(false)} />}
 
       <div className="relative">
-        <div className="h-48 relative overflow-hidden border-b border-border group">
+        <div className="h-32 sm:h-48 relative overflow-hidden border-b border-border group">
            {hood.cover ? (
              <img src={hood.cover} className="w-full h-full object-cover grayscale opacity-50 hover:grayscale-0 transition-all duration-700" />
            ) : (
@@ -429,12 +429,12 @@ export default function Neighborhood() {
            </div>
         </div>
 
-        <div className="px-6 relative -mt-12 flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-6">
+        <div className="px-4 sm:px-6 relative -mt-10 sm:-mt-12 flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-4 sm:gap-6">
           <div>
-            <div className="w-24 h-24 bg-black border border-border shadow-xl flex items-center justify-center text-4xl mb-4 rounded-none">
+            <div className="w-16 h-16 sm:w-24 sm:h-24 bg-black border border-border shadow-xl flex items-center justify-center text-2xl sm:text-4xl mb-3 sm:mb-4 rounded-none">
               {hood.icon}
             </div>
-            <h1 data-testid="text-neighborhood-name" className="text-4xl font-display font-black uppercase tracking-tighter mb-1">{hood.name}</h1>
+            <h1 data-testid="text-neighborhood-name" className="text-2xl sm:text-4xl font-display font-black uppercase tracking-tighter mb-1">{hood.name}</h1>
             <div className="flex items-center gap-3 text-muted-foreground text-xs font-mono uppercase tracking-wide">
               <div className="flex items-center gap-1">
                 <Users className="w-4 h-4" />
@@ -474,8 +474,8 @@ export default function Neighborhood() {
           )}
         </div>
 
-        <div className="px-6 pb-8 border-b border-border">
-          <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl font-light">{hood.description}</p>
+        <div className="px-4 sm:px-6 pb-6 sm:pb-8 border-b border-border">
+          <p className="text-muted-foreground text-sm sm:text-lg leading-relaxed max-w-2xl font-light">{hood.description}</p>
         </div>
 
         <div className="pb-20 divide-y divide-border border-b border-border">

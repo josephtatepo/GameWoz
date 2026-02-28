@@ -49,7 +49,7 @@ export default function Wallet() {
           <div className="absolute top-0 right-0 p-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/30 transition-colors duration-500" />
           <div className="relative z-10">
             <div className="text-muted-foreground text-sm font-bold tracking-wider mb-1 uppercase">Total Balance</div>
-            <div data-testid="text-balance" className="text-5xl font-display font-bold text-foreground mb-4 glass-text" data-text={balance.toLocaleString()}>
+            <div data-testid="text-balance" className="text-3xl sm:text-5xl font-display font-bold text-foreground mb-4 glass-text" data-text={balance.toLocaleString()}>
               {balance.toLocaleString()}
             </div>
             <div className="flex gap-3">

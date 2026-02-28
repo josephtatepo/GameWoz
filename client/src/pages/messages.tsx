@@ -1,6 +1,6 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, MoreHorizontal, Phone, Video, Send, Plus, Image, Paperclip } from "lucide-react";
+import { Search, Phone, Video, Send, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -22,14 +22,6 @@ export default function Messages() {
       return res.json();
     },
     enabled: !!user && !user.isGuest,
-  });
-
-  const { data: allUsers } = useQuery({
-    queryKey: ["/api/neighborhoods"],
-    queryFn: async () => {
-      const res = await fetch("/api/neighborhoods");
-      return res.json();
-    },
   });
 
   const { data: chatMessages, refetch: refetchMessages } = useQuery({
@@ -72,12 +64,17 @@ export default function Messages() {
     sendMutation.mutate(msgInput.trim());
   };
 
+  const showChatPanel = selectedPartnerId !== null;
+
   return (
     <Layout>
-      <div className="flex h-[calc(100vh-theme(spacing.24))] md:h-[calc(100vh-theme(spacing.8))] border-b border-border md:border-b-0">
-        <div className="w-full md:w-80 border-r border-border flex flex-col bg-background">
+      <div className="flex h-[calc(100vh-theme(spacing.16))] md:h-[calc(100vh-theme(spacing.8))]">
+        <div className={cn(
+          "w-full md:w-80 border-r border-border flex flex-col bg-background",
+          showChatPanel ? "hidden md:flex" : "flex"
+        )}>
           <div className="p-4 border-b border-border">
-            <h1 data-testid="text-comms-title" className="text-2xl font-display font-black uppercase tracking-tighter mb-4">Comms</h1>
+            <h1 data-testid="text-comms-title" className="text-xl sm:text-2xl font-display font-black uppercase tracking-tighter mb-3 sm:mb-4">Comms</h1>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input 
@@ -122,31 +119,33 @@ export default function Messages() {
           </div>
         </div>
 
-        <div className="hidden md:flex flex-1 flex-col bg-background/50 backdrop-blur-sm">
+        <div className={cn(
+          "flex-1 flex-col bg-background/50 backdrop-blur-sm",
+          showChatPanel ? "flex" : "hidden md:flex"
+        )}>
           {selectedPartner ? (
             <>
-              <div className="h-16 border-b border-border flex items-center justify-between px-6 bg-background/80 backdrop-blur-md sticky top-0 z-10">
+              <div className="h-14 sm:h-16 border-b border-border flex items-center justify-between px-4 sm:px-6 bg-background/80 backdrop-blur-md sticky top-0 z-10">
                 <div className="flex items-center gap-3">
-                  <Avatar className="w-8 h-8 rounded-none border border-border">
+                  <button
+                    data-testid="button-back-chat"
+                    onClick={() => setSelectedPartnerId(null)}
+                    className="md:hidden p-1 hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground mr-1"
+                  >
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                  <Avatar className="w-7 h-7 sm:w-8 sm:h-8 rounded-none border border-border">
                     <AvatarImage src={selectedPartner.avatar || ""} className="grayscale" />
-                    <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono">{(selectedPartner.username || "?")[0].toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono text-xs">{(selectedPartner.username || "?")[0].toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <div className="font-bold text-sm uppercase tracking-widest">{selectedPartner.displayName || selectedPartner.username}</div>
+                    <div className="font-bold text-xs sm:text-sm uppercase tracking-widest">{selectedPartner.displayName || selectedPartner.username}</div>
                     <span className="text-[10px] font-mono text-muted-foreground uppercase">@{selectedPartner.username}</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button className="p-2 hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground">
-                    <Phone className="w-4 h-4" />
-                  </button>
-                  <button className="p-2 hover:bg-white/10 transition-colors text-muted-foreground hover:text-foreground">
-                    <Video className="w-4 h-4" />
-                  </button>
-                </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-6">
                 <div className="flex justify-center my-4">
                   <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest border border-border px-3 py-1">System: Encryption Enabled</span>
                 </div>
@@ -156,15 +155,15 @@ export default function Messages() {
                   return (
                     <div 
                       key={msg.id} 
-                      className={cn("flex gap-4 max-w-[80%]", isMe ? "ml-auto flex-row-reverse" : "")}
+                      className={cn("flex gap-3 sm:gap-4 max-w-[90%] sm:max-w-[80%]", isMe ? "ml-auto flex-row-reverse" : "")}
                     >
                       {!isMe && (
-                        <Avatar className="w-8 h-8 rounded-none border border-border mt-1">
+                        <Avatar className="w-7 h-7 sm:w-8 sm:h-8 rounded-none border border-border mt-1 shrink-0">
                           <AvatarImage src={selectedPartner.avatar || ""} className="grayscale" />
-                          <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono">{(selectedPartner.username || "?")[0].toUpperCase()}</AvatarFallback>
+                          <AvatarFallback className="rounded-none bg-neutral-900 text-white font-mono text-xs">{(selectedPartner.username || "?")[0].toUpperCase()}</AvatarFallback>
                         </Avatar>
                       )}
-                      <div>
+                      <div className="min-w-0">
                         <div className={cn("flex items-end gap-2 mb-1", isMe ? "flex-row-reverse" : "")}>
                           <span className="font-bold text-xs uppercase tracking-wide">{isMe ? "You" : selectedPartner.username}</span>
                           <span className="text-[10px] font-mono text-muted-foreground">
@@ -172,7 +171,7 @@ export default function Messages() {
                           </span>
                         </div>
                         <div className={cn(
-                          "p-4 text-sm leading-relaxed border",
+                          "p-3 sm:p-4 text-sm leading-relaxed border break-words",
                           isMe ? "bg-primary text-black border-primary font-medium" : "bg-white/5 text-foreground border-white/10"
                         )}>
                           {msg.content}
@@ -184,7 +183,7 @@ export default function Messages() {
                 <div ref={messagesEndRef} />
               </div>
 
-              <div className="p-4 border-t border-border bg-background">
+              <div className="p-3 sm:p-4 border-t border-border bg-background">
                 <div className="flex items-end gap-2 bg-white/5 border border-white/10 p-2 focus-within:border-white/30 transition-colors">
                   <textarea 
                     data-testid="input-message"
@@ -197,7 +196,7 @@ export default function Messages() {
                   <button 
                     data-testid="button-send-message"
                     onClick={handleSend}
-                    className={cn("p-2 transition-colors", msgInput ? "text-primary hover:text-white" : "text-muted-foreground")}
+                    className={cn("p-2 transition-colors shrink-0", msgInput ? "text-primary hover:text-white" : "text-muted-foreground")}
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -205,7 +204,7 @@ export default function Messages() {
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-muted-foreground font-mono text-sm">
+            <div className="flex-1 flex items-center justify-center text-muted-foreground font-mono text-sm p-4 text-center">
               [SELECT A CHANNEL TO BEGIN TRANSMISSION]
             </div>
           )}

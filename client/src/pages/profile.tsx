@@ -113,8 +113,8 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="relative mb-20">
-        <div className="h-48 bg-gradient-to-r from-primary/20 via-primary/10 to-background border-b border-border/50 relative overflow-hidden group">
+      <div className="relative mb-16 sm:mb-20">
+        <div className="h-32 sm:h-48 bg-gradient-to-r from-primary/20 via-primary/10 to-background border-b border-border/50 relative overflow-hidden group">
           {user?.coverPhoto ? (
             <img src={user.coverPhoto} className="w-full h-full object-cover opacity-70" />
           ) : (
@@ -124,19 +124,19 @@ export default function Profile() {
             data-testid="button-upload-cover"
             onClick={() => coverInputRef.current?.click()}
             disabled={isUploadingCover}
-            className="absolute top-4 right-4 bg-black/60 hover:bg-black/80 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 text-xs"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-black/60 hover:bg-black/80 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2 text-xs"
           >
             <Camera className="w-4 h-4" />
-            {isUploadingCover ? "Uploading..." : "Change Cover"}
+            <span className="hidden sm:inline">{isUploadingCover ? "Uploading..." : "Change Cover"}</span>
           </button>
           <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverChange} />
         </div>
 
-        <div className="absolute -bottom-16 left-6 flex flex-col sm:flex-row sm:items-end gap-4">
+        <div className="absolute -bottom-12 sm:-bottom-16 left-4 sm:left-6 flex items-end gap-3 sm:gap-4">
           <div className="relative group">
-            <Avatar className="w-32 h-32 border-4 border-background shadow-xl relative overflow-hidden">
+            <Avatar className="w-24 h-24 sm:w-32 sm:h-32 border-4 border-background shadow-xl relative overflow-hidden">
               <AvatarImage src={user?.avatar} />
-              <AvatarFallback className="text-2xl font-bold">{(user?.username || "?")[0].toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="text-xl sm:text-2xl font-bold">{(user?.username || "?")[0].toUpperCase()}</AvatarFallback>
             </Avatar>
             <button
               data-testid="button-upload-avatar"
@@ -144,13 +144,13 @@ export default function Profile() {
               disabled={isUploadingAvatar}
               className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full"
             >
-              <Upload className="w-6 h-6 text-white" />
+              <Upload className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </button>
             <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
           </div>
-          <div className="mb-2 mt-2 sm:mt-0">
-            <div className="flex items-center gap-3">
-               <h1 data-testid="text-profile-name" className="text-2xl sm:text-3xl font-display font-bold text-foreground flex items-center gap-2">
+          <div className="mb-1 sm:mb-2">
+            <div className="flex items-center gap-2 sm:gap-3">
+               <h1 data-testid="text-profile-name" className="text-lg sm:text-2xl md:text-3xl font-display font-bold text-foreground flex items-center gap-2 truncate">
                  {user?.displayName || user?.username}
                </h1>
                <Dialog open={isEditing} onOpenChange={(open) => {
@@ -163,7 +163,7 @@ export default function Profile() {
                  }
                }}>
                  <DialogTrigger asChild>
-                   <button data-testid="button-edit-profile" className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
+                   <button data-testid="button-edit-profile" className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors shrink-0">
                      <Edit2 className="w-4 h-4" />
                    </button>
                  </DialogTrigger>
@@ -221,35 +221,34 @@ export default function Profile() {
             </div>
             <div className="flex items-center gap-2 text-muted-foreground flex-wrap">
               {user?.handle && (
-                <span className="font-mono text-sm text-primary">@{user.handle}</span>
+                <span className="font-mono text-xs sm:text-sm text-primary">@{user.handle}</span>
               )}
-              <span className="font-mono text-sm">@{user?.username}</span>
-              <span className="text-xs px-1.5 py-0.5 bg-muted rounded-md border border-border">ID #{user?.id}</span>
+              <span className="text-[10px] sm:text-xs px-1.5 py-0.5 bg-muted rounded-md border border-border">ID #{user?.id}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="px-6 pb-20">
-        <p className="text-muted-foreground mb-8 max-w-lg leading-relaxed">
+      <div className="px-4 sm:px-6 pb-20">
+        <p className="text-muted-foreground mb-6 sm:mb-8 max-w-lg leading-relaxed text-sm sm:text-base">
           {user?.bio || "No bio yet. Edit your profile to add one."}
         </p>
 
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
-            <Zap className="w-5 h-5 text-primary mb-1" />
-            <div className="text-2xl font-bold font-display">{user?.balance?.toLocaleString() || 0}</div>
-            <div className="text-xs text-muted-foreground tracking-wider">WozBucks</div>
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+            <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
+            <div className="text-lg sm:text-2xl font-bold font-display">{user?.balance?.toLocaleString() || 0}</div>
+            <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">WozBucks</div>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
-            <Hexagon className="w-5 h-5 text-primary mb-1" />
-            <div className="text-2xl font-bold font-display">{user?.joinedHoods?.length || 0}</div>
-            <div className="text-xs text-muted-foreground tracking-wider">Neighborhoods</div>
+          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+            <Hexagon className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
+            <div className="text-lg sm:text-2xl font-bold font-display">{user?.joinedHoods?.length || 0}</div>
+            <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">Hoods</div>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
-            <Calendar className="w-5 h-5 text-primary mb-1" />
-            <div className="text-2xl font-bold font-display">{posts.length}</div>
-            <div className="text-xs text-muted-foreground tracking-wider">Posts</div>
+          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
+            <div className="text-lg sm:text-2xl font-bold font-display">{posts.length}</div>
+            <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">Posts</div>
           </div>
         </div>
 
@@ -270,16 +269,16 @@ export default function Profile() {
           ))}
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {displayPosts.map((post: any) => (
-            <div key={post.id} data-testid={`card-post-${post.id}`} className="p-4 rounded-2xl border border-border/50 bg-card/30">
-              <p className="mb-3 text-sm leading-relaxed">{post.content}</p>
+            <div key={post.id} data-testid={`card-post-${post.id}`} className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/30">
+              <p className="mb-2 sm:mb-3 text-sm leading-relaxed">{post.content}</p>
               {post.image && (
-                <div className="mb-3 overflow-hidden border border-white/10 rounded-lg">
-                  <img src={post.image} alt="" className="w-full h-auto object-cover max-h-[300px]" />
+                <div className="mb-2 sm:mb-3 overflow-hidden border border-white/10 rounded-lg">
+                  <img src={post.image} alt="" className="w-full h-auto object-cover max-h-[250px] sm:max-h-[300px]" />
                 </div>
               )}
-              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-3 sm:gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1"><Heart className="w-3 h-3" /> {post.likes}</span>
                 <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" /> {post.replyCount}</span>
                 <span>{timeAgo(post.createdAt)}</span>
@@ -287,7 +286,7 @@ export default function Profile() {
             </div>
           ))}
           {displayPosts.length === 0 && (
-            <div className="p-8 text-center text-muted-foreground font-mono text-sm">
+            <div className="p-6 sm:p-8 text-center text-muted-foreground font-mono text-sm">
               {activeTab === "posts" ? "[NO POSTS YET]" : "[NO LIKED POSTS YET]"}
             </div>
           )}

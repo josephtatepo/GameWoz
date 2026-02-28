@@ -25,9 +25,9 @@ export default function Explore() {
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 bg-background border-b border-border p-6">
-        <h1 className="text-3xl font-black font-display uppercase tracking-tight mb-4">
-          <span className="text-primary mr-2">/</span>Explore
+      <header className="sticky top-0 z-40 bg-background border-b border-border p-4 sm:p-6">
+        <h1 className="text-xl sm:text-3xl font-black font-display uppercase tracking-tight mb-3 sm:mb-4">
+          <span className="text-primary mr-1 sm:mr-2">/</span>Explore
         </h1>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -41,7 +41,7 @@ export default function Explore() {
         </div>
       </header>
 
-      <div className="p-6 space-y-4 pb-20">
+      <div className="p-4 sm:p-6 space-y-4 pb-20">
         {filtered.map((hood: any) => (
           <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
             <div

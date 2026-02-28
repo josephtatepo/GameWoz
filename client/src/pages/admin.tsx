@@ -15,12 +15,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 function StatsCard({ label, value, icon: Icon }: { label: string; value: number; icon: any }) {
   return (
-    <div className="border border-border p-6 bg-muted/10">
-      <div className="flex items-center justify-between mb-2">
-        <Icon className="w-5 h-5 text-muted-foreground" />
-        <span className="text-3xl font-black font-display">{value}</span>
+    <div className="border border-border p-3 sm:p-6 bg-muted/10">
+      <div className="flex items-center justify-between mb-1 sm:mb-2">
+        <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
+        <span className="text-xl sm:text-3xl font-black font-display">{value}</span>
       </div>
-      <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{label}</p>
+      <p className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -227,27 +227,28 @@ export default function Admin() {
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 bg-background border-b border-border p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Shield className="w-6 h-6 text-yellow-500" />
-          <h1 data-testid="text-admin-title" className="text-2xl font-black font-display uppercase tracking-tight">Admin Panel</h1>
-          <span className="text-[10px] font-mono text-yellow-500 border border-yellow-500/30 px-2 py-0.5 uppercase tracking-widest">GOD MODE</span>
+      <header className="sticky top-0 z-40 bg-background border-b border-border p-4 sm:p-6">
+        <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+          <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />
+          <h1 data-testid="text-admin-title" className="text-xl sm:text-2xl font-black font-display uppercase tracking-tight">Admin</h1>
+          <span className="text-[10px] font-mono text-yellow-500 border border-yellow-500/30 px-2 py-0.5 uppercase tracking-widest hidden sm:inline">GOD MODE</span>
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-1 overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               data-testid={`button-tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer",
+                "flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 text-[10px] sm:text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer whitespace-nowrap",
                 activeTab === tab.id
                   ? "bg-white text-black"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
               )}
             >
-              <tab.icon className="w-4 h-4" />
-              {tab.label}
+              <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">{tab.label}</span>
+              <span className="sm:hidden">{tab.id === "pulse" ? "Pulse" : tab.label}</span>
             </button>
           ))}
         </div>

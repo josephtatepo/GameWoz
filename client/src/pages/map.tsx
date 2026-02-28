@@ -182,10 +182,10 @@ export default function WorldMap() {
   return (
     <Layout>
       <GuestGuard isOpen={showGuard} onClose={() => setShowGuard(false)} action="interact with neighborhoods" />
-      <header className="sticky top-0 z-40 bg-background border-b border-border p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-3xl font-black font-display uppercase tracking-tight">
-            <span className="text-primary mr-2">/</span>Neighborhoods
+      <header className="sticky top-0 z-40 bg-background border-b border-border p-4 sm:p-6">
+        <div className="flex items-center justify-between mb-3 sm:mb-4">
+          <h1 className="text-xl sm:text-3xl font-black font-display uppercase tracking-tight">
+            <span className="text-primary mr-1 sm:mr-2">/</span>Neighborhoods
           </h1>
         </div>
         <div className="relative">
@@ -200,7 +200,7 @@ export default function WorldMap() {
         </div>
       </header>
 
-      <div className="p-6 space-y-8 pb-20">
+      <div className="p-4 sm:p-6 space-y-6 sm:space-y-8 pb-20">
         {isLoading ? (
           <div className="p-20 text-center text-muted-foreground">
             <p className="font-mono text-sm animate-pulse">[SCANNING NEIGHBORHOODS...]</p>

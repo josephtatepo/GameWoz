@@ -663,4 +663,8 @@
   .text-glow {
     text-shadow: 0 0 10px hsla(var(--primary), 0.5);
   }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }

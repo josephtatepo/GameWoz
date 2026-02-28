@@ -4,6 +4,17 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Feb 28, 2026**: Full mobile/responsive UI overhaul across all pages
+  - Landing: responsive hero text (12vw mobile → 8vw desktop), stacking buttons, scaled marquee
+  - Home feed: compact PostCard on mobile (smaller avatar, tighter padding, icon-only action bar)
+  - Messages: mobile chat panel with back button, conditional show/hide of contact list vs chat
+  - Profile & User Profile: smaller cover/avatar on mobile, responsive stat cards, tip UI stacks vertically
+  - Neighborhood page: smaller cover/icon/title on mobile, compact post cards
+  - Map/Explore: responsive headers and content padding
+  - Bounties: already mobile-ready, minor tweaks
+  - Admin: responsive tab bar, smaller stat cards on mobile
+  - Mobile Nav: tighter spacing, labels under icons, removed floating ThemeStore, safe-area padding
+  - Added CSS safe-bottom utility for iOS safe area
 - **Feb 28, 2026**: UI label renames, Profile tabs, Settings page, favicon
   - Renamed UI labels: Acks→Likes, Resp→Replies, Echo→Repost, Val→Tip, Init Post→Post, System V2.0.4→v0.1.0
   - Profile page: Posts and Likes tabs now functional (Likes tab fetches liked posts from /api/posts/liked)
