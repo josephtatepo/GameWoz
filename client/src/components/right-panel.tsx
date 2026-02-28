@@ -30,9 +30,9 @@ export function RightPanel() {
   const balance = walletData?.balance ?? user?.balance ?? 0;
 
   return (
-    <aside className="hidden lg:flex flex-col w-80 h-screen sticky top-0 p-6 border-l border-border bg-background gap-8">
+    <aside className="hidden lg:flex flex-col w-80 h-screen sticky top-0 p-6 border-l border-white/10 glass-panel gap-8">
       {!user?.isGuest && (
-        <div className="border border-white p-6">
+        <div className="glass-card rounded-[var(--radius)] p-6">
           <div className="flex items-center gap-2 text-primary font-bold mb-2 uppercase tracking-widest text-xs">
             <Zap className="w-4 h-4 fill-primary" />
             <span>WozBucks</span>
@@ -53,10 +53,10 @@ export function RightPanel() {
         <h3 className="font-display font-bold text-sm text-muted-foreground uppercase tracking-widest flex items-center gap-2">
           <TrendingUp className="w-4 h-4" /> Top Hoods
         </h3>
-        <div className="space-y-0 border-t border-border">
+        <div className="space-y-0 border-t border-white/10">
           {trendingHoods.map((hood: any, i: number) => (
             <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
-              <div className="group flex items-center gap-3 py-3 border-b border-border hover:bg-white/5 cursor-pointer transition-colors">
+              <div className="group flex items-center gap-3 py-3 border-b border-white/10 hover:bg-white/5 cursor-pointer transition-colors">
                 <div className="w-8 h-8 flex items-center justify-center text-lg bg-white/10 text-white font-mono text-xs">
                   {String(i + 1).padStart(2, '0')}
                 </div>
@@ -83,7 +83,7 @@ export function RightPanel() {
       </div>
 
       {user?.isGuest && (
-        <div className="p-4 border border-dashed border-border text-center">
+        <div className="p-4 border border-dashed border-white/20 text-center glass-card rounded-[var(--radius)]">
           <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Guest Mode</p>
           <Link href="/onboarding">
             <button className="w-full bg-white text-black py-2 text-xs font-bold uppercase tracking-widest hover:bg-neutral-200 transition-colors">

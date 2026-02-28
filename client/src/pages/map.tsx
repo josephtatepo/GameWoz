@@ -64,7 +64,7 @@ function CreateHoodDialog() {
           <span>Create Hood</span>
         </button>
       </DialogTrigger>
-      <DialogContent className="bg-black border border-border text-white max-w-md rounded-none">
+      <DialogContent className="text-white max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display uppercase tracking-wider text-xl">Create Neighborhood</DialogTitle>
         </DialogHeader>

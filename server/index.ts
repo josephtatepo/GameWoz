@@ -60,6 +60,16 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Ensure users.show_woz_bucks exists (schema was added without migration)
+  try {
+    const { pool } = await import("./db");
+    await pool.query(
+      "ALTER TABLE users ADD COLUMN IF NOT EXISTS show_woz_bucks boolean NOT NULL DEFAULT true"
+    );
+  } catch (e) {
+    console.warn("[migrate] show_woz_bucks:", (e as Error).message);
+  }
+
   await registerRoutes(httpServer, app);
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {

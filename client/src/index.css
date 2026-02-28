@@ -602,6 +602,20 @@
   --sidebar-ring: 0 0% 0%;
 }
 
+/* Vivid base for glassmorphism: gradient so frosted glass has depth (guide: "vivid backgrounds") */
+.glass-bg {
+  background: #050508;
+  background: linear-gradient(160deg, #050508 0%, #0a0a0f 30%, #0f0f18 60%, #08080c 100%);
+}
+.light .glass-bg,
+.cyber-light .glass-bg,
+.neon-light .glass-bg,
+.nord-light .glass-bg,
+.dracula-light .glass-bg,
+.afro-light .glass-bg {
+  background: hsl(var(--background));
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -615,23 +629,51 @@
 }
 
 @layer utilities {
+  /*
+   * Glassmorphism — one recipe platform-wide (rectangly brutalist).
+   * background: rgba(39,39,39,0.1); backdrop-filter: blur(60px);
+   * border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 0 80px rgba(0,0,0,0.3);
+   * Brutalist: small radius only (var(--radius), typically 0.3rem).
+   */
+  .glass {
+    background: rgba(39, 39, 39, 0.1);
+    -webkit-backdrop-filter: blur(60px);
+    backdrop-filter: blur(60px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius);
+  }
   .glass-panel {
-    @apply bg-background/60 backdrop-blur-[20px] border border-white/20 shadow-xl supports-[backdrop-filter]:bg-background/40;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+    background: rgba(39, 39, 39, 0.1);
+    -webkit-backdrop-filter: blur(60px);
+    backdrop-filter: blur(60px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius);
   }
-  
-  .dark .glass-panel {
-    @apply bg-background/50 border-white/10;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  .glass-card {
+    background: rgba(39, 39, 39, 0.1);
+    -webkit-backdrop-filter: blur(60px);
+    backdrop-filter: blur(60px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius);
   }
-  
-  /* Liquid Glass Effect (iOS 26 Style) */
+  .glass-strong {
+    background: rgba(39, 39, 39, 0.1);
+    -webkit-backdrop-filter: blur(60px);
+    backdrop-filter: blur(60px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius);
+  }
   .liquid-glass {
-    @apply bg-gradient-to-br from-white/10 to-transparent backdrop-blur-[25px] border border-white/20 shadow-lg;
-  }
-  
-  .dark .liquid-glass {
-    @apply bg-gradient-to-br from-white/5 to-transparent border-white/10;
+    background: rgba(39, 39, 39, 0.1);
+    -webkit-backdrop-filter: blur(60px);
+    backdrop-filter: blur(60px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
+    border-radius: var(--radius);
   }
 
   /* Frosted Text that adapts to Primary Color */

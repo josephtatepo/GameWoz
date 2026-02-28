@@ -170,12 +170,17 @@ export default function Home() {
     queryFn: async () => {
       const url = selectedHood === "all" ? "/api/posts" : `/api/posts?hood=${selectedHood}`;
       const res = await fetchWithAuth(url);
-      return res.json();
+      // #region agent log
+      const body = await res.json();
+      fetch('http://localhost:7539/ingest/5663b13c-bbc1-4f99-9143-97f22e083027',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'313c6a'},body:JSON.stringify({sessionId:'313c6a',location:'home.tsx:postsQueryFn',message:'posts response',data:{ok:res.ok,isArray:Array.isArray(body)},hypothesisId:'H2',timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
+      if (!res.ok) return [];
+      return body;
     },
   });
 
   const hoods = hoodsData || [];
-  const allPosts = postsData || [];
+  const allPosts = Array.isArray(postsData) ? postsData : [];
 
   const hoodsMap: Record<string, string> = { all: "All Signals" };
   hoods.forEach((h: any) => { hoodsMap[h.id] = h.name; });
@@ -217,7 +222,7 @@ export default function Home() {
           </div>
         ) : (
           <div className="divide-y divide-border border-b border-border">
-            {allPosts.map((post: any) => (
+            {(Array.isArray(allPosts) ? allPosts : []).map((post: any) => (
               <PostCard key={post.id} post={post} />
             ))}
           </div>

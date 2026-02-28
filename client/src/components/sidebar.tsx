@@ -35,8 +35,8 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
   ];
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 border-r border-border bg-background z-50">
-      <div className="flex flex-col mb-0 border-b border-border">
+    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 border-r border-white/10 glass-panel z-50">
+      <div className="flex flex-col mb-0 border-b border-white/10">
         <div className="p-6 pb-4">
           <div className="flex items-center gap-2 mb-2">
             <span className="w-2 h-2 bg-primary rounded-none animate-pulse" />
@@ -60,7 +60,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
             <Link key={item.href} href={item.href}>
               <div
                 className={cn(
-                  "flex items-center gap-4 px-6 py-4 transition-all duration-200 group cursor-pointer border-b border-border hover:bg-white/5",
+                  "flex items-center gap-4 px-6 py-4 transition-all duration-200 group cursor-pointer border-b border-white/10 hover:bg-white/5",
                   isActive
                     ? "bg-white text-black font-bold border-white"
                     : "text-neutral-400 hover:text-white"
@@ -75,7 +75,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         })}
 
         {joinedHoods.length > 0 && (
-          <div className="border-t border-border">
+          <div className="border-t border-white/10">
             <div className="px-6 py-3">
               <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">Your Hoods</span>
             </div>
@@ -85,7 +85,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
                 <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
                   <div
                     className={cn(
-                      "flex items-center gap-3 px-6 py-3 transition-all cursor-pointer border-b border-border/50 hover:bg-white/5",
+                      "flex items-center gap-3 px-6 py-3 transition-all cursor-pointer border-b border-white/5 hover:bg-white/5",
                       isActive
                         ? "bg-white/10 text-white border-white/20"
                         : "text-neutral-400 hover:text-white"
@@ -113,13 +113,13 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         )}
 
         {discoverHoods.length > 0 && (
-          <div className="border-t border-border">
+          <div className="border-t border-white/10">
             <div className="px-6 py-3">
               <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">Discover</span>
             </div>
             {discoverHoods.map((hood: any) => (
               <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
-                <div className="flex items-center gap-3 px-6 py-3 transition-all cursor-pointer border-b border-border/50 hover:bg-white/5 text-neutral-500 hover:text-white">
+                <div className="flex items-center gap-3 px-6 py-3 transition-all cursor-pointer border-b border-white/5 hover:bg-white/5 text-neutral-500 hover:text-white">
                   <span className="text-lg">{hood.icon}</span>
                   <div className="flex-1 min-w-0">
                     <span className="text-[11px] font-bold uppercase tracking-wide truncate block">{hood.name}</span>
@@ -132,7 +132,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         )}
       </nav>
 
-      <div className="mt-auto border-t border-border p-4 space-y-2">
+      <div className="mt-auto border-t border-white/10 p-4 space-y-2">
         <CreatePostModal defaultHoodId={currentHoodId}>
           <button className="w-full bg-primary text-black py-3 font-black transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs border border-transparent hover:bg-white hover:text-black hover:border-white">
             <Plus className="w-4 h-4" />

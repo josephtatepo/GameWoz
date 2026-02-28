@@ -7,8 +7,7 @@ import { useAuth } from "@/lib/auth";
 
 const PROVIDERS = [
   { id: "google" as const, label: "Google", icon: "G", bg: "bg-white text-black hover:bg-neutral-100", comingSoon: false },
-  { id: "apple" as const, label: "Apple", icon: "", bg: "bg-black text-white border border-white/20", comingSoon: true },
-  { id: "twitter" as const, label: "X", icon: "𝕏", bg: "bg-black text-white border border-white/20", comingSoon: true },
+  { id: "twitter" as const, label: "X", icon: "𝕏", bg: "bg-black text-white border border-white/20", comingSoon: false },
   { id: "discord" as const, label: "Discord", icon: "D", bg: "bg-[#5865F2] text-white hover:bg-[#4752C4]", comingSoon: false },
 ];
 
@@ -38,7 +37,7 @@ export default function Onboarding() {
     return null;
   }
 
-  const handleProvider = async (provider: "google" | "apple" | "twitter" | "discord") => {
+  const handleProvider = async (provider: "google" | "twitter" | "discord") => {
     setLoading(provider);
     await signInWithProvider(provider);
   };
@@ -75,10 +74,10 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen glass-bg flex items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute inset-0 z-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150 mix-blend-overlay pointer-events-none" />
       
-      <div className="w-full max-w-md relative z-10">
+      <div className="w-full max-w-md relative z-10 glass-strong rounded-[var(--radius)] p-8">
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 mb-4">
             <div className="w-2 h-2 rounded-full bg-primary" />

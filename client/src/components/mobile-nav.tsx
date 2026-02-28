@@ -39,7 +39,7 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-black border-t border-border flex items-center justify-around px-2 z-50 safe-bottom">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 glass-panel border-t border-white/10 flex items-center justify-around px-2 z-50 safe-bottom">
       <div className="flex items-center justify-around w-full h-14">
         {mainNavItems.map((item) => {
           const isActive = location === item.href;
