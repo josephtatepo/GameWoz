@@ -1,7 +1,7 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Zap, Calendar, Hexagon, Heart, MessageSquare, ArrowLeft, Gift } from "lucide-react";
-import { Link, useRoute } from "wouter";
+import { Zap, Calendar, Hexagon, Heart, MessageSquare, ArrowLeft, Gift, Mail } from "lucide-react";
+import { Link, useRoute, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { fetchWithAuth } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -14,6 +14,7 @@ export default function UserProfile() {
   const userId = params?.id;
   const { user: currentUser } = useAuth();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [showTip, setShowTip] = useState(false);
   const [tipAmount, setTipAmount] = useState("10");
 
@@ -139,7 +140,15 @@ export default function UserProfile() {
 
       <div className="px-4 sm:px-6 pb-20">
         {canTip && (
-          <div className="mb-6">
+          <div className="mb-6 flex flex-col sm:flex-row gap-3">
+            <button
+              data-testid="button-message-user"
+              onClick={() => navigate(`/messages?to=${profileUser.id}`)}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border/50 bg-card/50 text-foreground hover:bg-card/80 transition-colors cursor-pointer text-sm font-bold"
+            >
+              <Mail className="w-4 h-4" />
+              Message
+            </button>
             {showTip ? (
               <div className="p-3 sm:p-4 rounded-2xl border border-primary/30 bg-primary/5 space-y-3">
                 <div className="flex items-center gap-2">

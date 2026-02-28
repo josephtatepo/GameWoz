@@ -358,19 +358,46 @@ export async function registerRoutes(
     res.json(liked);
   });
 
+  app.get("/api/users/search", requireAuth, rateLimit(30, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const q = (req.query.q as string || "").trim();
+    if (!q || q.length < 1 || q.length > 50) {
+      res.json([]);
+      return;
+    }
+    const results = await storage.searchUsers(q, user.id);
+    const safe = results.map(u => {
+      const { password, ...s } = u;
+      return s;
+    });
+    res.json(safe);
+  });
+
   app.get("/api/messages/partners", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
     const user = (req as any).appUser;
     const partners = await storage.getConversationPartners(user.id);
-    const safePartners = partners.map(p => {
+    const partnersWithLastMsg = await Promise.all(partners.map(async (p) => {
       const { password, ...safe } = p;
-      return safe;
+      const msgs = await storage.getDirectMessages(user.id, p.id);
+      const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+      return { ...safe, lastMessage: lastMsg?.content || null, lastMessageAt: lastMsg?.createdAt || null };
+    }));
+    partnersWithLastMsg.sort((a, b) => {
+      if (!a.lastMessageAt && !b.lastMessageAt) return 0;
+      if (!a.lastMessageAt) return 1;
+      if (!b.lastMessageAt) return -1;
+      return new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime();
     });
-    res.json(safePartners);
+    res.json(partnersWithLastMsg);
   });
 
   app.get("/api/messages/:userId", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
     const user = (req as any).appUser;
     const otherId = parseInt(req.params.userId as string);
+    if (isNaN(otherId)) {
+      res.status(400).json({ error: "Invalid user ID" });
+      return;
+    }
     const msgs = await storage.getDirectMessages(user.id, otherId);
     res.json(msgs);
   });
@@ -380,6 +407,15 @@ export async function registerRoutes(
     const parsed = insertDirectMessageSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.errors[0].message });
+      return;
+    }
+    if (parsed.data.receiverId === user.id) {
+      res.status(400).json({ error: "Cannot send messages to yourself" });
+      return;
+    }
+    const receiver = await storage.getUserById(parsed.data.receiverId);
+    if (!receiver) {
+      res.status(404).json({ error: "Recipient not found" });
       return;
     }
     const msg = await storage.sendDirectMessage(user.id, parsed.data.receiverId, parsed.data.content);
@@ -439,6 +475,7 @@ export async function registerRoutes(
     const b = await storage.createBounty({
       title, description, reward: rewardNum, difficulty,
       total: parseInt(total), expiresAt: expiresAt || "No expiry",
+      createdBy: user.id,
     });
     res.status(201).json(b);
   });
@@ -446,10 +483,116 @@ export async function registerRoutes(
   app.post("/api/bounties/:id/claim", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
     const user = (req as any).appUser;
     const bountyId = parseInt(req.params.id as string);
-    const b = await storage.claimBounty(bountyId, user.id);
-    if (!b) {
+    if (isNaN(bountyId)) {
+      res.status(400).json({ error: "Invalid bounty ID" });
+      return;
+    }
+    const bounty = await storage.getBounty(bountyId);
+    if (!bounty) {
       res.status(404).json({ error: "Bounty not found" });
       return;
+    }
+    if (bounty.status !== "available") {
+      res.status(400).json({ error: "Bounty is not available" });
+      return;
+    }
+    if (bounty.createdBy === user.id) {
+      res.status(400).json({ error: "Cannot claim your own bounty" });
+      return;
+    }
+    const b = await storage.claimBounty(bountyId, user.id);
+    if (!b) {
+      res.status(404).json({ error: "Failed to claim bounty" });
+      return;
+    }
+    if (bounty.createdBy) {
+      await storage.createNotification(bounty.createdBy, "bounty", `claimed your bounty: ${bounty.title}`, user.id);
+    }
+    res.json(b);
+  });
+
+  app.post("/api/bounties/:id/submit", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const bountyId = parseInt(req.params.id as string);
+    if (isNaN(bountyId)) {
+      res.status(400).json({ error: "Invalid bounty ID" });
+      return;
+    }
+    const { note } = req.body;
+    if (!note || !note.trim()) {
+      res.status(400).json({ error: "Submission note is required" });
+      return;
+    }
+    const b = await storage.submitBounty(bountyId, user.id, note.trim());
+    if (!b) {
+      res.status(400).json({ error: "Cannot submit this bounty" });
+      return;
+    }
+    const bounty = await storage.getBounty(bountyId);
+    if (bounty?.createdBy) {
+      await storage.createNotification(bounty.createdBy, "bounty", `submitted work for bounty: ${bounty.title}`, user.id);
+    }
+    res.json(b);
+  });
+
+  app.post("/api/bounties/:id/approve", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const bountyId = parseInt(req.params.id as string);
+    if (isNaN(bountyId)) {
+      res.status(400).json({ error: "Invalid bounty ID" });
+      return;
+    }
+    const bounty = await storage.getBounty(bountyId);
+    if (!bounty) {
+      res.status(404).json({ error: "Bounty not found" });
+      return;
+    }
+    if (bounty.createdBy !== user.id && user.role !== "god") {
+      res.status(403).json({ error: "Only the bounty creator can approve" });
+      return;
+    }
+    if (bounty.status !== "submitted") {
+      res.status(400).json({ error: "Bounty is not pending approval" });
+      return;
+    }
+    const b = await storage.completeBounty(bountyId);
+    if (!b) {
+      res.status(400).json({ error: "Failed to complete bounty" });
+      return;
+    }
+    if (bounty.assignedUserId) {
+      await storage.createNotification(bounty.assignedUserId, "bounty", `approved your bounty submission: ${bounty.title} — ${bounty.reward} WB earned!`, user.id);
+    }
+    res.json(b);
+  });
+
+  app.post("/api/bounties/:id/reject", requireAuth, rateLimit(5, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const bountyId = parseInt(req.params.id as string);
+    if (isNaN(bountyId)) {
+      res.status(400).json({ error: "Invalid bounty ID" });
+      return;
+    }
+    const bounty = await storage.getBounty(bountyId);
+    if (!bounty) {
+      res.status(404).json({ error: "Bounty not found" });
+      return;
+    }
+    if (bounty.createdBy !== user.id && user.role !== "god") {
+      res.status(403).json({ error: "Only the bounty creator can reject" });
+      return;
+    }
+    if (bounty.status !== "submitted" && bounty.status !== "active") {
+      res.status(400).json({ error: "Bounty cannot be rejected in its current state" });
+      return;
+    }
+    const b = await storage.cancelBounty(bountyId);
+    if (!b) {
+      res.status(400).json({ error: "Failed to reject bounty" });
+      return;
+    }
+    if (bounty.assignedUserId) {
+      await storage.createNotification(bounty.assignedUserId, "bounty", `rejected your submission for: ${bounty.title}`, user.id);
     }
     res.json(b);
   });

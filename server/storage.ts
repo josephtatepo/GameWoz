@@ -55,9 +55,12 @@ export interface IStorage {
 
   getBounties(): Promise<Bounty[]>;
   getBounty(id: number): Promise<Bounty | undefined>;
-  createBounty(data: { title: string; description: string; reward: number; difficulty: string; total: number; expiresAt: string }): Promise<Bounty>;
+  createBounty(data: { title: string; description: string; reward: number; difficulty: string; total: number; expiresAt: string; createdBy?: number }): Promise<Bounty>;
   claimBounty(bountyId: number, userId: number): Promise<Bounty | undefined>;
-  updateBountyProgress(bountyId: number, progress: number): Promise<Bounty | undefined>;
+  submitBounty(bountyId: number, userId: number, note: string): Promise<Bounty | undefined>;
+  completeBounty(bountyId: number): Promise<Bounty | undefined>;
+  cancelBounty(bountyId: number): Promise<Bounty | undefined>;
+  searchUsers(query: string, currentUserId: number): Promise<User[]>;
 
   getAllUsers(): Promise<User[]>;
   getUserByEmail(email: string): Promise<User | undefined>;
@@ -336,7 +339,7 @@ class DatabaseStorage implements IStorage {
     return b;
   }
 
-  async createBounty(data: { title: string; description: string; reward: number; difficulty: string; total: number; expiresAt: string }): Promise<Bounty> {
+  async createBounty(data: { title: string; description: string; reward: number; difficulty: string; total: number; expiresAt: string; createdBy?: number }): Promise<Bounty> {
     const [b] = await db.insert(bounties).values({
       title: data.title,
       description: data.description,
@@ -344,11 +347,15 @@ class DatabaseStorage implements IStorage {
       difficulty: data.difficulty,
       total: data.total,
       expiresAt: data.expiresAt,
+      createdBy: data.createdBy || null,
     }).returning();
     return b;
   }
 
   async claimBounty(bountyId: number, userId: number): Promise<Bounty | undefined> {
+    const bounty = await this.getBounty(bountyId);
+    if (!bounty || bounty.status !== "available") return undefined;
+    if (bounty.assignedUserId) return undefined;
     const [b] = await db.update(bounties).set({
       assignedUserId: userId,
       status: "active",
@@ -356,20 +363,52 @@ class DatabaseStorage implements IStorage {
     return b;
   }
 
-  async updateBountyProgress(bountyId: number, progress: number): Promise<Bounty | undefined> {
+  async submitBounty(bountyId: number, userId: number, note: string): Promise<Bounty | undefined> {
     const bounty = await this.getBounty(bountyId);
-    if (!bounty) return undefined;
-
-    const newStatus = progress >= bounty.total ? "completed" : bounty.status;
+    if (!bounty || bounty.assignedUserId !== userId || bounty.status !== "active") return undefined;
     const [b] = await db.update(bounties).set({
-      progress,
-      status: newStatus,
+      submissionNote: note,
+      status: "submitted",
     }).where(eq(bounties.id, bountyId)).returning();
+    return b;
+  }
 
-    if (newStatus === "completed" && bounty.assignedUserId) {
+  async completeBounty(bountyId: number): Promise<Bounty | undefined> {
+    const bounty = await this.getBounty(bountyId);
+    if (!bounty || bounty.status !== "submitted") return undefined;
+    const [b] = await db.update(bounties).set({
+      status: "completed",
+      progress: bounty.total,
+    }).where(eq(bounties.id, bountyId)).returning();
+    if (bounty.assignedUserId) {
       await this.addLedgerEntry(bounty.assignedUserId, bounty.reward, `Bounty completed: ${bounty.title}`);
     }
     return b;
+  }
+
+  async cancelBounty(bountyId: number): Promise<Bounty | undefined> {
+    const bounty = await this.getBounty(bountyId);
+    if (!bounty || bounty.status === "completed") return undefined;
+    const [b] = await db.update(bounties).set({
+      status: "available",
+      assignedUserId: null,
+      submissionNote: null,
+    }).where(eq(bounties.id, bountyId)).returning();
+    return b;
+  }
+
+  async searchUsers(query: string, currentUserId: number): Promise<User[]> {
+    return db.select().from(users)
+      .where(and(
+        eq(users.deleted, false),
+        ne(users.id, currentUserId),
+        or(
+          sql`LOWER(${users.username}) LIKE ${`%${query.toLowerCase()}%`}`,
+          sql`LOWER(${users.displayName}) LIKE ${`%${query.toLowerCase()}%`}`,
+          sql`LOWER(${users.handle}) LIKE ${`%${query.toLowerCase()}%`}`
+        )
+      ))
+      .limit(10);
   }
 
   async getAllUsers(): Promise<User[]> {

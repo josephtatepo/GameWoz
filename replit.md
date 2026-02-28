@@ -4,6 +4,21 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Feb 28, 2026**: Comms & Bounties fully functional, database reset
+  - Reset all user data (truncated users, posts, messages, notifications, ledger, bounties, post_likes)
+  - Comms: User search endpoint (GET /api/users/search?q=), "New Message" button with user search modal
+  - Comms: "Message" button on user profiles navigates to /messages?to=userId
+  - Comms: Last message preview + timestamp in conversation partner list, sorted by recency
+  - Comms: Contact list filter, empty state with "start a new conversation" prompt
+  - Bounties: Full completion flow — claim → submit work (with note) → creator approval → auto-pay WozBucks
+  - Bounties: Submit/approve/reject API endpoints with proper authorization checks
+  - Bounties: Creator info shown on bounty cards, assignee info on active bounties
+  - Bounties: Status filter tabs (All/Available/Active/Review/Completed), status badges
+  - Bounties: "Pending Your Approval" section for bounty creators to review submissions
+  - Bounties: "Your Active Bounties" section with submit work UI
+  - Bounties: createdBy field tracked on bounty creation
+  - Seeded 8 doable bounties: First Post, Neighborhood Explorer, Social Butterfly, Start a Conversation, Profile Setup, Community Builder, Content Creator, Generous Tipper
+  - Security fixes: prevent self-messaging, self-claiming bounties, NaN param validation, search query length limit, receiver existence check, bounty status guards
 - **Feb 28, 2026**: Full mobile/responsive UI overhaul across all pages
   - Landing: responsive hero text (12vw mobile → 8vw desktop), stacking buttons, scaled marquee
   - Home feed: compact PostCard on mobile (smaller avatar, tighter padding, icon-only action bar)
