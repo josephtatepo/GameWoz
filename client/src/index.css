@@ -116,7 +116,7 @@
   --input: 0 0% 20%;
   --ring: 0 0% 100%;
 
-  --radius: 0.3rem; /* Little bit of UI corners */
+  --radius: 20px; /* Roundy glass style */
 
   --sidebar: 0 0% 0%;
   --sidebar-foreground: 0 0% 100%;
@@ -630,50 +630,80 @@
 
 @layer utilities {
   /*
-   * Glassmorphism — one recipe platform-wide (rectangly brutalist).
-   * background: rgba(39,39,39,0.1); backdrop-filter: blur(60px);
-   * border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 0 80px rgba(0,0,0,0.3);
-   * Brutalist: small radius only (var(--radius), typically 0.3rem).
+   * Roundy glass — platform-wide: 20px radius, frosted blur, inset highlights, edge shimmers.
    */
-  .glass {
-    background: rgba(39, 39, 39, 0.1);
-    -webkit-backdrop-filter: blur(60px);
-    backdrop-filter: blur(60px);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
-    border-radius: var(--radius);
-  }
-  .glass-panel {
-    background: rgba(39, 39, 39, 0.1);
-    -webkit-backdrop-filter: blur(60px);
-    backdrop-filter: blur(60px);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
-    border-radius: var(--radius);
-  }
-  .glass-card {
-    background: rgba(39, 39, 39, 0.1);
-    -webkit-backdrop-filter: blur(60px);
-    backdrop-filter: blur(60px);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
-    border-radius: var(--radius);
-  }
-  .glass-strong {
-    background: rgba(39, 39, 39, 0.1);
-    -webkit-backdrop-filter: blur(60px);
-    backdrop-filter: blur(60px);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
-    border-radius: var(--radius);
-  }
+  .glass,
+  .glass-panel,
+  .glass-card,
+  .glass-strong,
   .liquid-glass {
-    background: rgba(39, 39, 39, 0.1);
-    -webkit-backdrop-filter: blur(60px);
-    backdrop-filter: blur(60px);
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 0 80px rgba(0, 0, 0, 0.3);
-    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.4);
+    -webkit-backdrop-filter: blur(17px);
+    backdrop-filter: blur(17px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .glass::before,
+  .glass-panel::before,
+  .glass-card::before,
+  .glass-strong::before,
+  .liquid-glass::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.8),
+      transparent
+    );
+    pointer-events: none;
+  }
+  .glass::after,
+  .glass-panel::after,
+  .glass-card::after,
+  .glass-strong::after,
+  .liquid-glass::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.8),
+      transparent,
+      rgba(255, 255, 255, 0.3)
+    );
+    pointer-events: none;
+  }
+  /* Dark theme: slightly darker glass so it pops on dark bg */
+  .dark .glass,
+  .dark .glass-panel,
+  .dark .glass-card,
+  .dark .glass-strong,
+  .dark .liquid-glass,
+  :root .glass,
+  :root .glass-panel,
+  :root .glass-card,
+  :root .glass-strong,
+  :root .liquid-glass {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   }
 
   /* Frosted Text that adapts to Primary Color */
@@ -708,5 +738,26 @@
 
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .scrollbar-transparent {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .scrollbar-transparent:hover {
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  }
+  .scrollbar-transparent::-webkit-scrollbar {
+    width: 4px;
+  }
+  .scrollbar-transparent::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-transparent::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 2px;
+  }
+  .scrollbar-transparent:hover::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
   }
 }

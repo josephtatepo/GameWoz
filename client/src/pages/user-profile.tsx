@@ -100,7 +100,7 @@ export default function UserProfile() {
   return (
     <Layout>
       <div className="relative mb-16 sm:mb-20">
-        <div className="h-32 sm:h-48 border-b border-border/50 relative overflow-hidden group">
+        <div className="h-32 sm:h-48 glass-card rounded-[20px] border border-white/20 relative overflow-hidden group">
           {profileUser.coverPhoto ? (
             <img src={profileUser.coverPhoto} className="w-full h-full object-cover opacity-70" />
           ) : (
@@ -144,7 +144,7 @@ export default function UserProfile() {
             <button
               data-testid="button-message-user"
               onClick={() => navigate(`/messages?to=${profileUser.id}`)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-border/50 bg-card/50 text-foreground hover:bg-card/80 transition-colors cursor-pointer text-sm font-bold"
+              className="flex items-center gap-2 px-4 py-2 rounded-[20px] glass-card text-foreground hover:bg-white/10 transition-colors cursor-pointer text-sm font-bold"
             >
               <Mail className="w-4 h-4" />
               Message
@@ -214,18 +214,18 @@ export default function UserProfile() {
 
         <div className={`grid ${profileUser.showWozBucks !== false ? "grid-cols-3" : "grid-cols-2"} gap-3 sm:gap-4 mb-6 sm:mb-8`}>
           {profileUser.showWozBucks !== false && (
-            <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+            <div className="p-3 sm:p-4 rounded-[20px] glass-card flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
               <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
               <div data-testid="text-user-balance" className="text-lg sm:text-2xl font-bold font-display">{profileUser.balance?.toLocaleString() || 0}</div>
               <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">WozBucks</div>
             </div>
           )}
-          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+          <div className="p-3 sm:p-4 rounded-[20px] glass-card flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
             <Hexagon className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
             <div className="text-lg sm:text-2xl font-bold font-display">{profileUser.joinedHoods?.length || 0}</div>
             <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">Hoods</div>
           </div>
-          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+          <div className="p-3 sm:p-4 rounded-[20px] glass-card flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
             <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
             <div className="text-lg sm:text-2xl font-bold font-display">{posts.length}</div>
             <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">Posts</div>
@@ -241,7 +241,7 @@ export default function UserProfile() {
 
         <div className="space-y-4">
           {posts.map((post: any) => (
-            <div key={post.id} className="p-4 rounded-2xl border border-border/50 bg-card/30">
+            <div key={post.id} className="p-4 rounded-[20px] glass-card">
               <p className="mb-3 text-sm leading-relaxed">{post.content}</p>
               <div className="flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1"><Heart className="w-3 h-3" /> {post.likes}</span>

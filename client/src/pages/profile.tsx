@@ -114,9 +114,9 @@ export default function Profile() {
   return (
     <Layout>
       <div className="relative mb-16 sm:mb-20">
-        <div className="h-32 sm:h-48 bg-gradient-to-r from-primary/20 via-primary/10 to-background border-b border-border/50 relative overflow-hidden group">
+        <div className="h-32 sm:h-48 rounded-[20px] border border-white/20 relative overflow-hidden group bg-gradient-to-r from-primary/20 via-primary/10 to-background">
           {user?.coverPhoto ? (
-            <img src={user.coverPhoto} className="w-full h-full object-cover opacity-70" />
+            <img src={user.coverPhoto} className="w-full h-full object-cover opacity-80" />
           ) : (
             <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-40 mix-blend-overlay" />
           )}
@@ -235,17 +235,17 @@ export default function Profile() {
         </p>
 
         <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
-          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+          <div className="p-3 sm:p-4 rounded-[20px] glass-card flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
             <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
             <div className="text-lg sm:text-2xl font-bold font-display">{user?.balance?.toLocaleString() || 0}</div>
             <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">WozBucks</div>
           </div>
-          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+          <div className="p-3 sm:p-4 rounded-[20px] glass-card flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
             <Hexagon className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
             <div className="text-lg sm:text-2xl font-bold font-display">{user?.joinedHoods?.length || 0}</div>
             <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">Hoods</div>
           </div>
-          <div className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/50 flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
+          <div className="p-3 sm:p-4 rounded-[20px] glass-card flex flex-col items-center justify-center text-center gap-1 hover:border-primary/20 transition-colors">
             <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1" />
             <div className="text-lg sm:text-2xl font-bold font-display">{posts.length}</div>
             <div className="text-[10px] sm:text-xs text-muted-foreground tracking-wider">Posts</div>
@@ -271,7 +271,7 @@ export default function Profile() {
 
         <div className="space-y-3 sm:space-y-4">
           {displayPosts.map((post: any) => (
-            <div key={post.id} data-testid={`card-post-${post.id}`} className="p-3 sm:p-4 rounded-2xl border border-border/50 bg-card/30">
+            <div key={post.id} data-testid={`card-post-${post.id}`} className="p-3 sm:p-4 rounded-[20px] glass-card">
               <p className="mb-2 sm:mb-3 text-sm leading-relaxed">{post.content}</p>
               {post.image && (
                 <div className="mb-2 sm:mb-3 overflow-hidden border border-white/10 rounded-lg">

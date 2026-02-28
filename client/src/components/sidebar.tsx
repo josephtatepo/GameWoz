@@ -35,7 +35,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
   ];
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 border-r border-white/10 glass-panel z-50">
+    <aside className="hidden md:flex flex-col w-64 h-screen sticky top-0 border-r border-white/10 glass-panel rounded-r-[20px] z-50">
       <div className="flex flex-col mb-0 border-b border-white/10">
         <div className="p-6 pb-4">
           <div className="flex items-center gap-2 mb-2">
@@ -53,7 +53,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         </div>
       </div>
 
-      <nav className="flex-col flex-1 overflow-y-auto">
+      <nav className="flex-col flex-1 overflow-y-auto scrollbar-transparent">
         {navItems.map((item) => {
           const isActive = location === item.href;
           return (

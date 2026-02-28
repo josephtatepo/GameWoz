@@ -182,7 +182,7 @@ export default function WorldMap() {
   return (
     <Layout>
       <GuestGuard isOpen={showGuard} onClose={() => setShowGuard(false)} action="interact with neighborhoods" />
-      <header className="sticky top-0 z-40 bg-background border-b border-border p-4 sm:p-6">
+      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4 sm:p-6">
         <div className="flex items-center justify-between mb-3 sm:mb-4">
           <h1 className="text-xl sm:text-3xl font-black font-display uppercase tracking-tight">
             <span className="text-primary mr-1 sm:mr-2">/</span>Neighborhoods
@@ -195,7 +195,7 @@ export default function WorldMap() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search neighborhoods..."
-            className="w-full bg-transparent border border-border pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-white font-mono"
+            className="w-full glass-card rounded-[20px] border border-white/20 pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-white font-mono"
           />
         </div>
       </header>
@@ -246,7 +246,7 @@ export default function WorldMap() {
             )}
 
             {hoods.length === 0 && (
-              <div className="p-20 text-center text-muted-foreground border border-dashed border-border">
+              <div className="p-20 text-center text-muted-foreground glass-card rounded-[20px] border border-dashed border-white/20">
                 <p className="font-mono text-sm">[NO NEIGHBORHOODS FOUND]</p>
                 <p className="text-xs mt-2">Create the first one!</p>
               </div>
@@ -272,7 +272,7 @@ function HoodCard({ hood, joined, isDefault, onJoin }: { hood: any; joined: bool
     <Link href={`/neighborhood/${hood.id}`}>
       <div
         data-testid={`card-hood-${hood.id}`}
-        className="group relative overflow-hidden border border-border hover:border-white/40 transition-all cursor-pointer bg-background"
+        className="group relative overflow-hidden glass-card rounded-[20px] border border-white/20 hover:border-white/40 transition-all cursor-pointer"
       >
         <div className="h-24 relative overflow-hidden">
           {hood.cover ? (

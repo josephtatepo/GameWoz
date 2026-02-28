@@ -77,7 +77,7 @@ export default function Onboarding() {
     <div className="min-h-screen glass-bg flex items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute inset-0 z-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 brightness-100 contrast-150 mix-blend-overlay pointer-events-none" />
       
-      <div className="w-full max-w-md relative z-10 glass-strong rounded-[var(--radius)] p-8">
+      <div className="w-full max-w-md relative z-10 glass-strong rounded-[20px] p-8">
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 mb-4">
             <div className="w-2 h-2 rounded-full bg-primary" />
@@ -105,7 +105,7 @@ export default function Onboarding() {
               onClick={() => !provider.comingSoon && handleProvider(provider.id)}
               disabled={loading !== null || provider.comingSoon}
               className={cn(
-                "w-full py-4 px-6 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all",
+                "w-full py-4 px-6 rounded-[20px] font-bold text-lg flex items-center justify-center gap-3 transition-all",
                 provider.comingSoon ? "opacity-40 cursor-not-allowed" : "cursor-pointer disabled:opacity-50",
                 provider.bg
               )}
@@ -135,7 +135,7 @@ export default function Onboarding() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowEmailForm(true)}
-              className="w-full mt-4 py-4 px-6 rounded-xl font-bold text-lg flex items-center justify-center gap-3 border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+              className="w-full mt-4 py-4 px-6 rounded-[20px] font-bold text-lg flex items-center justify-center gap-3 border border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-all cursor-pointer"
             >
               <Mail className="w-5 h-5" />
               Continue with Email
@@ -157,7 +157,7 @@ export default function Onboarding() {
                   placeholder="Email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full py-3 pl-11 pr-4 rounded-xl bg-muted/30 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                  className="w-full py-3 pl-11 pr-4 rounded-[20px] bg-muted/30 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
                 />
               </div>
               <div className="relative">
@@ -168,7 +168,7 @@ export default function Onboarding() {
                   placeholder="Password (min 6 characters)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full py-3 pl-11 pr-11 rounded-xl bg-muted/30 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                  className="w-full py-3 pl-11 pr-11 rounded-[20px] bg-muted/30 border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
                 />
                 <button
                   type="button"
@@ -191,7 +191,7 @@ export default function Onboarding() {
                 data-testid="button-email-submit"
                 type="submit"
                 disabled={loading === "email"}
-                className="w-full py-3 rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer disabled:opacity-50"
+                className="w-full py-3 rounded-[20px] font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer disabled:opacity-50"
               >
                 {loading === "email" ? "Processing..." : isSignUp ? "Create Account" : "Sign In"}
               </button>
@@ -220,7 +220,7 @@ export default function Onboarding() {
         <button
           data-testid="button-explore-guest"
           onClick={() => loginAsGuest()}
-          className="w-full mt-4 py-3 border border-border/50 rounded-xl font-bold text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all cursor-pointer"
+          className="w-full mt-4 py-3 border border-border/50 rounded-[20px] font-bold text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all cursor-pointer"
         >
           Explore as Guest
         </button>

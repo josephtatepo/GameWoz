@@ -77,7 +77,7 @@ export default function Notifications() {
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 bg-background/30 backdrop-blur-[30px] shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] border-b border-border/50 p-4">
+      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Bell className="w-5 h-5 text-primary" />
@@ -98,10 +98,10 @@ export default function Notifications() {
               key={type}
               onClick={() => setFilter(type)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-bold capitalize transition-colors border",
+                "px-3 py-1.5 rounded-[20px] text-xs font-bold capitalize transition-colors border",
                 filter === type
                   ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background/50 border-border hover:bg-muted text-muted-foreground hover:text-foreground"
+                  : "glass-card border-white/20 hover:bg-white/10 text-muted-foreground hover:text-foreground"
               )}
             >
               {type === "all" ? "All Activity" : type === "broadcasts" ? "Broadcasts" : type + "s"}
@@ -114,7 +114,7 @@ export default function Notifications() {
         {(filter === "all" || filter === "broadcasts") && (pulseMessages || []).length > 0 && (
           <>
             {(pulseMessages || []).map((msg: any) => (
-              <div key={`pulse-${msg.id}`} data-testid={`card-pulse-${msg.id}`} className="p-4 flex gap-4 bg-yellow-500/5 hover:bg-yellow-500/10 transition-colors">
+              <div key={`pulse-${msg.id}`} data-testid={`card-pulse-${msg.id}`} className="p-4 flex gap-4 glass-card rounded-[20px] border border-yellow-500/20 hover:bg-yellow-500/10 transition-colors my-2">
                 <div className="relative shrink-0">
                   <div className="w-10 h-10 bg-yellow-500/20 border border-yellow-500/30 flex items-center justify-center">
                     <Megaphone className="w-5 h-5 text-yellow-500" />
@@ -143,8 +143,8 @@ export default function Notifications() {
             <div 
               key={notif.id} 
               className={cn(
-                "p-4 flex gap-4 transition-colors hover:bg-muted/30 group cursor-pointer",
-                !notif.read && "bg-primary/5"
+                "p-4 flex gap-4 glass-card rounded-[20px] border border-white/10 transition-colors hover:bg-white/5 group cursor-pointer my-2",
+                !notif.read && "border-primary/30"
               )}
             >
               <div className="relative shrink-0">

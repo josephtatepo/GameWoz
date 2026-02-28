@@ -21,8 +21,8 @@ export default function Landing() {
   const marqueeText = " // THE CULTURAL OPERATING SYSTEM // SIGNAL OVER NOISE // OWN YOUR DATA // CURATED COMMUNITIES // VIBE TUNER ENABLED";
   
   return (
-    <div ref={containerRef} className="relative min-h-screen bg-black text-white selection:bg-primary/30 font-sans">
-      <nav className="fixed top-0 left-0 right-0 z-50 mix-blend-difference px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-between max-w-[1400px] mx-auto">
+    <div ref={containerRef} className="relative min-h-screen glass-bg text-white selection:bg-primary/30 font-sans">
+      <nav className="fixed top-0 left-0 right-0 z-50 glass-panel rounded-b-[20px] px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-between max-w-[1400px] mx-auto border-t-0 border-x-0">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full animate-pulse" />
           <span className="font-display font-bold text-lg sm:text-xl tracking-tight">GAMEWOZ</span>
@@ -72,13 +72,13 @@ export default function Landing() {
             </div>
             <div className="md:col-span-7 flex flex-col sm:flex-row sm:justify-end gap-3 sm:gap-4">
                <Link href="/onboarding">
-                 <button className="w-full sm:w-auto bg-white text-black px-6 sm:px-8 py-3 sm:py-4 rounded-none font-bold text-base sm:text-lg hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                 <button className="w-full sm:w-auto bg-white text-black px-6 sm:px-8 py-3 sm:py-4 rounded-[20px] font-bold text-base sm:text-lg hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer">
                    ENTER SYSTEM <ArrowRight className="w-5 h-5" />
                  </button>
                </Link>
                <button 
                  onClick={handleExplore}
-                 className="w-full sm:w-auto border border-white/20 px-6 sm:px-8 py-3 sm:py-4 rounded-none font-bold text-base sm:text-lg hover:bg-white/10 transition-colors cursor-pointer"
+                 className="w-full sm:w-auto glass-card border border-white/20 px-6 sm:px-8 py-3 sm:py-4 rounded-[20px] font-bold text-base sm:text-lg hover:bg-white/10 transition-colors cursor-pointer"
                >
                  EXPLORE GUEST
                </button>
@@ -86,7 +86,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <div className="border-y border-white/10 py-4 sm:py-6 mb-16 sm:mb-32 overflow-hidden bg-white/5 -mx-4 sm:-mx-6">
+        <div className="border-y border-white/10 py-4 sm:py-6 mb-16 sm:mb-32 overflow-hidden glass-panel rounded-[20px] mx-4 sm:mx-6">
           <motion.div 
             animate={{ x: [0, -1000] }}
             transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
@@ -108,7 +108,7 @@ export default function Landing() {
               { id: "02", title: "Curation", desc: "Signal over noise. Human moderation amplified by Vibe Tuner AI to keep discussions high-context." },
               { id: "03", title: "Value", desc: "Proof of Value consensus. Earn WozBucks for contributions, not just engagement baiting." }
             ].map((item) => (
-              <div key={item.id} className="group border-t border-white/10 pt-6 hover:border-white transition-colors duration-500">
+              <div key={item.id} className="group glass-card p-6 rounded-[20px] hover:border-white transition-colors duration-500">
                 <span className="text-xs font-mono opacity-40 mb-4 block group-hover:text-primary transition-colors">/{item.id}</span>
                 <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 font-display uppercase group-hover:translate-x-2 transition-transform duration-300">{item.title}</h3>
                 <p className="text-neutral-400 leading-relaxed text-sm sm:text-base group-hover:text-white transition-colors">
@@ -131,7 +131,7 @@ export default function Landing() {
               { name: "Earn WozBucks", desc: "Post, like, complete bounties — every action earns you credits." },
               { name: "Build Together", desc: "Collaborate in neighborhoods, share projects, and level up." },
             ].map((item, i) => (
-              <div key={i} className="group border-b border-white/10 py-6 sm:py-8 flex flex-col md:flex-row md:items-center justify-between hover:bg-white/5 transition-colors -mx-4 px-4">
+              <div key={i} className="group glass-card py-6 sm:py-8 px-6 rounded-[20px] flex flex-col md:flex-row md:items-center justify-between hover:bg-white/5 transition-colors mb-4">
                  <div className="mb-2 md:mb-0">
                    <div className="flex items-center gap-3 mb-1">
                      <span className="text-xs font-mono opacity-40">/{String(i+1).padStart(2, '0')}</span>
@@ -144,7 +144,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="min-h-[40vh] sm:min-h-[50vh] flex flex-col items-center justify-center text-center border-t border-white/20 py-12 sm:py-0">
+        <section className="min-h-[40vh] sm:min-h-[50vh] flex flex-col items-center justify-center text-center glass-card rounded-[20px] py-12 sm:py-16 px-6">
           <p className="font-mono text-xs sm:text-sm opacity-60 mb-6 sm:mb-8">READY TO INITIALIZE?</p>
           <Link href="/onboarding">
             <h2 className="text-[15vw] sm:text-[12vw] leading-none font-display font-black tracking-tighter hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-primary hover:to-white transition-all cursor-pointer">
@@ -154,7 +154,7 @@ export default function Landing() {
           <div className="mt-8 sm:mt-12 flex items-center gap-4 sm:gap-8">
              <div className="flex -space-x-3 sm:-space-x-4">
                {[1,2,3,4].map(i => (
-                 <div key={i} className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-black bg-neutral-800 flex items-center justify-center text-xs font-bold">
+                 <div key={i} className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-white/30 glass-card flex items-center justify-center text-xs font-bold">
                     U{i}
                  </div>
                ))}

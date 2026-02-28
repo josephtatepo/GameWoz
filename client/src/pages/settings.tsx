@@ -70,17 +70,17 @@ export default function Settings() {
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50 p-4">
+      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4">
         <h2 data-testid="text-settings-title" className="text-xl font-bold font-display">Settings</h2>
       </header>
 
       <div className="p-4 pb-20 space-y-8">
         {SECTIONS.map((section) => (
-          <section key={section.title}>
+          <section key={section.title} className="glass-card rounded-[20px] p-4">
             <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-3 px-2">
               {section.title}
             </h3>
-            <div className="bg-card border border-border/50 rounded-xl overflow-hidden divide-y divide-border/50">
+            <div className="rounded-[20px] overflow-hidden divide-y divide-white/10">
               {section.items.map((item) => (
                 <div
                   key={item.label}
@@ -109,7 +109,7 @@ export default function Settings() {
         <button
           data-testid="button-logout"
           onClick={logout}
-          className="w-full p-4 rounded-xl border border-destructive/30 text-destructive font-bold hover:bg-destructive/10 transition-colors flex items-center justify-center gap-2"
+          className="w-full p-4 rounded-[20px] glass-card border border-destructive/30 text-destructive font-bold hover:bg-destructive/10 transition-colors flex items-center justify-center gap-2"
         >
           <LogOut className="w-5 h-5" />
           Log Out

@@ -25,7 +25,7 @@ export default function Explore() {
 
   return (
     <Layout>
-      <header className="sticky top-0 z-40 bg-background border-b border-border p-4 sm:p-6">
+      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4 sm:p-6">
         <h1 className="text-xl sm:text-3xl font-black font-display uppercase tracking-tight mb-3 sm:mb-4">
           <span className="text-primary mr-1 sm:mr-2">/</span>Explore
         </h1>
@@ -36,7 +36,7 @@ export default function Explore() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search neighborhoods..."
-            className="w-full bg-transparent border border-border pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-white font-mono"
+            className="w-full glass-card rounded-[20px] border border-white/20 pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-white font-mono"
           />
         </div>
       </header>
@@ -46,7 +46,7 @@ export default function Explore() {
           <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
             <div
               data-testid={`card-hood-${hood.id}`}
-              className="group relative overflow-hidden border border-border hover:border-white/40 transition-all cursor-pointer bg-background"
+              className="group relative overflow-hidden glass-card rounded-[20px] border border-white/20 hover:border-white/40 transition-all cursor-pointer"
             >
               <div className="h-32 relative overflow-hidden">
                 {hood.cover ? (

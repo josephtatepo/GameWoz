@@ -23,7 +23,7 @@ export function SurveyCard() {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-background to-primary/5 p-6 shadow-sm sm:my-6">
+    <div className="relative overflow-hidden rounded-[20px] glass-card border border-primary/20 p-6 sm:my-6">
       <div className="absolute top-0 right-0 p-3 opacity-10">
         <Zap className="w-24 h-24 rotate-12" />
       </div>
@@ -57,7 +57,7 @@ export function SurveyCard() {
                   key={option.id}
                   onClick={() => setSelected(option.id)}
                   className={cn(
-                    "w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left group",
+                    "w-full flex items-center gap-3 p-3 rounded-[20px] border border-white/20 transition-all text-left group",
                     selected === option.id
                       ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20"
                       : "border-border/50 bg-background/50 hover:bg-background hover:border-primary/50"

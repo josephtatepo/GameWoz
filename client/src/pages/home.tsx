@@ -63,7 +63,7 @@ function PostCard({ post }: { post: any }) {
         onClose={() => setShowGuard(false)} 
         action={guardAction}
       />
-      <div data-testid={`card-post-${post.id}`} className="border-b border-white/10 p-4 sm:p-6 hover:bg-white/5 transition-colors group cursor-pointer">
+      <div data-testid={`card-post-${post.id}`} className="border border-white/10 rounded-xl p-4 sm:p-6 hover:bg-white/5 transition-colors group cursor-pointer">
         <div className="flex gap-3 sm:gap-6">
           <Avatar className="w-10 h-10 sm:w-14 sm:h-14 border border-white/20 rounded-none bg-black shrink-0">
             <AvatarImage src={post.author?.avatar} className="grayscale group-hover:grayscale-0 transition-all duration-500" />
@@ -170,12 +170,8 @@ export default function Home() {
     queryFn: async () => {
       const url = selectedHood === "all" ? "/api/posts" : `/api/posts?hood=${selectedHood}`;
       const res = await fetchWithAuth(url);
-      // #region agent log
-      const body = await res.json();
-      fetch('http://localhost:7539/ingest/5663b13c-bbc1-4f99-9143-97f22e083027',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'313c6a'},body:JSON.stringify({sessionId:'313c6a',location:'home.tsx:postsQueryFn',message:'posts response',data:{ok:res.ok,isArray:Array.isArray(body)},hypothesisId:'H2',timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
       if (!res.ok) return [];
-      return body;
+      return res.json();
     },
   });
 
@@ -189,13 +185,13 @@ export default function Home() {
 
   return (
     <Layout currentHoodId={selectedHood}>
-      <header className="sticky top-0 z-40 bg-background border-b border-border p-4 sm:p-6 flex items-center justify-between">
+      <header className="sticky top-0 z-40 glass-panel rounded-b-[20px] border-b border-white/10 p-4 sm:p-6 flex items-center justify-between">
         <DropdownMenu>
           <DropdownMenuTrigger data-testid="dropdown-neighborhood" className="flex items-center gap-1 sm:gap-2 text-xl sm:text-3xl font-black font-display uppercase tracking-tight hover:text-neutral-400 transition-colors focus:outline-none">
             <span className="text-primary mr-1 sm:mr-2">/</span><span className="truncate max-w-[200px] sm:max-w-none">{currentHoodName}</span>
             <ChevronDown className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground shrink-0" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-[200px] border-border bg-black rounded-none">
+          <DropdownMenuContent align="start" className="w-[200px]">
             <DropdownMenuItem onClick={() => setSelectedHood("all")} className="font-bold uppercase tracking-wider focus:bg-white focus:text-black cursor-pointer rounded-none py-3">
               All Feeds
             </DropdownMenuItem>
@@ -221,15 +217,15 @@ export default function Home() {
             <p className="font-mono text-sm animate-pulse">[LOADING TRANSMISSIONS...]</p>
           </div>
         ) : (
-          <div className="divide-y divide-border border-b border-border">
-            {(Array.isArray(allPosts) ? allPosts : []).map((post: any) => (
+          <div className="space-y-3 sm:space-y-4 p-3 sm:p-4">
+            {allPosts.map((post: any) => (
               <PostCard key={post.id} post={post} />
             ))}
           </div>
         )}
         
         {!isLoading && allPosts.length === 0 && (
-           <div className="p-12 sm:p-20 text-center text-muted-foreground border-b border-border">
+           <div className="p-12 sm:p-20 text-center text-muted-foreground glass-card rounded-[20px] border border-white/10">
              <p className="font-mono text-sm">[NO TRANSMISSIONS DETECTED]</p>
            </div>
         )}

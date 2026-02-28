@@ -30,9 +30,9 @@ export function RightPanel() {
   const balance = walletData?.balance ?? user?.balance ?? 0;
 
   return (
-    <aside className="hidden lg:flex flex-col w-80 h-screen sticky top-0 p-6 border-l border-white/10 glass-panel gap-8">
+    <aside className="hidden lg:flex flex-col w-80 h-screen sticky top-0 p-6 border-l border-white/10 glass-panel rounded-l-[20px] gap-8 overflow-y-auto scrollbar-transparent">
       {!user?.isGuest && (
-        <div className="glass-card rounded-[var(--radius)] p-6">
+        <div className="glass-card rounded-[20px] p-6">
           <div className="flex items-center gap-2 text-primary font-bold mb-2 uppercase tracking-widest text-xs">
             <Zap className="w-4 h-4 fill-primary" />
             <span>WozBucks</span>
@@ -83,10 +83,10 @@ export function RightPanel() {
       </div>
 
       {user?.isGuest && (
-        <div className="p-4 border border-dashed border-white/20 text-center glass-card rounded-[var(--radius)]">
+        <div className="p-4 border border-dashed border-white/20 text-center glass-card rounded-[20px]">
           <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Guest Mode</p>
           <Link href="/onboarding">
-            <button className="w-full bg-white text-black py-2 text-xs font-bold uppercase tracking-widest hover:bg-neutral-200 transition-colors">
+            <button className="w-full bg-white text-black py-2 text-xs font-bold uppercase tracking-widest hover:bg-neutral-200 transition-colors rounded-xl">
               Sign Up
             </button>
           </Link>

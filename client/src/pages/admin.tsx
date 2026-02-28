@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 function StatsCard({ label, value, icon: Icon }: { label: string; value: number; icon: any }) {
   return (
-    <div className="border border-border p-3 sm:p-6 bg-muted/10">
+    <div className="glass-card rounded-[20px] border border-white/20 p-3 sm:p-6">
       <div className="flex items-center justify-between mb-1 sm:mb-2">
         <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground" />
         <span className="text-xl sm:text-3xl font-black font-display">{value}</span>

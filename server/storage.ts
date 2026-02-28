@@ -196,9 +196,6 @@ class DatabaseStorage implements IStorage {
         .limit(limit);
     }
 
-    // #region agent log
-    fetch('http://localhost:7539/ingest/5663b13c-bbc1-4f99-9143-97f22e083027',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'313c6a'},body:JSON.stringify({sessionId:'313c6a',location:'storage.ts:getPosts',message:'getPosts before query',data:{neighborhoodId,limit},hypothesisId:'H1',timestamp:Date.now()})}).catch(()=>{});
-    // #endregion
     const results = await query;
     return results.map(r => ({ ...r.posts, author: r.users }));
   }
