@@ -2,10 +2,11 @@ import { db } from "./db";
 import { eq, desc, and, or, sql, ne } from "drizzle-orm";
 import {
   users, neighborhoods, posts, postLikes, directMessages,
-  notifications, ledger, bounties, pulseMessages,
+  notifications, ledger, bounties, pulseMessages, friendships, follows,
   type User, type Post,
   type Neighborhood, type DirectMessage, type Notification,
   type LedgerEntry, type Bounty, type PostLike, type PulseMessage,
+  type Friendship, type Follow,
 } from "@shared/schema";
 
 type CreateUserInput = {
@@ -70,6 +71,23 @@ export interface IStorage {
 
   createPulseMessage(senderId: number, senderName: string, content: string): Promise<PulseMessage>;
   getPulseMessages(limit?: number): Promise<PulseMessage[]>;
+
+  sendFriendRequest(requesterId: number, receiverId: number): Promise<Friendship>;
+  acceptFriendRequest(friendshipId: number, userId: number): Promise<Friendship | undefined>;
+  rejectFriendRequest(friendshipId: number, userId: number): Promise<Friendship | undefined>;
+  removeFriend(userId: number, friendId: number): Promise<void>;
+  getFriendship(userId1: number, userId2: number): Promise<Friendship | undefined>;
+  getFriends(userId: number): Promise<User[]>;
+  getPendingFriendRequests(userId: number): Promise<(Friendship & { requester: User })[]>;
+  areFriends(userId1: number, userId2: number): Promise<boolean>;
+
+  followUser(followerId: number, followingId: number): Promise<Follow>;
+  unfollowUser(followerId: number, followingId: number): Promise<void>;
+  isFollowing(followerId: number, followingId: number): Promise<boolean>;
+  getFollowers(userId: number): Promise<User[]>;
+  getFollowing(userId: number): Promise<User[]>;
+  getFollowerCount(userId: number): Promise<number>;
+  getFollowingCount(userId: number): Promise<number>;
 }
 
 class DatabaseStorage implements IStorage {
@@ -441,6 +459,116 @@ class DatabaseStorage implements IStorage {
 
   async getPulseMessages(limit = 50): Promise<PulseMessage[]> {
     return db.select().from(pulseMessages).orderBy(desc(pulseMessages.createdAt)).limit(limit);
+  }
+
+  async sendFriendRequest(requesterId: number, receiverId: number): Promise<Friendship> {
+    const [f] = await db.insert(friendships).values({ requesterId, receiverId, status: "pending" }).returning();
+    return f;
+  }
+
+  async acceptFriendRequest(friendshipId: number, userId: number): Promise<Friendship | undefined> {
+    const [f] = await db.update(friendships)
+      .set({ status: "accepted" })
+      .where(and(eq(friendships.id, friendshipId), eq(friendships.receiverId, userId), eq(friendships.status, "pending")))
+      .returning();
+    return f;
+  }
+
+  async rejectFriendRequest(friendshipId: number, userId: number): Promise<Friendship | undefined> {
+    const [f] = await db.update(friendships)
+      .set({ status: "rejected" })
+      .where(and(eq(friendships.id, friendshipId), eq(friendships.receiverId, userId), eq(friendships.status, "pending")))
+      .returning();
+    return f;
+  }
+
+  async removeFriend(userId: number, friendId: number): Promise<void> {
+    await db.delete(friendships).where(
+      and(
+        eq(friendships.status, "accepted"),
+        or(
+          and(eq(friendships.requesterId, userId), eq(friendships.receiverId, friendId)),
+          and(eq(friendships.requesterId, friendId), eq(friendships.receiverId, userId))
+        )
+      )
+    );
+  }
+
+  async getFriendship(userId1: number, userId2: number): Promise<Friendship | undefined> {
+    const [f] = await db.select().from(friendships).where(
+      or(
+        and(eq(friendships.requesterId, userId1), eq(friendships.receiverId, userId2)),
+        and(eq(friendships.requesterId, userId2), eq(friendships.receiverId, userId1))
+      )
+    );
+    return f;
+  }
+
+  async getFriends(userId: number): Promise<User[]> {
+    const accepted = await db.select().from(friendships).where(
+      and(
+        eq(friendships.status, "accepted"),
+        or(eq(friendships.requesterId, userId), eq(friendships.receiverId, userId))
+      )
+    );
+    const friendIds = accepted.map(f => f.requesterId === userId ? f.receiverId : f.requesterId);
+    if (friendIds.length === 0) return [];
+    return db.select().from(users).where(and(sql`${users.id} = ANY(${friendIds})`, eq(users.deleted, false)));
+  }
+
+  async getPendingFriendRequests(userId: number): Promise<(Friendship & { requester: User })[]> {
+    const pending = await db.select().from(friendships).where(
+      and(eq(friendships.receiverId, userId), eq(friendships.status, "pending"))
+    ).orderBy(desc(friendships.createdAt));
+    const results: (Friendship & { requester: User })[] = [];
+    for (const f of pending) {
+      const requester = await this.getUserById(f.requesterId);
+      if (requester) results.push({ ...f, requester });
+    }
+    return results;
+  }
+
+  async areFriends(userId1: number, userId2: number): Promise<boolean> {
+    const f = await this.getFriendship(userId1, userId2);
+    return f?.status === "accepted";
+  }
+
+  async followUser(followerId: number, followingId: number): Promise<Follow> {
+    const [f] = await db.insert(follows).values({ followerId, followingId }).returning();
+    return f;
+  }
+
+  async unfollowUser(followerId: number, followingId: number): Promise<void> {
+    await db.delete(follows).where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+  }
+
+  async isFollowing(followerId: number, followingId: number): Promise<boolean> {
+    const [f] = await db.select().from(follows).where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+    return !!f;
+  }
+
+  async getFollowers(userId: number): Promise<User[]> {
+    const rows = await db.select({ id: follows.followerId }).from(follows).where(eq(follows.followingId, userId));
+    if (rows.length === 0) return [];
+    const ids = rows.map(r => r.id);
+    return db.select().from(users).where(and(sql`${users.id} = ANY(${ids})`, eq(users.deleted, false)));
+  }
+
+  async getFollowing(userId: number): Promise<User[]> {
+    const rows = await db.select({ id: follows.followingId }).from(follows).where(eq(follows.followerId, userId));
+    if (rows.length === 0) return [];
+    const ids = rows.map(r => r.id);
+    return db.select().from(users).where(and(sql`${users.id} = ANY(${ids})`, eq(users.deleted, false)));
+  }
+
+  async getFollowerCount(userId: number): Promise<number> {
+    const [result] = await db.select({ count: sql<number>`count(*)::int` }).from(follows).where(eq(follows.followingId, userId));
+    return result?.count ?? 0;
+  }
+
+  async getFollowingCount(userId: number): Promise<number> {
+    const [result] = await db.select({ count: sql<number>`count(*)::int` }).from(follows).where(eq(follows.followerId, userId));
+    return result?.count ?? 0;
   }
 
 }

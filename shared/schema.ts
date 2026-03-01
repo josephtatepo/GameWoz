@@ -123,6 +123,21 @@ export const chatMessages = pgTable("chat_messages", {
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
 
+export const friendships = pgTable("friendships", {
+  id: serial("id").primaryKey(),
+  requesterId: integer("requester_id").notNull(),
+  receiverId: integer("receiver_id").notNull(),
+  status: text("status").default("pending").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const follows = pgTable("follows", {
+  id: serial("id").primaryKey(),
+  followerId: integer("follower_id").notNull(),
+  followingId: integer("following_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   displayName: true,
@@ -153,3 +168,5 @@ export type Bounty = typeof bounties.$inferSelect;
 export type Neighborhood = typeof neighborhoods.$inferSelect;
 export type PostLike = typeof postLikes.$inferSelect;
 export type PulseMessage = typeof pulseMessages.$inferSelect;
+export type Friendship = typeof friendships.$inferSelect;
+export type Follow = typeof follows.$inferSelect;

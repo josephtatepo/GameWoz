@@ -418,10 +418,140 @@ export async function registerRoutes(
       res.status(404).json({ error: "Recipient not found" });
       return;
     }
+    const friends = await storage.areFriends(user.id, parsed.data.receiverId);
+    if (!friends && user.role !== "god") {
+      res.status(403).json({ error: "You can only message friends. Send a friend request first!" });
+      return;
+    }
+    const safetyScore = await moderateContent(parsed.data.content);
+    if (safetyScore < 0.3) {
+      res.status(400).json({ error: "Message flagged by safety system. Please revise." });
+      return;
+    }
     const msg = await storage.sendDirectMessage(user.id, parsed.data.receiverId, parsed.data.content);
     await storage.createNotification(parsed.data.receiverId, "reply", `sent you a message`, user.id);
     res.status(201).json(msg);
   });
+
+  // === FRIENDS ===
+
+  app.post("/api/friends/request/:userId", requireAuth, rateLimit(10, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const targetId = parseInt(req.params.userId);
+    if (isNaN(targetId) || targetId === user.id) {
+      res.status(400).json({ error: "Invalid user" });
+      return;
+    }
+    const target = await storage.getUserById(targetId);
+    if (!target) { res.status(404).json({ error: "User not found" }); return; }
+    const existing = await storage.getFriendship(user.id, targetId);
+    if (existing) {
+      if (existing.status === "accepted") { res.status(400).json({ error: "Already friends" }); return; }
+      if (existing.status === "pending") { res.status(400).json({ error: "Friend request already pending" }); return; }
+      if (existing.status === "rejected") {
+        await storage.removeFriend(user.id, targetId);
+      }
+    }
+    const friendship = await storage.sendFriendRequest(user.id, targetId);
+    await storage.createNotification(targetId, "friend_request", `sent you a friend request`, user.id);
+    res.status(201).json(friendship);
+  });
+
+  app.post("/api/friends/accept/:requestId", requireAuth, rateLimit(10, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const requestId = parseInt(req.params.requestId);
+    if (isNaN(requestId)) { res.status(400).json({ error: "Invalid request" }); return; }
+    const f = await storage.acceptFriendRequest(requestId, user.id);
+    if (!f) { res.status(404).json({ error: "Friend request not found or already handled" }); return; }
+    await storage.createNotification(f.requesterId, "friend_accepted", `accepted your friend request`, user.id);
+    res.json(f);
+  });
+
+  app.post("/api/friends/reject/:requestId", requireAuth, rateLimit(10, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const requestId = parseInt(req.params.requestId);
+    if (isNaN(requestId)) { res.status(400).json({ error: "Invalid request" }); return; }
+    const f = await storage.rejectFriendRequest(requestId, user.id);
+    if (!f) { res.status(404).json({ error: "Friend request not found or already handled" }); return; }
+    res.json(f);
+  });
+
+  app.delete("/api/friends/:userId", requireAuth, rateLimit(10, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const friendId = parseInt(req.params.userId);
+    if (isNaN(friendId)) { res.status(400).json({ error: "Invalid user" }); return; }
+    await storage.removeFriend(user.id, friendId);
+    res.json({ ok: true });
+  });
+
+  app.get("/api/friends", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const friends = await storage.getFriends(user.id);
+    res.json(friends.map(f => { const { password, ...safe } = f; return safe; }));
+  });
+
+  app.get("/api/friends/requests", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const requests = await storage.getPendingFriendRequests(user.id);
+    res.json(requests.map(r => {
+      const { password, ...safeRequester } = r.requester;
+      return { ...r, requester: safeRequester };
+    }));
+  });
+
+  app.get("/api/friends/status/:userId", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const targetId = parseInt(req.params.userId);
+    if (isNaN(targetId)) { res.status(400).json({ error: "Invalid user" }); return; }
+    const friendship = await storage.getFriendship(user.id, targetId);
+    res.json({
+      status: friendship?.status || "none",
+      friendshipId: friendship?.id || null,
+      isRequester: friendship?.requesterId === user.id,
+    });
+  });
+
+  // === FOLLOWS ===
+
+  app.post("/api/follow/:userId", requireAuth, rateLimit(30, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const targetId = parseInt(req.params.userId);
+    if (isNaN(targetId) || targetId === user.id) { res.status(400).json({ error: "Invalid user" }); return; }
+    const target = await storage.getUserById(targetId);
+    if (!target) { res.status(404).json({ error: "User not found" }); return; }
+    const already = await storage.isFollowing(user.id, targetId);
+    if (already) { res.status(400).json({ error: "Already following" }); return; }
+    const follow = await storage.followUser(user.id, targetId);
+    await storage.createNotification(targetId, "follow", `started following you`, user.id);
+    res.status(201).json(follow);
+  });
+
+  app.delete("/api/follow/:userId", requireAuth, rateLimit(30, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const targetId = parseInt(req.params.userId);
+    if (isNaN(targetId)) { res.status(400).json({ error: "Invalid user" }); return; }
+    await storage.unfollowUser(user.id, targetId);
+    res.json({ ok: true });
+  });
+
+  app.get("/api/follow/status/:userId", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
+    const user = (req as any).appUser;
+    const targetId = parseInt(req.params.userId);
+    if (isNaN(targetId)) { res.status(400).json({ error: "Invalid user" }); return; }
+    const isFollowing = await storage.isFollowing(user.id, targetId);
+    const isFollowedBy = await storage.isFollowing(targetId, user.id);
+    res.json({ isFollowing, isFollowedBy });
+  });
+
+  app.get("/api/followers/:userId", rateLimit(60, 60000), async (req: Request, res: Response) => {
+    const targetId = parseInt(req.params.userId);
+    if (isNaN(targetId)) { res.status(400).json({ error: "Invalid user" }); return; }
+    const count = await storage.getFollowerCount(targetId);
+    const followingCount = await storage.getFollowingCount(targetId);
+    res.json({ followers: count, following: followingCount });
+  });
+
+  // === NOTIFICATIONS ===
 
   app.get("/api/notifications", requireAuth, rateLimit(60, 60000), async (req: Request, res: Response) => {
     const user = (req as any).appUser;

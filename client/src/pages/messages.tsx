@@ -70,8 +70,11 @@ export default function Messages() {
     refetchInterval: 5000,
   });
 
+  const [sendError, setSendError] = useState("");
+
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
+      setSendError("");
       const res = await fetchWithAuth("/api/messages", {
         method: "POST",
         body: JSON.stringify({ receiverId: selectedPartnerId, content }),
@@ -84,8 +87,12 @@ export default function Messages() {
     },
     onSuccess: () => {
       setMsgInput("");
+      setSendError("");
       refetchMessages();
       queryClient.invalidateQueries({ queryKey: ["/api/messages/partners"] });
+    },
+    onError: (err: Error) => {
+      setSendError(err.message);
     },
   });
 
@@ -112,6 +119,7 @@ export default function Messages() {
     setSelectedPartnerId(userId);
     setShowNewMsg(false);
     setSearchQuery("");
+    setSendError("");
   };
 
   const timeAgo = (date: string) => {
@@ -324,14 +332,19 @@ export default function Messages() {
               </div>
 
               <div className="p-3 sm:p-4 border-t border-border bg-background">
-                <div className="flex items-end gap-2 bg-white/5 border border-white/10 p-2 focus-within:border-white/30 transition-colors">
+                {sendError && (
+                  <div className="mb-2 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+                    {sendError}
+                  </div>
+                )}
+                <div className="flex items-end gap-2 bg-white/5 border border-white/10 p-2 rounded-xl focus-within:border-white/30 transition-colors">
                   <textarea
                     data-testid="input-message"
                     value={msgInput}
                     onChange={(e) => setMsgInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-                    placeholder="TRANSMIT MESSAGE..."
-                    className="flex-1 bg-transparent border-none focus:ring-0 resize-none h-10 min-h-[40px] max-h-[120px] py-2 font-mono text-sm placeholder:text-muted-foreground/50"
+                    placeholder="Type a message..."
+                    className="flex-1 bg-transparent border-none focus:ring-0 resize-none h-10 min-h-[40px] max-h-[120px] py-2 text-sm placeholder:text-muted-foreground/50"
                   />
                   <button
                     data-testid="button-send-message"

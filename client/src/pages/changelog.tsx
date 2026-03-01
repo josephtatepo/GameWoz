@@ -4,6 +4,38 @@ import { Calendar, Sparkles, Shield, Palette, Users, Coins, Map, MessageSquare, 
 const changelog = [
   {
     date: "March 1, 2026",
+    title: "Friends, Follows & Comms Privacy",
+    icon: Users,
+    entries: [
+      "Friend request system: send, accept, reject, and remove friends",
+      "Follow system: follow and unfollow other users",
+      "User profiles show Add Friend, Follow, and Accept Request buttons",
+      "Follower and following counts on profiles",
+      "Comms (direct messages) now require friendship — friends only",
+      "AI content moderation applied to all direct messages",
+      "God role can message anyone without friendship requirement",
+      "Notifications for friend requests, friend accepted, and follows",
+      "Accept/decline friend requests directly from notifications",
+      "GitHub and Spotify added as OAuth provider options",
+    ],
+  },
+  {
+    date: "March 1, 2026",
+    title: "Multi-Step Onboarding & Identity",
+    icon: Users,
+    entries: [
+      "Multi-step onboarding flow: Login → Profile Setup → Interests → Theme",
+      "Gender options: Male, Female, Croissant, Other",
+      "Builder type options: Artist, Developer, Musician, Photographer, Writer, Game Dev, Architect, Creator",
+      "Interest picker with 10 categories",
+      "Theme selection step with 6 theme previews",
+      "Skip buttons on each step for quick setup",
+      "Settings page: new Identity section with gender and builder type",
+      "Auto-detects returning users who haven't completed onboarding",
+    ],
+  },
+  {
+    date: "March 1, 2026",
     title: "Friendlier UI & Themes",
     icon: Palette,
     entries: [

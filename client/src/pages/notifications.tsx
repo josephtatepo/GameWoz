@@ -1,16 +1,53 @@
 import { Layout } from "@/components/layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Heart, Zap, UserPlus, Star, Bell, MessageSquare, Megaphone } from "lucide-react";
+import { Zap, UserPlus, Star, Bell, MessageSquare, Megaphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
 import { fetchWithAuth } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Notifications() {
   const { user } = useAuth();
   const [filter, setFilter] = useState("all");
+  const { toast } = useToast();
+
+  const { data: friendRequests } = useQuery({
+    queryKey: ["/api/friends/requests"],
+    queryFn: async () => {
+      const res = await fetchWithAuth("/api/friends/requests");
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!user && !user.isGuest,
+  });
+
+  const acceptFriend = useMutation({
+    mutationFn: async (requestId: number) => {
+      const res = await fetchWithAuth(`/api/friends/accept/${requestId}`, { method: "POST" });
+      if (!res.ok) throw new Error("Failed");
+    },
+    onSuccess: () => {
+      toast({ title: "Friend request accepted!" });
+      queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/friends"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+    },
+  });
+
+  const rejectFriend = useMutation({
+    mutationFn: async (requestId: number) => {
+      const res = await fetchWithAuth(`/api/friends/reject/${requestId}`, { method: "POST" });
+      if (!res.ok) throw new Error("Failed");
+    },
+    onSuccess: () => {
+      toast({ title: "Friend request declined" });
+      queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
+    },
+  });
 
   const { data: notifs, isLoading } = useQuery({
     queryKey: ["/api/notifications"],
@@ -50,6 +87,8 @@ export default function Notifications() {
       case "tip": return <Zap className="w-3 h-3 fill-current" />;
       case "system": return <Star className="w-3 h-3 fill-current" />;
       case "follow": return <UserPlus className="w-3 h-3" />;
+      case "friend_request": return <UserPlus className="w-3 h-3" />;
+      case "friend_accepted": return <UserPlus className="w-3 h-3" />;
       case "reply": return <MessageSquare className="w-3 h-3 fill-current" />;
       default: return <Bell className="w-3 h-3" />;
     }
@@ -60,6 +99,8 @@ export default function Notifications() {
       case "tip": return "bg-yellow-500 text-black";
       case "system": return "bg-primary text-primary-foreground";
       case "follow": return "bg-blue-500 text-white";
+      case "friend_request": return "bg-violet-500 text-white";
+      case "friend_accepted": return "bg-green-500 text-white";
       case "reply": return "bg-green-500 text-white";
       default: return "bg-neutral-500 text-white";
     }
@@ -93,18 +134,18 @@ export default function Notifications() {
         </div>
 
         <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
-          {["all", "broadcasts", "reply", "tip", "system", "follow"].map((type) => (
+          {["all", "broadcasts", "reply", "tip", "system", "follow", "friend_request", "friend_accepted"].map((type) => (
             <button
               key={type}
               onClick={() => setFilter(type)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-bold capitalize transition-colors border",
+                "px-3 py-1.5 rounded-full text-xs font-bold capitalize transition-colors border whitespace-nowrap",
                 filter === type
                   ? "bg-primary text-primary-foreground border-primary"
                   : "bg-background/50 border-border hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
-              {type === "all" ? "All Activity" : type === "broadcasts" ? "Broadcasts" : type + "s"}
+              {type === "all" ? "All Activity" : type === "broadcasts" ? "Broadcasts" : type === "friend_request" ? "Friend Requests" : type === "friend_accepted" ? "Accepted" : type + "s"}
             </button>
           ))}
         </div>
@@ -168,6 +209,32 @@ export default function Notifications() {
                   <span className="font-bold text-foreground mr-1 hover:underline">{notif.actor?.username || "System"}</span>
                   <span className="text-muted-foreground">{notif.content}</span>
                 </div>
+                {notif.type === "friend_request" && notif.actorId && (friendRequests || []).some((r: any) => r.requesterId === notif.actorId && r.status === "pending") && (
+                  <div className="flex items-center gap-2 mt-2">
+                    <button
+                      data-testid={`button-accept-request-${notif.actorId}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const req = (friendRequests || []).find((r: any) => r.requesterId === notif.actorId);
+                        if (req) acceptFriend.mutate(req.id);
+                      }}
+                      className="px-3 py-1 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      data-testid={`button-reject-request-${notif.actorId}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const req = (friendRequests || []).find((r: any) => r.requesterId === notif.actorId);
+                        if (req) rejectFriend.mutate(req.id);
+                      }}
+                      className="px-3 py-1 text-xs font-bold rounded-lg border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                )}
                 <div className="text-xs text-muted-foreground mt-1.5 font-medium">
                   {timeAgo(notif.createdAt)}
                 </div>
