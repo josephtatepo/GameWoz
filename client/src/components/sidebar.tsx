@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, User, Zap, Plus, Bell, Settings, Map, Crosshair, MessageSquare, Shield, Crown } from "lucide-react";
+import { Home, User, Zap, Plus, Bell, Settings, Map, Crosshair, MessageSquare, Shield, Crown, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
@@ -31,6 +31,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Zap, label: "Wallet", href: "/wallet" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: FileText, label: "Changelog", href: "/changelog" },
     ...(user?.role === "god" ? [{ icon: Shield, label: "Admin", href: "/admin" }] : []),
   ];
 
@@ -39,13 +40,13 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
       <div className="flex flex-col mb-0 border-b border-border">
         <div className="p-6 pb-4">
           <div className="flex items-center gap-2 mb-2">
-            <span className="w-2 h-2 bg-primary rounded-none animate-pulse" />
-            <h1 className="text-3xl font-black tracking-tighter font-display uppercase leading-none">
-              GAMEWOZ
+            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+            <h1 className="text-3xl font-black tracking-tight font-display leading-none">
+              GameWoz
             </h1>
           </div>
-          <div className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest pl-4">
-            System v0.1.0
+          <div className="text-[10px] text-muted-foreground tracking-wide pl-4">
+            v0.1.0
           </div>
         </div>
         <div className="px-6 pb-4">
@@ -62,12 +63,12 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
                 className={cn(
                   "flex items-center gap-4 px-6 py-4 transition-all duration-200 group cursor-pointer border-b border-border hover:bg-white/5",
                   isActive
-                    ? "bg-white text-black font-bold border-white"
+                    ? "bg-white/10 text-white font-medium border-white/20"
                     : "text-neutral-400 hover:text-white"
                 )}
               >
                 <item.icon className={cn("w-5 h-5", isActive ? "stroke-[2.5px]" : "stroke-1")} />
-                <span className="font-bold uppercase tracking-widest text-xs font-display">{item.label}</span>
+                <span className="text-sm font-medium tracking-normal capitalize">{item.label}</span>
                 {isActive && <div className="ml-auto w-2 h-2 bg-black rounded-full" />}
               </div>
             </Link>
@@ -77,7 +78,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         {joinedHoods.length > 0 && (
           <div className="border-t border-border">
             <div className="px-6 py-3">
-              <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">Your Hoods</span>
+              <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Your Hoods</span>
             </div>
             {joinedHoods.map((hood: any) => {
               const isActive = location === `/neighborhood/${hood.id}`;
@@ -94,13 +95,13 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
                     <span className="text-lg">{hood.icon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1">
-                        <span className="text-[11px] font-bold uppercase tracking-wide truncate">{hood.name}</span>
+                        <span className="text-[11px] font-semibold tracking-wide truncate">{hood.name}</span>
                         {hood.founderId === user?.id && <Crown className="w-3 h-3 text-yellow-500 flex-shrink-0" />}
                       </div>
-                      <span className="text-[9px] text-muted-foreground font-mono">{hood.memberCount} citizens</span>
+                      <span className="text-[9px] text-muted-foreground">{hood.memberCount} members</span>
                     </div>
                     <span className={cn(
-                      "text-[8px] px-1 py-0.5 border font-mono uppercase",
+                      "text-[8px] px-1.5 py-0.5 border rounded-md font-medium uppercase",
                       hood.accessMode === "closed" ? "text-red-400 border-red-400/30" : "text-green-400 border-green-400/30"
                     )}>
                       {hood.accessMode === "closed" ? "CLOSED" : "OPEN"}
@@ -115,15 +116,15 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
         {discoverHoods.length > 0 && (
           <div className="border-t border-border">
             <div className="px-6 py-3">
-              <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">Discover</span>
+              <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Discover</span>
             </div>
             {discoverHoods.map((hood: any) => (
               <Link key={hood.id} href={`/neighborhood/${hood.id}`}>
                 <div className="flex items-center gap-3 px-6 py-3 transition-all cursor-pointer border-b border-border/50 hover:bg-white/5 text-neutral-500 hover:text-white">
                   <span className="text-lg">{hood.icon}</span>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[11px] font-bold uppercase tracking-wide truncate block">{hood.name}</span>
-                    <span className="text-[9px] text-muted-foreground font-mono">{hood.memberCount} citizens</span>
+                    <span className="text-[11px] font-semibold tracking-wide truncate block">{hood.name}</span>
+                    <span className="text-[9px] text-muted-foreground">{hood.memberCount} members</span>
                   </div>
                 </div>
               </Link>
@@ -134,7 +135,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
 
       <div className="mt-auto border-t border-border p-4 space-y-2">
         <CreatePostModal defaultHoodId={currentHoodId}>
-          <button className="w-full bg-primary text-black py-3 font-black transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs border border-transparent hover:bg-white hover:text-black hover:border-white">
+          <button className="w-full bg-primary text-black py-3 font-semibold transition-all flex items-center justify-center gap-2 text-sm rounded-xl hover:bg-white hover:text-black">
             <Plus className="w-4 h-4" />
             <span>Post</span>
           </button>

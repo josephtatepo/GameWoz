@@ -18,20 +18,20 @@ export default function Landing() {
     loginAsGuest();
   };
 
-  const marqueeText = " // THE CULTURAL OPERATING SYSTEM // SIGNAL OVER NOISE // OWN YOUR DATA // CURATED COMMUNITIES // VIBE TUNER ENABLED";
+  const marqueeText = " // The Cultural Operating System // Signal Over Noise // Own Your Data // Curated Communities // Vibe Tuner Enabled";
   
   return (
-    <div ref={containerRef} className="relative min-h-screen bg-black text-white selection:bg-primary/30 font-sans">
+    <div ref={containerRef} className="relative min-h-screen bg-background text-white selection:bg-primary/30 font-sans">
       <nav className="fixed top-0 left-0 right-0 z-50 mix-blend-difference px-4 sm:px-6 py-4 sm:py-6 flex items-center justify-between max-w-[1400px] mx-auto">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full animate-pulse" />
-          <span className="font-display font-bold text-lg sm:text-xl tracking-tight">GAMEWOZ</span>
+          <span className="font-display font-bold text-lg sm:text-xl tracking-tight">GameWoz</span>
         </div>
         <div className="flex items-center gap-4 sm:gap-8">
-          <button onClick={() => document.getElementById('manifesto')?.scrollIntoView({ behavior: 'smooth' })} className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">MANIFESTO</button>
-          <button onClick={() => document.getElementById('neighborhoods')?.scrollIntoView({ behavior: 'smooth' })} className="hidden md:block text-sm font-medium tracking-wide opacity-60 hover:opacity-100 transition-opacity cursor-pointer">THE NEIGHBORHOODS</button>
+          <button onClick={() => document.getElementById('manifesto')?.scrollIntoView({ behavior: 'smooth' })} className="hidden md:block text-sm font-medium opacity-60 hover:opacity-100 transition-opacity cursor-pointer">About</button>
+          <button onClick={() => document.getElementById('neighborhoods')?.scrollIntoView({ behavior: 'smooth' })} className="hidden md:block text-sm font-medium opacity-60 hover:opacity-100 transition-opacity cursor-pointer">Communities</button>
           <Link href="/onboarding">
-            <button className="text-sm font-bold tracking-wide hover:underline decoration-2 underline-offset-4">LOG IN</button>
+            <button className="text-sm font-bold hover:underline decoration-2 underline-offset-4">Log In</button>
           </Link>
         </div>
       </nav>
@@ -47,7 +47,7 @@ export default function Landing() {
               transition={{ duration: 0.8 }}
               className="flex items-center gap-3 text-xs sm:text-sm font-mono opacity-60 mb-6 sm:mb-8"
             >
-              <span>[ SYSTEM STATUS: ONLINE ]</span>
+              <span>Welcome to GameWoz</span>
               <span className="h-px flex-1 bg-white/20" />
               <span>v0.1.0</span>
             </motion.div>
@@ -56,11 +56,11 @@ export default function Landing() {
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-[12vw] sm:text-7xl md:text-[8vw] leading-[0.85] font-display font-black tracking-tighter uppercase relative z-30"
+              className="text-[12vw] sm:text-7xl md:text-[8vw] leading-[0.85] font-display font-black tracking-tight relative z-30"
             >
-              FINALLY,<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-400 to-white">SOCIAL</span> <br />
-              FOR <span className="text-primary italic">BUILDERS</span>.
+              Finally,<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-400 to-white">Social</span> <br />
+              for <span className="text-primary italic">Builders</span>.
             </motion.h1>
           </div>
 
@@ -72,15 +72,15 @@ export default function Landing() {
             </div>
             <div className="md:col-span-7 flex flex-col sm:flex-row sm:justify-end gap-3 sm:gap-4">
                <Link href="/onboarding">
-                 <button className="w-full sm:w-auto bg-white text-black px-6 sm:px-8 py-3 sm:py-4 rounded-none font-bold text-base sm:text-lg hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                   ENTER SYSTEM <ArrowRight className="w-5 h-5" />
+                 <button className="w-full sm:w-auto bg-white text-black px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg hover:bg-neutral-200 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                   Get Started <ArrowRight className="w-5 h-5" />
                  </button>
                </Link>
                <button 
                  onClick={handleExplore}
-                 className="w-full sm:w-auto border border-white/20 px-6 sm:px-8 py-3 sm:py-4 rounded-none font-bold text-base sm:text-lg hover:bg-white/10 transition-colors cursor-pointer"
+                 className="w-full sm:w-auto border border-white/20 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg hover:bg-white/10 transition-colors cursor-pointer"
                >
-                 EXPLORE GUEST
+                 Browse as Guest
                </button>
             </div>
           </div>
@@ -90,7 +90,7 @@ export default function Landing() {
           <motion.div 
             animate={{ x: [0, -1000] }}
             transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-            className="whitespace-nowrap font-display text-2xl sm:text-4xl font-bold opacity-50"
+            className="whitespace-nowrap font-display text-2xl sm:text-4xl font-bold opacity-30"
           >
             {marqueeText.repeat(10)}
           </motion.div>
@@ -98,8 +98,8 @@ export default function Landing() {
 
         <section id="manifesto" className="mb-20 sm:mb-40 pt-10 sm:pt-20">
           <div className="flex items-end justify-between mb-8 sm:mb-16 border-b border-white/20 pb-4">
-             <h2 className="text-2xl sm:text-4xl font-display font-bold uppercase">The Protocol</h2>
-             <span className="font-mono text-xs sm:text-sm opacity-60 hidden sm:inline">CORE_MECHANICS</span>
+             <h2 className="text-2xl sm:text-4xl font-display font-bold">The Protocol</h2>
+             <span className="font-mono text-xs sm:text-sm opacity-60 hidden sm:inline">Core Mechanics</span>
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
@@ -110,7 +110,7 @@ export default function Landing() {
             ].map((item) => (
               <div key={item.id} className="group border-t border-white/10 pt-6 hover:border-white transition-colors duration-500">
                 <span className="text-xs font-mono opacity-40 mb-4 block group-hover:text-primary transition-colors">/{item.id}</span>
-                <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 font-display uppercase group-hover:translate-x-2 transition-transform duration-300">{item.title}</h3>
+                <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 font-display group-hover:translate-x-2 transition-transform duration-300">{item.title}</h3>
                 <p className="text-neutral-400 leading-relaxed text-sm sm:text-base group-hover:text-white transition-colors">
                   {item.desc}
                 </p>
@@ -121,8 +121,8 @@ export default function Landing() {
 
         <section id="neighborhoods" className="mb-20 sm:mb-40 pt-10 sm:pt-20">
           <div className="flex items-end justify-between mb-8 sm:mb-16 border-b border-white/20 pb-4">
-             <h2 className="text-2xl sm:text-4xl font-display font-bold uppercase">Join the Network</h2>
-             <span className="font-mono text-xs sm:text-sm opacity-60 hidden sm:inline">NEIGHBORHOODS</span>
+             <h2 className="text-2xl sm:text-4xl font-display font-bold">Join the Network</h2>
+             <span className="font-mono text-xs sm:text-sm opacity-60 hidden sm:inline">Neighborhoods</span>
           </div>
 
           <div className="space-y-0">
@@ -145,10 +145,10 @@ export default function Landing() {
         </section>
 
         <section className="min-h-[40vh] sm:min-h-[50vh] flex flex-col items-center justify-center text-center border-t border-white/20 py-12 sm:py-0">
-          <p className="font-mono text-xs sm:text-sm opacity-60 mb-6 sm:mb-8">READY TO INITIALIZE?</p>
+          <p className="text-sm opacity-60 mb-6 sm:mb-8">Ready to get started?</p>
           <Link href="/onboarding">
-            <h2 className="text-[15vw] sm:text-[12vw] leading-none font-display font-black tracking-tighter hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-primary hover:to-white transition-all cursor-pointer">
-              LET'S BUILD
+            <h2 className="text-[15vw] sm:text-[12vw] leading-none font-display font-black tracking-tight hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-primary hover:to-white transition-all cursor-pointer">
+              Let's Build
             </h2>
           </Link>
           <div className="mt-8 sm:mt-12 flex items-center gap-4 sm:gap-8">

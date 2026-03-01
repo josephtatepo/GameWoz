@@ -1,9 +1,19 @@
 # GameWoz - Social Network for Builders
 
 ## Overview
-GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
+GameWoz is a social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Mar 1, 2026**: UI Friendliness Overhaul & Changelog Page
+  - Created /changelog page with dated sections documenting all platform changes
+  - Softened default theme: near-black (#0a0a0a) background instead of pure black, increased border radius to 0.75rem
+  - Replaced all-caps/uppercase typography with title case throughout (sidebar, landing, feed, mobile nav)
+  - Rounded avatars (was square), rounded buttons, rounded cards, rounded mobile create button
+  - Softer active states (bg-white/10 instead of bg-white text-black)
+  - Friendlier copy: "Enter System" → "Get Started", "Explore Guest" → "Browse as Guest", system jargon removed
+  - Removed grayscale filters from avatars and images
+  - Landing page: softer hero text, friendlier nav labels, rounded CTAs
+  - Changelog accessible from sidebar and mobile nav
 - **Mar 1, 2026**: Database architecture hardening
   - Enabled RLS on all 9 application tables (users, neighborhoods, posts, post_likes, direct_messages, notifications, ledger, bounties, pulse_messages)
   - Added RLS policy granting full access to postgres role (backend connection); no policy for anon/authenticated = blocked by default

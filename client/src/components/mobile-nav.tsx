@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { 
   Home, Map, User, Plus, MessageSquare, 
-  Bell, Zap, Settings, Crosshair, X, Grid, Shield
+  Bell, Zap, Settings, Crosshair, X, Grid, Shield, FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CreatePostModal } from "@/components/create-post-modal";
@@ -35,11 +35,12 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Zap, label: "Wallet", href: "/wallet" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: FileText, label: "Changelog", href: "/changelog" },
     ...(user?.role === "god" ? [{ icon: Shield, label: "Admin", href: "/admin" }] : []),
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-black border-t border-border flex items-center justify-around px-2 z-50 safe-bottom">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border flex items-center justify-around px-2 z-50 safe-bottom">
       <div className="flex items-center justify-around w-full h-14">
         {mainNavItems.map((item) => {
           const isActive = location === item.href;
@@ -47,7 +48,7 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
           if (item.primary) {
             return (
               <CreatePostModal key={item.href} defaultHoodId={currentHoodId}>
-                <button className="bg-white text-black p-2.5 shadow-lg transform -translate-y-3 active:scale-95 transition-all border border-black">
+                <button className="bg-white text-black p-2.5 rounded-full shadow-lg transform -translate-y-3 active:scale-95 transition-all">
                   <item.icon className="w-5 h-5 stroke-[2.5px]" />
                 </button>
               </CreatePostModal>
@@ -77,12 +78,12 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
               <span className="text-[9px] mt-0.5 font-medium">More</span>
             </div>
           </DrawerTrigger>
-          <DrawerContent className="bg-black border-t border-border max-h-[85vh]">
-            <div className="mx-auto w-12 h-1.5 flex-shrink-0 bg-muted mb-4 mt-3" />
+          <DrawerContent className="bg-background border-t border-border max-h-[85vh]">
+            <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-muted mb-4 mt-3" />
             <div className="px-4 pb-6 overflow-y-auto">
                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold font-display uppercase">App Grid</h2>
-                  <DrawerClose className="p-2 bg-muted/50">
+                  <h2 className="text-xl font-bold">Menu</h2>
+                  <DrawerClose className="p-2 rounded-lg bg-muted/50">
                     <X className="w-4 h-4" />
                   </DrawerClose>
                </div>
@@ -95,14 +96,14 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
                       className="flex flex-col items-center gap-1.5 cursor-pointer"
                      >
                        <div className={cn(
-                         "w-12 h-12 flex items-center justify-center border shadow-sm transition-all active:scale-95",
+                         "w-12 h-12 rounded-xl flex items-center justify-center border shadow-sm transition-all active:scale-95",
                          location === app.href 
                            ? "bg-white text-black border-white" 
-                           : "bg-black border-border text-foreground hover:bg-muted"
+                           : "bg-background border-border text-foreground hover:bg-muted"
                        )}>
                          <app.icon className="w-5 h-5" />
                        </div>
-                       <span className="text-[9px] font-medium text-center leading-tight max-w-[50px] truncate w-full uppercase tracking-wide">
+                       <span className="text-[9px] font-medium text-center leading-tight max-w-[50px] truncate w-full">
                          {app.label}
                        </span>
                      </div>
