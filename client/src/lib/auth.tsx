@@ -28,7 +28,7 @@ type AuthState = {
   user: UserData | null;
   loading: boolean;
   session: Session | null;
-  signInWithProvider: (provider: "google" | "apple" | "twitter" | "discord") => Promise<void>;
+  signInWithProvider: (provider: "google" | "discord" | "github" | "spotify") => Promise<void>;
   signUpWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
   signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
   loginAsGuest: () => void;
@@ -102,7 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchAppUser]);
 
-  const signInWithProvider = async (provider: "google" | "apple" | "twitter" | "discord") => {
+  const signInWithProvider = async (provider: "google" | "discord" | "github" | "spotify") => {
     const sb = supabaseRef.current || await getSupabase();
     const { error } = await sb.auth.signInWithOAuth({
       provider,
