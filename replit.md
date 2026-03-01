@@ -4,6 +4,15 @@
 GameWoz is a social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Mar 1, 2026**: Multi-Step Onboarding & Profile Identity
+  - Multi-step onboarding flow: Login → Profile Setup (name, handle, gender, builder type) → Interests → Theme
+  - Gender options: Male, Female, Croissant, Other — stored in `gender` column on users table
+  - Builder type options: Artist, Developer, Musician, Photographer, Writer, Game Dev, Architect, Creator — stored in `builder_type` column
+  - Interests picker with 10 categories (Art, Programming, Music, Photography, Writing, Game Dev, Design, Video, 3D, Crafts)
+  - Theme selection step with 6 theme previews (Default, Creamy, Dracula, Nord, AfroKaviar, Cyberpunk)
+  - Skip buttons on each step for users who want to set up later
+  - Settings page: new "Identity" section with gender and builder type selectors (changeable anytime)
+  - Auto-detects returning users who haven't completed onboarding and redirects to profile setup
 - **Mar 1, 2026**: UI Friendliness Overhaul & Changelog Page
   - Created /changelog page with dated sections documenting all platform changes
   - Softened default theme: near-black (#0a0a0a) background instead of pure black, increased border radius to 0.75rem

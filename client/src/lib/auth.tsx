@@ -18,6 +18,9 @@ type UserData = {
   balance: number;
   interests: string[];
   joinedHoods: string[];
+  gender?: string;
+  builderType?: string;
+  showWozBucks?: boolean;
   isGuest?: boolean;
 };
 

@@ -640,7 +640,7 @@ export async function registerRoutes(
 
   app.patch("/api/users/me", requireAuth, async (req: Request, res: Response) => {
     const user = (req as any).appUser;
-    const { displayName, bio, interests, handle, avatar, coverPhoto, showWozBucks } = req.body;
+    const { displayName, bio, interests, handle, avatar, coverPhoto, showWozBucks, gender, builderType } = req.body;
     const updates: any = {};
     if (displayName) updates.displayName = displayName;
     if (bio !== undefined) updates.bio = bio;
@@ -648,6 +648,8 @@ export async function registerRoutes(
     if (avatar !== undefined) updates.avatar = avatar;
     if (coverPhoto !== undefined) updates.coverPhoto = coverPhoto;
     if (showWozBucks !== undefined) updates.showWozBucks = !!showWozBucks;
+    if (gender !== undefined) updates.gender = gender;
+    if (builderType !== undefined) updates.builderType = builderType;
     if (handle !== undefined) {
       const cleaned = handle.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30);
       if (cleaned.length < 2) {

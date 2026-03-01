@@ -3,11 +3,11 @@ import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
 export function ModeToggle({ className }: { className?: string }) {
-  const { theme, setTheme } = useTheme()
+  const { isDarkMode, toggleDarkMode } = useTheme()
 
   return (
     <button
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      onClick={() => toggleDarkMode(!isDarkMode)}
       className={cn(
         "p-2 rounded-xl transition-all duration-200 border border-transparent hover:bg-muted active:scale-95 group",
         className
