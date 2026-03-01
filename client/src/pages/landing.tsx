@@ -204,18 +204,34 @@ export default function Landing() {
         </section>
 
         <section className="mb-20 sm:mb-40">
-          <div className="rounded-2xl border border-border/50 p-8 sm:p-12 bg-gradient-to-br from-primary/5 via-transparent to-primary/5 text-center">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4" data-testid="text-for-everyone">Made for Every Kind of Builder</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
-              Whether you're a pixel artist, a coder, a musician, a designer, or just someone who loves making things — GameWoz is your home. Pick a theme that fits your vibe, join a hood that matches your style, and start creating.
+          <div className="mb-8 sm:mb-12 text-center">
+            <span className="text-xs font-medium text-primary/60 tracking-wide mb-2 block">For everyone</span>
+            <h2 className="text-2xl sm:text-4xl font-display font-bold" data-testid="text-for-everyone">Made for Every Kind of Builder</h2>
+            <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
+              Pick a theme that fits your vibe, join a hood that matches your style, and start creating.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              {["🎨 Artists", "💻 Developers", "🎵 Musicians", "📷 Photographers", "✍️ Writers", "🎮 Game Devs", "🏗️ Architects", "🎭 Creators"].map((tag, i) => (
-                <span key={i} className="px-4 py-2 rounded-full border border-border/50 text-sm bg-muted/30 hover:bg-primary/10 hover:border-primary/30 transition-colors cursor-default" data-testid={`tag-builder-${i}`}>
-                  {tag}
-                </span>
-              ))}
-            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { emoji: "🎨", title: "Artists", desc: "Post works-in-progress and finished pieces. Create hoods for critique and collaboration. Claim bounties for album covers, character designs, and UI art.", color: "from-rose-500/20 to-pink-500/10", border: "hover:border-rose-500/30" },
+              { emoji: "💻", title: "Developers", desc: "Share projects and dev logs. Create hoods for open source and frontend wizardry. Post bounties for code reviews, bug fixes, and feature builds.", color: "from-sky-500/20 to-blue-500/10", border: "hover:border-sky-500/30" },
+              { emoji: "🎵", title: "Musicians", desc: "Post tracks and production breakdowns. Create hoods for beat makers and songwriters. Claim bounties for original music, scoring, and sound design.", color: "from-violet-500/20 to-purple-500/10", border: "hover:border-violet-500/30" },
+              { emoji: "📷", title: "Photographers", desc: "Use your profile as a visual portfolio. Create hoods for street photography or landscapes. Claim bounties for product shots, portraits, and events.", color: "from-amber-500/20 to-yellow-500/10", border: "hover:border-amber-500/30" },
+              { emoji: "✍️", title: "Writers", desc: "Post fiction, essays, poetry, or worldbuilding lore. Create hoods for microfiction or game lore. Claim bounties for dialogue, narrative design, and copywriting.", color: "from-emerald-500/20 to-green-500/10", border: "hover:border-emerald-500/30" },
+              { emoji: "🎮", title: "Game Devs", desc: "Post devlogs, screenshots, and gameplay clips. Your hoods become mini-studios. Post bounties for pixel art, music, sound effects, writing, and QA testing.", color: "from-cyan-500/20 to-teal-500/10", border: "hover:border-cyan-500/30" },
+              { emoji: "🏗️", title: "Architects", desc: "Post renders, floor plans, and concept sketches. Create hoods for sustainable design or tiny homes. Claim bounties for 3D modeling and environment design.", color: "from-orange-500/20 to-amber-500/10", border: "hover:border-orange-500/30" },
+              { emoji: "🎭", title: "Creators", desc: "The multi-disciplinary wildcard. Join multiple hoods, post varied content, and be the connective tissue between communities. You make the platform alive.", color: "from-fuchsia-500/20 to-pink-500/10", border: "hover:border-fuchsia-500/30" },
+            ].map((item, i) => (
+              <div key={i} className={cn("group relative rounded-2xl border border-border/50 p-5 transition-all duration-300 overflow-hidden", item.border)} data-testid={`card-builder-${i}`}>
+                <div className={cn("absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500", item.color)} />
+                <div className="relative">
+                  <span className="text-2xl mb-3 block">{item.emoji}</span>
+                  <h3 className="text-lg font-bold font-display mb-2">{item.title}</h3>
+                  <p className="text-muted-foreground text-xs leading-relaxed">{item.desc}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
