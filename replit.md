@@ -4,6 +4,12 @@
 GameWoz is a brutalist-styled social network for builders featuring neighborhoods, posts, direct messaging, notifications, wallet/credits system, and bounties. Full-stack application with Supabase PostgreSQL, Express backend, and React frontend with Supabase OAuth authentication.
 
 ## Recent Changes
+- **Mar 1, 2026**: Database architecture hardening
+  - Enabled RLS on all 9 application tables (users, neighborhoods, posts, post_likes, direct_messages, notifications, ledger, bounties, pulse_messages)
+  - Added RLS policy granting full access to postgres role (backend connection); no policy for anon/authenticated = blocked by default
+  - Fixed schema mismatch: added missing columns to users table (supabase_id, handle, email, cover_photo)
+  - Added 21 performance indexes across all tables (author_id, sender_id, receiver_id, user_id, etc.)
+  - Added unique constraint enforcement on post_likes (post_id, user_id) to prevent duplicate likes
 - **Feb 28, 2026**: Comms & Bounties fully functional, database reset
   - Reset all user data (truncated users, posts, messages, notifications, ledger, bounties, post_likes)
   - Comms: User search endpoint (GET /api/users/search?q=), "New Message" button with user search modal
