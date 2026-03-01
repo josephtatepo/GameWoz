@@ -14,6 +14,12 @@ GameWoz is a social network for builders featuring neighborhoods, posts, direct 
   - Removed grayscale filters from avatars and images
   - Landing page: softer hero text, friendlier nav labels, rounded CTAs
   - Changelog accessible from sidebar and mobile nav
+  - Theme selector on landing page nav (Palette icon) — visitors can preview all themes before signing up
+  - Landing page redesigned with artist-friendly messaging and colorful gradient hover effects
+  - "Made for Every Kind of Builder" section with creator type tags (Artists, Developers, Musicians, etc.)
+  - Feature cards use colored gradients (violet, sky, amber, emerald, pink) on hover
+  - Warmer copy throughout: "Built for Creators", "Join Your People", "Ready to find your people?"
+  - Renamed nav label "Communities" → "Hoods"
 - **Mar 1, 2026**: Database architecture hardening
   - Enabled RLS on all 9 application tables (users, neighborhoods, posts, post_likes, direct_messages, notifications, ledger, bounties, pulse_messages)
   - Added RLS policy granting full access to postgres role (backend connection); no policy for anon/authenticated = blocked by default

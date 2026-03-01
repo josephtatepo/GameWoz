@@ -4,6 +4,20 @@ import { Calendar, Sparkles, Shield, Palette, Users, Coins, Map, MessageSquare, 
 const changelog = [
   {
     date: "March 1, 2026",
+    title: "Friendlier UI & Themes",
+    icon: Palette,
+    entries: [
+      "Theme selector on landing page — preview different vibes before signing up",
+      "Softer default theme: near-black background, rounded corners, title case text",
+      "Landing page redesigned: warmer copy, color accents, artist-friendly messaging",
+      "\"Made for Every Kind of Builder\" section with creator tags",
+      "Colorful gradient hover effects on feature cards",
+      "Rounded avatars, buttons, and cards throughout",
+      "Changelog page with dated sections for every update",
+    ],
+  },
+  {
+    date: "March 1, 2026",
     title: "Database Security & Performance",
     icon: Shield,
     entries: [
