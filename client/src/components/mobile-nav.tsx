@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { 
   Home, Map, User, Plus, MessageSquare, 
-  Bell, Zap, Settings, Crosshair, X, Grid, Shield, FileText
+  Bell, Zap, Settings, Crosshair, X, Grid, Shield, FileText, Activity
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CreatePostModal } from "@/components/create-post-modal";
@@ -35,6 +35,7 @@ export function MobileNav({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Zap, label: "Wallet", href: "/wallet" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: Activity, label: "BloxPulse", href: "/bloxpulse" },
     { icon: FileText, label: "Changelog", href: "/changelog" },
     ...(user?.role === "god" ? [{ icon: Shield, label: "Admin", href: "/admin" }] : []),
   ];

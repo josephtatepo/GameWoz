@@ -920,5 +920,100 @@ export async function registerRoutes(
     });
   });
 
+  // ─── BloxPulse Routes ─────────────────────────────────────────
+  const bloxpulse = await import("./bloxpulse");
+
+  app.get("/api/bloxpulse/overview", rateLimit(60, 60000), async (_req: Request, res: Response) => {
+    try {
+      const overview = await bloxpulse.getOverview();
+      res.json(overview);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/bloxpulse/platform-ccu", rateLimit(60, 60000), async (req: Request, res: Response) => {
+    try {
+      const range = (req.query.range as string) || "24h";
+      const history = await bloxpulse.getPlatformCcuHistory(range);
+      res.json(history);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/bloxpulse/rankings", rateLimit(60, 60000), async (req: Request, res: Response) => {
+    try {
+      const sort = (req.query.sort as string) || "ccu";
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = Math.min(parseInt(req.query.limit as string) || 20, 100);
+      const rankings = await bloxpulse.getRankings(sort, page, limit);
+      res.json(rankings);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/bloxpulse/game/:universeId", rateLimit(60, 60000), async (req: Request, res: Response) => {
+    try {
+      const game = await bloxpulse.getGameDetail(req.params.universeId);
+      if (!game) {
+        res.status(404).json({ error: "Game not found" });
+        return;
+      }
+      res.json(game);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/bloxpulse/game/:universeId/history", rateLimit(60, 60000), async (req: Request, res: Response) => {
+    try {
+      const range = (req.query.range as string) || "24h";
+      const history = await bloxpulse.getCcuHistory(req.params.universeId, range);
+      res.json(history);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/bloxpulse/game/:universeId/servers", rateLimit(30, 60000), async (req: Request, res: Response) => {
+    try {
+      const game = await bloxpulse.getGameDetail(req.params.universeId);
+      const placeId = (game as any)?.placeId || (game as any)?.rootPlaceId;
+      if (!placeId) {
+        res.json([]);
+        return;
+      }
+      const servers = await bloxpulse.fetchGameServers(String(placeId));
+      res.json(servers);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/bloxpulse/search", rateLimit(30, 60000), async (req: Request, res: Response) => {
+    try {
+      const q = (req.query.q as string) || "";
+      if (q.length < 2) {
+        res.json([]);
+        return;
+      }
+      const results = await bloxpulse.searchGames(q);
+      res.json(results);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/bloxpulse/trending", rateLimit(60, 60000), async (_req: Request, res: Response) => {
+    try {
+      const trending = await bloxpulse.getTrending();
+      res.json(trending);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   return httpServer;
 }

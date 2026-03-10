@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, User, Zap, Plus, Bell, Settings, Map, Crosshair, MessageSquare, Shield, Crown, FileText } from "lucide-react";
+import { Home, User, Zap, Plus, Bell, Settings, Map, Crosshair, MessageSquare, Shield, Crown, FileText, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeStore } from "@/components/theme-store";
 import { CreatePostModal } from "@/components/create-post-modal";
@@ -31,6 +31,7 @@ export function Sidebar({ currentHoodId }: { currentHoodId?: string }) {
     { icon: Zap, label: "Wallet", href: "/wallet" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: Activity, label: "BloxPulse", href: "/bloxpulse" },
     { icon: FileText, label: "Changelog", href: "/changelog" },
     ...(user?.role === "god" ? [{ icon: Shield, label: "Admin", href: "/admin" }] : []),
   ];

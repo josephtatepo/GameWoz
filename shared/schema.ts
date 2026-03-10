@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp, serial, real, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, serial, real, jsonb, bigint, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -138,6 +138,34 @@ export const follows = pgTable("follows", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const robloxGames = pgTable("roblox_games", {
+  universeId: varchar("universe_id", { length: 50 }).primaryKey(),
+  placeId: varchar("place_id", { length: 50 }),
+  name: text("name").notNull(),
+  creatorName: text("creator_name").default(""),
+  creatorType: text("creator_type").default("User"),
+  genre: text("genre").default(""),
+  description: text("description").default(""),
+  iconUrl: text("icon_url").default(""),
+  thumbnailUrl: text("thumbnail_url").default(""),
+  currentPlaying: integer("current_playing").default(0).notNull(),
+  visits: bigint("visits", { mode: "number" }).default(0).notNull(),
+  favorites: integer("favorites").default(0).notNull(),
+  upVotes: integer("up_votes").default(0).notNull(),
+  downVotes: integer("down_votes").default(0).notNull(),
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const robloxCcuHistory = pgTable("roblox_ccu_history", {
+  id: serial("id").primaryKey(),
+  universeId: varchar("universe_id", { length: 50 }).notNull(),
+  playing: integer("playing").default(0).notNull(),
+  recordedAt: timestamp("recorded_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_ccu_universe_time").on(table.universeId, table.recordedAt),
+]);
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   displayName: true,
@@ -170,3 +198,5 @@ export type PostLike = typeof postLikes.$inferSelect;
 export type PulseMessage = typeof pulseMessages.$inferSelect;
 export type Friendship = typeof friendships.$inferSelect;
 export type Follow = typeof follows.$inferSelect;
+export type RobloxGame = typeof robloxGames.$inferSelect;
+export type RobloxCcuHistory = typeof robloxCcuHistory.$inferSelect;

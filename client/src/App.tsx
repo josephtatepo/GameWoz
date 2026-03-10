@@ -23,6 +23,10 @@ import Videos from "@/pages/videos";
 import Admin from "@/pages/admin";
 import UserProfile from "@/pages/user-profile";
 import Changelog from "@/pages/changelog";
+import BloxPulseDashboard from "@/pages/bloxpulse/index";
+import BloxPulseGameLists from "@/pages/bloxpulse/game-lists";
+import BloxPulseGameDetail from "@/pages/bloxpulse/game-detail";
+import BloxPulseTrending from "@/pages/bloxpulse/trending";
 
 function Router() {
   return (
@@ -43,6 +47,10 @@ function Router() {
       <Route path="/changelog" component={Changelog} />
       <Route path="/admin" component={Admin} />
       <Route path="/users/:id" component={UserProfile} />
+      <Route path="/bloxpulse" component={BloxPulseDashboard} />
+      <Route path="/bloxpulse/games" component={BloxPulseGameLists} />
+      <Route path="/bloxpulse/game/:universeId" component={BloxPulseGameDetail} />
+      <Route path="/bloxpulse/trending" component={BloxPulseTrending} />
       <Route component={NotFound} />
     </Switch>
   );
