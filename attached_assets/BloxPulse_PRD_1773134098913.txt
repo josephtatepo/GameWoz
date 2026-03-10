@@ -1,0 +1,171 @@
+# BloxPulse — Product Requirements Document (PRD)
+
+## 1. Product Vision & Goals
+**BloxPulse** is the go-to third-party dashboard for real-time Roblox ecosystem analytics.
+
+Core mission: Provide **accurate, low-latency, beautiful visualizations** of live player activity, growth trends, and discovery signals that even most developers can't easily access themselves.
+
+Key differentiators vs. existing trackers (RoMonitor, RBLX.gg style sites):
+- Superior chart quality & interactivity (smooth zooming, comparisons, annotations)
+- Better trending algorithm that surfaces real breakout games early
+- Clean, modern UI/UX (no ad spam, fast loads)
+- Transparent data refresh & accuracy notes
+
+Primary goal: Become the most trusted public source for **live Roblox CCU and trend data**.
+
+Target users: Players looking for hot games • Developers monitoring competitors • Investors/content creators tracking ecosystem health.
+
+## 2. Core Features (MVP Priority Order)
+
+### 2.1 Global Live Overview (Homepage Hero)
+- Platform-wide live CCU (estimate or proxy if possible)
+- Top 10–20 live games carousel or grid
+- Fastest growing (Δ CCU last 30–60 min)
+- Refresh: ~15–30 seconds (visual countdown indicator)
+
+### 2.2 Live CCU Tracker & Game Cards
+For each experience show:
+- Live playing count (**playing** field)
+- Δ change (last refresh, last hour, color-coded ↑↓)
+- Total visits, favorites, likes ratio
+- Game name, creator name/link, genre tags (if obtainable)
+- High-quality icon/thumbnail (512×512)
+- Mini sparkline of last 2–6 hours CCU
+
+Refresh: 20–40 seconds (batched)
+
+**Primary API (still active in 2026):**
+```
+GET https://games.roblox.com/v1/games?universeIds=ID1,ID2,...,ID100
+```
+→ Returns `playing`, `visits`, `favoritedCount`, `upVotes`, `downVotes`, `creator.name`, etc.
+
+**Important:** Max ~100 universes per request → implement smart batching & prioritization (top games first).
+
+### 2.3 Top Games / Rankings Page
+Sortable, filterable table + card view toggle:
+- By current CCU (default)
+- By visits
+- By favorites
+- By likes ratio
+- By growth rate (custom)
+- Pagination + infinite scroll option
+- Filters: genre, creator group, max age of game, min CCU threshold
+
+**API:**
+```
+GET https://games.roblox.com/v1/games/list (with params: model.keyword, model.sortToken, model.maxRows=...)
+```
+Note: Discovery/list endpoints may have changed slightly; cross-check current docs or use proxies if CORS blocks direct frontend calls.
+
+### 2.4 Individual Game Detail Page
+Route: `/game/:universeId` (or `/games/:universeId-slug`)
+
+Displays:
+- Hero section: large thumbnail, name, creator, live CCU big number + sparkline
+- Multi-resolution history graphs (using stored time-series):
+- Last 24h (5-min intervals)
+- Last 7d (hourly)
+- Last 30d (daily)
+- Compare vs. similar games or platform average (nice-to-have)
+- Stats cards: visits, favs, likes/dislikes ratio, created date
+- Server browser (top 20–50 public servers): player count per server, region, name/friend presence
+- **API for servers:**
+```
+GET https://games.roblox.com/v1/games/:placeId/servers/Public?limit=100&sortOrder=Asc
+```
+(Note: placeId needed → maintain place→universe mapping)
+
+### 2.5 Time-Series Storage & Graphs
+Must store historical CCU yourself for rich trends.
+
+Recommended:
+- **TimescaleDB** (PostgreSQL extension) — excellent for time-series, compression, continuous aggregates
+- Alternative: **InfluxDB** or **ClickHouse** if scale becomes extreme
+
+Collect:
+- Every 30–60s for top ~500–1000 games
+- Every 5–15min for next tier (lower priority)
+
+Chart library: **Highcharts**, **Chart.js + zoom plugin**, or **ApexCharts** (very readable & modern look)
+
+Features wanted:
+- Area/line charts with gradient fills
+- Crosshair + value tooltip
+- Time range selector buttons
+- Export PNG/CSV option
+- Dark mode auto-adapting colors
+
+### 2.6 Trending & Growth Detection
+Improved formula suggestion (more robust):
+```
+trendScore =
+(currentCCU * 0.4) +
+(ΔCCU_last30min / currentCCU * 100 * 3) + // % growth weight
+(ΔCCU_lastHour * 1.5) +
+log(visitsGrowth_last24h + 1) * 10
+```
++ decay for very high-CCU games to surface underdogs
++ Minimum CCU threshold (~50–100) to avoid noise
+
+Separate tabs: All trending • Breakouts (<1 week old) • Resurging
+
+### 2.7 Search & Discovery
+- Autocomplete search bar (debounced)
+- **API:**
+```
+GET https://games.roblox.com/v1/games/list?model.keyword={term}&model.maxRows=20
+```
+
+### 2.8 Visuals & Assets
+- Game icons:
+```
+GET https://thumbnails.roblox.com/v1/games/icons?universeIds=...&size=512x512&format=Png
+```
+- Thumbnails / screenshots if available
+
+### 2.9 Place ↔ Universe Conversion (if needed)
+```
+GET https://apis.roblox.com/universes/v1/places/{placeId}/universe
+```
+
+## 3. Technical Stack (2026 Modern Recommendations)
+
+-- You decide
+
+## 4. Data Pipeline & Reliability
+- Background worker: fetch top lists → discover new universes → batch CCU pulls
+- Smart prioritization: high-velocity games polled more often
+- Fallback / stale data handling: show last refresh time + warning badge
+- Proxy usage if direct calls blocked (roproxy.com style)
+
+## 5. Rate Limits & Anti-Abuse
+- Batch universeIds (≤100 per call)
+- Cache aggressively (Redis TTL 20–40s)
+- Own API rate limit (100 req/min per IP)
+- CAPTCHA on heavy endpoints if abused
+
+## 6. UI/UX Guidelines
+- Dark theme default (Roblox vibe)
+- Glassmorphism cards where appropriate
+- Responsive: mobile-first (cards stack, graphs simplify)
+- Readable fonts (Inter, Roboto, etc.)
+- Animations: subtle (framer-motion)
+- Accessibility: ARIA labels, keyboard nav, high contrast
+
+## 7. Stretch / Phase 2 Ideas
+- Developer dashboard (after auth + verification)
+- Alerts (email/Discord webhook when game crosses thresholds)
+- Export historical data
+- API for premium users
+- Comparison tool (overlay multiple games' graphs)
+
+## 8. Monetization Options
+- Non-intrusive banner/sidebar ads
+- Premium tier: ad-free + advanced analytics, alerts, API ($4–9/mo)
+- Sponsored spots for Roblox groups/devs
+
+## 9. Security & Legal Notes
+- Respect Roblox ToS (no scraping beyond public APIs)
+- No user auth needed for MVP (optional later)
+- Input validation, helmet.js, CORS config
